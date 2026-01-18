@@ -15,7 +15,7 @@ const EventCard = ({ event }) => {
 
                 {/* Month Label: Absolute positioning to float above without affecting flow */}
                 {event.isNewMonth && (
-                    <div className="absolute -top-9 text-[#ff5722] font-bold text-sm uppercase tracking-wider bg-[#faf9f9] px-1 z-20">
+                    <div className="absolute -top-9 text-[#ff5722] font-bold text-sm uppercase tracking-wider px-1 z-20">
                         {event.month}
                     </div>
                 )}

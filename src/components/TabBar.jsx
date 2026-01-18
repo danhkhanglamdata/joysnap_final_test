@@ -60,7 +60,7 @@ const TabBar = () => {
                 borderRadius: '24px', // Độ bo tròn các góc
 
                 // Chiều cao thanh Tab
-                height: '60px',
+                height: '56px',
                 padding: '0 16px' // Padding ngang bên trong
             }}
         >

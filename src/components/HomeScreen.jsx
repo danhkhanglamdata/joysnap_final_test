@@ -83,38 +83,40 @@ const HomeScreen = () => {
                 </div>
 
                 {/* Create Post Input */}
-                <div className="flex items-center gap-3 bg-white border border-gray-100 p-2 rounded-full mb-2">
-                    <div className="w-8 h-8 rounded-full overflow-hidden bg-gray-200 flex-shrink-0">
-                        <img src="https://i.pravatar.cc/150?img=12" alt="Me" className="w-full h-full object-cover" />
+                <div className="flex items-center justify-between mb-2 mt-2">
+                    <div className="flex items-center gap-3 flex-1">
+                        <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
+                            <img src="https://i.pravatar.cc/150?img=12" alt="Me" className="w-full h-full object-cover" />
+                        </div>
+                        <input
+                            type="text"
+                            placeholder="Tạo kỉ niệm cho bản thân nhé!"
+                            className="flex-1 text-base bg-transparent outline-none placeholder-gray-400 font-medium text-gray-600"
+                        />
                     </div>
-                    <input
-                        type="text"
-                        placeholder="Tạo kỉ niệm cho bản thân nhé!"
-                        className="flex-1 text-sm bg-transparent outline-none placeholder-gray-400 font-medium"
-                    />
-                    <div className="flex gap-1 pr-2">
-                        <button className="p-1.5 hover:bg-gray-100 rounded-full text-[#ff5722]">
-                            <ImageIcon size={18} />
+                    <div className="flex gap-4 pl-2">
+                        <button className="text-[#ff5722] hover:bg-orange-50 p-1.5 rounded-full transition-colors">
+                            <ImageIcon size={22} strokeWidth={2} />
                         </button>
-                        <button className="p-1.5 hover:bg-gray-100 rounded-full text-[#ff5722]">
-                            <FileVideo size={18} />
+                        <button className="text-[#ff5722] hover:bg-orange-50 p-1.5 rounded-full transition-colors">
+                            <FileVideo size={22} strokeWidth={2} />
                         </button>
                     </div>
                 </div>
             </div>
 
             {/* Categories */}
-            <div className="px-4 py-4 overflow-x-auto no-scrollbar flex gap-3 sticky top-[180px] z-30 bg-white/95 backdrop-blur-sm">
-                <button className="px-6 py-2.5 rounded-full bg-[#ff5722] text-white text-sm font-bold shadow-lg shadow-orange-500/20 whitespace-nowrap">
+            <div className="px-4 py-2 overflow-x-auto no-scrollbar flex gap-3 sticky top-[180px] z-30 bg-white/95 backdrop-blur-sm pb-4">
+                <button className="px-6 py-2.5 rounded-full bg-[#ff5722] text-white text-sm font-bold shadow-lg shadow-orange-500/20 whitespace-nowrap border border-transparent">
                     All Event
                 </button>
-                <button className="px-6 py-2.5 rounded-full bg-white border border-gray-200 text-gray-600 text-sm font-bold whitespace-nowrap">
+                <button className="px-6 py-2.5 rounded-full bg-white border border-gray-200 text-gray-600 text-sm font-bold whitespace-nowrap shadow-sm">
                     BrithDay
                 </button>
-                <button className="px-6 py-2.5 rounded-full bg-white border border-gray-200 text-gray-600 text-sm font-bold whitespace-nowrap">
+                <button className="px-6 py-2.5 rounded-full bg-white border border-gray-200 text-gray-600 text-sm font-bold whitespace-nowrap shadow-sm">
                     Company
                 </button>
-                <button className="px-6 py-2.5 rounded-full bg-white border border-gray-200 text-gray-600 text-sm font-bold whitespace-nowrap">
+                <button className="px-6 py-2.5 rounded-full bg-white border border-gray-200 text-gray-600 text-sm font-bold whitespace-nowrap shadow-sm">
                     Family
                 </button>
             </div>
