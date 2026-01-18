@@ -91,6 +91,7 @@ const ScrollAwareCard = ({ event }) => {
                     style={{ height: imageHeight }}
                     className="relative w-full overflow-hidden will-change-[height]"
                 >
+                    {/* LOGIC BACKEND: Lấy ảnh đầu tiên trong mảng images (event.images[0]) */}
                     <motion.img
                         src={event.image}
                         alt={event.title}
@@ -119,8 +120,15 @@ const ScrollAwareCard = ({ event }) => {
                     paddingBottom: containerPaddingY
                 }}
             >
+                {/* 
+                   LOGIC BACKEND:
+                   - Title: string (max 2 dòng) -> use line-clamp-2
+                   - Author: event.creator.name
+                   - Privacy: event.visibility ('public' | 'private' | 'only_me')
+                   - Category: event.category_name (Du Lịch, Ăn Uống...)
+                */}
                 <motion.h3
-                    className="font-bold text-white leading-tight origin-left"
+                    className="font-bold text-white leading-tight origin-left line-clamp-2 text-ellipsis overflow-hidden"
                     style={{
                         scale: titleScale,
                         marginBottom: titleMarginBottom
@@ -150,7 +158,7 @@ const ScrollAwareCard = ({ event }) => {
                         </span>
                     </div>
 
-                    {/* Footer */}
+                    {/* Footer - LOGIC BACKEND: Participants (List avatar), Comment Count */}
                     <div className="flex items-center justify-between">
                         <div className="flex items-center -space-x-2">
                             {[1, 2, 3].map(i => (

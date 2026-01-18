@@ -31,7 +31,7 @@ const HomeScreen = () => {
             date: '28',
             month: 'Nov',
             isNewMonth: false,
-            title: 'Kí Sự Họp Lớp',
+            title: 'Kí Sự Họp Lớp - Kỷ niệm 10 năm ngày ra trường của tập thể lớp 12A3 siêu quậy và đáng nhớ nhất hệ mặt trời',
             image: null,
             author: 'Lớp 12A3',
             active: false
