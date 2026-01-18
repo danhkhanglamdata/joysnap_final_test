@@ -120,7 +120,7 @@ const HomeScreen = () => {
             </div>
 
             {/* Timeline Feed */}
-            <div className="px-6 mt-4">
+            <div className="px-6 mt-10">
                 {events.map((event, idx) => (
                     <EventCard key={event.id} event={event} index={idx} />
                 ))}

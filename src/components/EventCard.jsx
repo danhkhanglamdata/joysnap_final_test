@@ -6,19 +6,26 @@ const EventCard = ({ event }) => {
     return (
         <div className="flex gap-4 relative pb-8">
             {/* Timeline Node */}
-            <div className="flex flex-col items-center min-w-[50px] relative">
-                {/* Month/Date badge Logic */}
+            <div className="flex flex-col items-center min-w-[50px] relative pt-0 justify-start">
+                {/* 
+                   LOGIC BACKEND (Dành cho Dev tích hợp):
+                   - Dữ liệu `event` sẽ được fetch từ API.
+                   - `isNewMonth`: true nếu tháng khác với event trước.
+                */}
+
+                {/* Month Label: Absolute positioning to float above without affecting flow */}
                 {event.isNewMonth && (
-                    <div className="text-[#ff5722] font-bold text-sm mb-2 uppercase">{event.month}</div>
+                    <div className="absolute -top-9 text-[#ff5722] font-bold text-sm uppercase tracking-wider bg-[#faf9f9] px-1 z-20">
+                        {event.month}
+                    </div>
                 )}
 
                 {/* Connecting Line */}
-                {/* Full height line placed behind the bubble (z-0) */}
                 <div className="absolute top-0 bottom-0 w-[2px] bg-gray-200/50 z-0 transform translate-x-[0.5px]"></div>
 
-                {/* Bubble */}
+                {/* Date Bubble: Static position at top 0 to align with Card */}
                 <div className={`
-                flex flex-col items-center justify-center w-12 h-12 rounded-2xl z-10 shadow-sm relative
+                flex flex-col items-center justify-center w-12 h-12 rounded-2xl z-10 shadow-sm relative shrink-0
                 ${event.active ? 'bg-[#ff5722]/10 text-[#ff5722]' : 'bg-white border border-gray-100 text-gray-400'}
              `}>
                     <span className="font-bold text-lg">{event.date}</span>
