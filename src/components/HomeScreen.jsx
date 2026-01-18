@@ -42,6 +42,11 @@ const HomeScreen = () => {
             month: 'Nov',
             isNewMonth: false,
             title: 'Hội Yêu Rau Xanh',
+            // Test logic lấy ảnh đầu tiên trong mảng
+            images: [
+                'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=80&w=1000&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1599553535973-776472b53641?q=80&w=1000&auto=format&fit=crop'
+            ],
             image: 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=80&w=1000&auto=format&fit=crop',
             author: 'Team Green',
             active: false

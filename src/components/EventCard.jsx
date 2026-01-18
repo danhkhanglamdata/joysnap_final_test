@@ -42,7 +42,9 @@ import { useScroll, useTransform } from 'framer-motion';
 
 const ScrollAwareCard = ({ event }) => {
     const ref = useRef(null);
-    const hasImage = !!event.image;
+    // LOGIC BACKEND: Ưu tiên lấy ảnh đầu tiên trong mảng images, nếu không có thì fallback về biến image đơn
+    const displayImage = event.images && event.images.length > 0 ? event.images[0] : event.image;
+    const hasImage = !!displayImage;
 
     // Track scroll progress of the card relative to the viewport
     // 0 = entering from bottom, 0.5 = center, 1 = leaving top
@@ -93,7 +95,7 @@ const ScrollAwareCard = ({ event }) => {
                 >
                     {/* LOGIC BACKEND: Lấy ảnh đầu tiên trong mảng images (event.images[0]) */}
                     <motion.img
-                        src={event.image}
+                        src={displayImage}
                         alt={event.title}
                         className="w-full h-full object-cover"
                         style={{
