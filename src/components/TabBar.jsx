@@ -45,7 +45,7 @@ const TabBar = () => {
             transition={{ duration: 0.3, ease: "easeInOut" }} // Tốc độ chuyển đổi trạng thái
 
             // --- CẤU HÌNH VỊ TRÍ & STYLE CỐ ĐỊNH (LAYOUT CONFIG) ---
-            className="fixed left-1/2 transform -translate-x-1/2 z-50 flex justify-around items-center border border-gray-200/50 shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
+            className="fixed left-0 right-0 mx-auto z-50 flex justify-around items-center border border-gray-200/50 shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
             style={{
                 // Chiều rộng của thanh Tab (90% màn hình, tối đa 400px)
                 width: '90%',
@@ -54,13 +54,13 @@ const TabBar = () => {
                 // --- ĐIỀU CHỈNH KHOẢNG CÁCH ĐÁY (BOTTOM SPACING) ---
                 // calc(20px + env(...)) nghĩa là: Cách đáy 20px + Khu vực an toàn của iPhone (Safe Area)
                 // Bạn có thể tăng/giảm số 20px này để nâng/hạ vị trí thanh Tab
-                bottom: 'calc(20px + env(safe-area-inset-bottom))',
+                bottom: 'calc(10px + env(safe-area-inset-bottom))',
 
                 // Bo góc (Rounded)
                 borderRadius: '24px', // Độ bo tròn các góc
 
                 // Chiều cao thanh Tab
-                height: '64px',
+                height: '60px',
                 padding: '0 16px' // Padding ngang bên trong
             }}
         >
