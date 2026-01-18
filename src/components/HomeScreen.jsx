@@ -59,9 +59,9 @@ const HomeScreen = () => {
     ];
 
     return (
-        <div className="min-h-screen bg-[#faf9f9] text-gray-900 pb-24 font-sans">
+        <div className="min-h-screen bg-white text-gray-900 pb-24 font-sans">
             {/* Header */}
-            <div className="bg-white sticky top-0 z-40 px-6 pt-12 pb-4 shadow-sm">
+            <div className="bg-white sticky top-0 z-40 px-4 pt-12 pb-4">
                 <div className="flex justify-between items-center mb-6">
                     <h1 className="text-2xl font-black tracking-tight text-[#ff5722]">joysnap</h1>
                     <div className="flex items-center gap-3">
@@ -83,7 +83,7 @@ const HomeScreen = () => {
                 </div>
 
                 {/* Create Post Input */}
-                <div className="flex items-center gap-3 bg-white border border-gray-100 p-2 rounded-full shadow-sm mb-2">
+                <div className="flex items-center gap-3 bg-white border border-gray-100 p-2 rounded-full mb-2">
                     <div className="w-8 h-8 rounded-full overflow-hidden bg-gray-200 flex-shrink-0">
                         <img src="https://i.pravatar.cc/150?img=12" alt="Me" className="w-full h-full object-cover" />
                     </div>
@@ -104,7 +104,7 @@ const HomeScreen = () => {
             </div>
 
             {/* Categories */}
-            <div className="px-6 py-4 overflow-x-auto no-scrollbar flex gap-3 sticky top-[180px] z-30 bg-[#faf9f9]/95 backdrop-blur-sm">
+            <div className="px-4 py-4 overflow-x-auto no-scrollbar flex gap-3 sticky top-[180px] z-30 bg-white/95 backdrop-blur-sm">
                 <button className="px-6 py-2.5 rounded-full bg-[#ff5722] text-white text-sm font-bold shadow-lg shadow-orange-500/20 whitespace-nowrap">
                     All Event
                 </button>
@@ -120,7 +120,7 @@ const HomeScreen = () => {
             </div>
 
             {/* Timeline Feed */}
-            <div className="px-6 mt-10">
+            <div className="px-4 mt-10">
                 {events.map((event, idx) => (
                     <EventCard key={event.id} event={event} index={idx} />
                 ))}
