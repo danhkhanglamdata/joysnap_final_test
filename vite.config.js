@@ -14,16 +14,23 @@ export default defineConfig({
         short_name: 'joySnap',
         description: 'Make Your Memory Become Memorablle',
         theme_color: '#ffffff',
+        background_color: '#faf9f9',
+        display: 'standalone',
+        orientation: 'portrait',
+        start_url: '/',
+        id: '/',
         icons: [
           {
             src: 'pwa-192x192.png',
             sizes: '192x192',
-            type: 'image/png'
+            type: 'image/png',
+            purpose: 'any maskable'
           },
           {
             src: 'pwa-512x512.png',
             sizes: '512x512',
-            type: 'image/png'
+            type: 'image/png',
+            purpose: 'any maskable'
           }
         ]
       }
