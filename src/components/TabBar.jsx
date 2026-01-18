@@ -1,32 +1,97 @@
-import React from 'react';
+```javascript
+import React, { useState } from 'react';
 import { Home, PlusCircle, ScanLine, Users } from 'lucide-react';
+import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
 
 const TabBar = () => {
+    const { scrollY } = useScroll();
+    const [isScrollingDown, setIsScrollingDown] = useState(false);
+
+    // Lắng nghe sự kiện cuộn để xác định hướng (Lên hay Xuống)
+    useMotionValueEvent(scrollY, "change", (latest) => {
+        const previous = scrollY.getPrevious();
+        // Nếu vị trí mới > cũ => Đang cuộn xuống (Scrolling Down)
+        // Nếu vị trí mới < cũ => Đang cuộn lên (Scrolling Up)
+        // Thêm điều kiện latest > 50 để tránh kích hoạt khi vừa vào trang
+        if (latest > previous && latest > 50) {
+            setIsScrollingDown(true);
+        } else {
+            setIsScrollingDown(false);
+        }
+    });
+
     return (
-        <div
-            className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-200 z-50 flex justify-around items-center shadow-[0_-1px_3px_rgba(0,0,0,0.05)]"
-            style={{
-                paddingBottom: 'env(safe-area-inset-bottom)',
-                height: 'calc(60px + env(safe-area-inset-bottom))'
+        <motion.div
+            // --- CẤU HÌNH HIỆU ỨNG (ANIMATION CONFIG) ---
+            variants={{
+                // Trạng thái khi đang cuộn LÊN (User muốn tương tác -> Hiển thị rõ)
+                visible: { 
+                    opacity: 1, 
+                    y: 0, 
+                    backgroundColor: "rgba(255, 255, 255, 0.95)", // Nền trắng rõ (95%)
+                    backdropFilter: "blur(12px)", // Độ mờ nền kính
+                    scale: 1
+                },
+                // Trạng thái khi đang cuộn XUỐNG (User đang xem nội dung -> Làm mờ đi chút để đỡ vướng)
+                dimmed: { 
+                    opacity: 0.3, // Mờ đi đáng kể
+                    y: 10, // Dịch xuống nhẹ
+                    backgroundColor: "rgba(255, 255, 255, 0.3)", // Nền trong suốt hơn
+                    backdropFilter: "blur(4px)", // Giảm độ mờ kính
+                    scale: 0.98 // Thu nhỏ nhẹ
+                }
+            }}
+            initial="visible"
+            animate={isScrollingDown ? "dimmed" : "visible"}
+            transition={{ duration: 0.3, ease: "easeInOut" }} // Tốc độ chuyển đổi trạng thái
+
+            // --- CẤU HÌNH VỊ TRÍ & STYLE CỐ ĐỊNH (LAYOUT CONFIG) ---
+            className="fixed left-1/2 transform -translate-x-1/2 z-50 flex justify-around items-center border border-gray-200/50 shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
+            style={{ 
+                // Chiều rộng của thanh Tab (90% màn hình, tối đa 400px)
+                width: '90%', 
+                maxWidth: '400px',
+                
+                // --- ĐIỀU CHỈNH KHOẢNG CÁCH ĐÁY (BOTTOM SPACING) ---
+                // calc(20px + env(...)) nghĩa là: Cách đáy 20px + Khu vực an toàn của iPhone (Safe Area)
+                // Bạn có thể tăng/giảm số 20px này để nâng/hạ vị trí thanh Tab
+                bottom: 'calc(20px + env(safe-area-inset-bottom))', 
+                
+                // Bo góc (Rounded)
+                borderRadius: '24px', // Độ bo tròn các góc
+                
+                // Chiều cao thanh Tab
+                height: '64px',
+                padding: '0 16px' // Padding ngang bên trong
             }}
         >
-            <div className="flex flex-col items-center justify-center w-12 h-12 text-[#ff5722]">
-                <Home size={26} fill="currentColor" strokeWidth={0} />
+            {/* --- CÁC ICON THÀNH PHẦN --- */}
+            {/* Icon Home - Active State */}
+            <div className="flex flex-col items-center justify-center w-10 h-10 text-[#ff5722]">
+                <Home size={24} fill="currentColor" strokeWidth={0} />
+                {/* Dấu chấm chỉ báo đang active (chỉ hiện khi scroll lên/đứng yên để gọn) */}
+                {!isScrollingDown && (
+                     <motion.span 
+                        initial={{ scale: 0 }} animate={{ scale: 1 }}
+                        className="w-1 h-1 rounded-full bg-[#ff5722] mt-1 absolute bottom-2" 
+                     />
+                )}
             </div>
 
-            <div className="flex flex-col items-center justify-center w-12 h-12 text-gray-400 hover:text-gray-600 transition-colors">
-                <PlusCircle size={28} strokeWidth={1.5} />
+            <div className="flex flex-col items-center justify-center w-10 h-10 text-gray-400 hover:text-gray-600 transition-colors">
+                <PlusCircle size={26} strokeWidth={1.5} />
             </div>
 
-            <div className="flex flex-col items-center justify-center w-12 h-12 text-gray-400 hover:text-gray-600 transition-colors">
-                <ScanLine size={28} strokeWidth={1.5} />
+            <div className="flex flex-col items-center justify-center w-10 h-10 text-gray-400 hover:text-gray-600 transition-colors">
+                <ScanLine size={26} strokeWidth={1.5} />
             </div>
 
-            <div className="flex flex-col items-center justify-center w-12 h-12 text-gray-400 hover:text-gray-600 transition-colors">
-                <Users size={28} strokeWidth={1.5} />
+            <div className="flex flex-col items-center justify-center w-10 h-10 text-gray-400 hover:text-gray-600 transition-colors">
+                <Users size={26} strokeWidth={1.5} />
             </div>
-        </div>
+        </motion.div>
     );
 };
 
 export default TabBar;
+```
