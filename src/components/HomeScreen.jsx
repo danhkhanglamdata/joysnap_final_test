@@ -63,7 +63,7 @@ const HomeScreen = () => {
             {/* Header */}
             <div className="bg-white sticky top-0 z-40 px-4 pt-12 pb-4">
                 <div className="flex justify-between items-center mb-6">
-                    <h1 className="text-2xl font-black tracking-tight text-[#ff5722]">joysnap</h1>
+                    <img src="/logo.png" alt="joySnap" className="h-8 object-contain" />
                     <div className="flex items-center gap-3">
                         <button className="p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors">
                             <Bell size={20} className="text-gray-600" />
@@ -94,7 +94,7 @@ const HomeScreen = () => {
                             className="flex-1 text-base bg-transparent outline-none placeholder-gray-400 font-medium text-gray-600"
                         />
                     </div>
-                    <div className="flex gap-4 pl-2">
+                    <div className="flex gap-2 pl-2">
                         <button className="text-[#ff5722] hover:bg-orange-50 p-1.5 rounded-full transition-colors">
                             <ImageIcon size={22} strokeWidth={2} />
                         </button>
