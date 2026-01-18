@@ -65,7 +65,7 @@ const ScrollAwareCard = ({ event }) => {
     // but fontSize check ensures string '1rem' etc. Framer motion handles number fontSizes well (px). 
     // Let's use scale origin left to keep it smoother or just mapped alignment.
     // Simpler: Animate paddingY of container to "push" layout.
-    const containerPaddingY = useTransform(scrollYProgress, inputRange, [12, 24, 12]);
+    const containerPaddingY = useTransform(scrollYProgress, inputRange, [12, 16, 12]);
     const titleMarginBottom = useTransform(scrollYProgress, inputRange, [0, 16, 0]);
     const titleScale = useTransform(scrollYProgress, inputRange, [1, 1.15, 1]);
 
@@ -74,7 +74,7 @@ const ScrollAwareCard = ({ event }) => {
     const infoOpacity = useTransform(scrollYProgress, inputRange, [0, 1, 0]);
     // Height estimation for Meta+Footer to animate opening
     // Adjust 100px based on actual content size
-    const infoHeight = useTransform(scrollYProgress, inputRange, [0, 100, 0]);
+    const infoHeight = useTransform(scrollYProgress, inputRange, [0, 80, 0]);
 
     return (
         <motion.div
@@ -128,7 +128,7 @@ const ScrollAwareCard = ({ event }) => {
                    - Category: event.category_name (Du Lịch, Ăn Uống...)
                 */}
                 <motion.h3
-                    className="font-bold text-white leading-tight origin-left line-clamp-2 text-ellipsis overflow-hidden"
+                    className="font-bold text-white leading-snug origin-left line-clamp-2 text-ellipsis overflow-hidden break-words pr-1"
                     style={{
                         scale: titleScale,
                         marginBottom: titleMarginBottom
@@ -146,27 +146,22 @@ const ScrollAwareCard = ({ event }) => {
                     className="overflow-hidden"
                 >
                     {/* Meta Info */}
-                    <div className="flex items-center gap-3 text-xs text-gray-400 mb-4 font-medium">
-                        <span className="flex items-center gap-1 text-gray-200">
-                            <Users size={12} className="text-[#ff5722]" /> {event.author}
+                    <div className="flex items-center gap-3 text-xs text-gray-200 mb-4 font-medium">
+                        <span className="flex items-center gap-1 text-white">
+                            <Users size={12} /> {event.author}
                         </span>
-                        <span className="flex items-center gap-1">
+                        <span className="flex items-center gap-1 text-white">
                             <Globe size={12} /> Public
                         </span>
-                        <span className="flex items-center gap-1">
+                        <span className="flex items-center gap-1 text-white">
                             <MapPin size={12} /> Du Lịch
                         </span>
                     </div>
 
                     {/* Footer - LOGIC BACKEND: Participants (List avatar), Comment Count */}
                     <div className="flex items-center justify-between">
-                        <div className="flex items-center -space-x-2">
-                            {[1, 2, 3].map(i => (
-                                <div key={i} className="w-6 h-6 rounded-full border-2 border-white bg-gray-200 overflow-hidden">
-                                    <img src={`https://i.pravatar.cc/150?img=${i + 10}`} className="w-full h-full object-cover" alt="User" />
-                                </div>
-                            ))}
-                            <div className="text-[10px] pl-3 font-semibold text-gray-500">
+                        <div className="flex items-center">
+                            <div className="text-[10px] font-semibold text-gray-500">
                                 +12 người tham gia
                             </div>
                         </div>
