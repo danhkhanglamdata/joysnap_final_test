@@ -63,14 +63,11 @@ const HomeScreen = () => {
             {/* Header */}
             <div className="bg-white sticky top-0 z-40 px-4 pt-12 pb-4">
                 <div className="flex justify-between items-center mb-6">
-                    <img src="/logo.png" alt="joySnap" className="h-8 object-contain" />
+                    <img src="/logo.png" alt="joySnap" className="h-12 object-contain" />
                     <div className="flex items-center gap-3">
                         <button className="p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors">
                             <Bell size={20} className="text-gray-600" />
                         </button>
-                        <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-gray-100">
-                            <img src="https://i.pravatar.cc/150?img=12" alt="Avatar" className="w-full h-full object-cover" />
-                        </div>
                     </div>
                 </div>
 
@@ -94,7 +91,7 @@ const HomeScreen = () => {
                             className="flex-1 text-base bg-transparent outline-none placeholder-gray-400 font-medium text-gray-600"
                         />
                     </div>
-                    <div className="flex gap-2 pl-2">
+                    <div className="flex pl-2">
                         <button className="text-[#ff5722] hover:bg-orange-50 p-1.5 rounded-full transition-colors">
                             <ImageIcon size={22} strokeWidth={2} />
                         </button>
@@ -106,8 +103,8 @@ const HomeScreen = () => {
             </div>
 
             {/* Categories */}
-            <div className="px-4 py-2 overflow-x-auto no-scrollbar flex gap-3 sticky top-[180px] z-30 bg-white/95 backdrop-blur-sm pb-4">
-                <button className="px-6 py-2.5 rounded-full bg-[#ff5722] text-white text-sm font-bold shadow-lg shadow-orange-500/20 whitespace-nowrap border border-transparent">
+            <div className="px-4 py-2 overflow-x-auto no-scrollbar flex gap-3 sticky top-[180px] z-30 bg-white/95 backdrop-blur-sm pb-4 pt-3">
+                <button className="px-6 py-2.5 rounded-full bg-[#ff5722] text-white text-sm font-bold shadow-lg shadow-orange-500/20 whitespace-nowrap border border-transparent ring-1 ring-[#ff5722] ring-offset-2">
                     All Event
                 </button>
                 <button className="px-6 py-2.5 rounded-full bg-white border border-gray-200 text-gray-600 text-sm font-bold whitespace-nowrap shadow-sm">
