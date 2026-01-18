@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { MoreHorizontal, MessageCircle, MapPin, Globe, Users } from 'lucide-react';
+import { MessageCircle, MapPin, Globe, Users } from 'lucide-react';
 
 const EventCard = ({ event }) => {
     return (
@@ -103,12 +103,6 @@ const ScrollAwareCard = ({ event }) => {
                     />
 
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
-
-                    <div className="absolute top-4 right-4">
-                        <button className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white hover:bg-white/30 transition-colors">
-                            <MoreHorizontal size={16} />
-                        </button>
-                    </div>
                 </motion.div>
             )}
 
