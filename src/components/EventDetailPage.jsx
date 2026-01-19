@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { ChevronLeft, MessageCircle, Calendar, Users, Globe, MapPin, Share } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from './TabBar';
 
 const EventDetailPage = ({ event, onBack }) => {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
+    const [[page, direction], setPage] = useState([0, 0]);
 
     // Get images array (prioritize images array, fallback to single image)
     const eventImages = event?.images || (event?.image ? [event.image] : []);
@@ -18,21 +19,79 @@ const EventDetailPage = ({ event, onBack }) => {
         );
     }
 
+    // Navigate to next/previous image
+    const paginate = (newDirection) => {
+        const newIndex = currentImageIndex + newDirection;
+        if (newIndex >= 0 && newIndex < eventImages.length) {
+            setCurrentImageIndex(newIndex);
+            setPage([newIndex, newDirection]);
+        }
+    };
+
+    // Swipe detection
+    const swipeConfidenceThreshold = 10000;
+    const swipePower = (offset, velocity) => {
+        return Math.abs(offset) * velocity;
+    };
+
+    const variants = {
+        enter: (direction) => {
+            return {
+                x: direction > 0 ? 300 : -300,
+                opacity: 0
+            };
+        },
+        center: {
+            zIndex: 1,
+            x: 0,
+            opacity: 1
+        },
+        exit: (direction) => {
+            return {
+                zIndex: 0,
+                x: direction < 0 ? 300 : -300,
+                opacity: 0
+            };
+        }
+    };
+
     return (
         <div className="min-h-screen bg-white text-gray-900 pb-24">
-            {/* Image Carousel - Instagram 4:5 Aspect Ratio */}
+            {/* Image Carousel with Swipe Support */}
             {hasImages && (
-                <div className="relative w-full h-[300px] overflow-hidden">
-                    <motion.img
-                        key={currentImageIndex}
-                        src={eventImages[currentImageIndex]}
-                        alt={event.title}
-                        className="w-full h-full object-cover"
-                        initial={{ opacity: 0, scale: 1.05 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.4, ease: "easeOut" }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30" />
+                <div className="relative w-full h-[300px] overflow-hidden bg-black">
+                    <AnimatePresence initial={false} custom={direction}>
+                        <motion.img
+                            key={page}
+                            src={eventImages[currentImageIndex]}
+                            alt={event.title}
+                            custom={direction}
+                            variants={variants}
+                            initial="enter"
+                            animate="center"
+                            exit="exit"
+                            transition={{
+                                x: { type: "spring", stiffness: 300, damping: 30 },
+                                opacity: { duration: 0.2 }
+                            }}
+                            drag="x"
+                            dragConstraints={{ left: 0, right: 0 }}
+                            dragElastic={1}
+                            onDragEnd={(e, { offset, velocity }) => {
+                                const swipe = swipePower(offset.x, velocity.x);
+
+                                if (swipe < -swipeConfidenceThreshold) {
+                                    paginate(1);
+                                } else if (swipe > swipeConfidenceThreshold) {
+                                    paginate(-1);
+                                }
+                            }}
+                            className="absolute w-full h-full object-contain cursor-grab active:cursor-grabbing"
+                        />
+                    </AnimatePresence>
+
+                    {/* Gradient Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30 pointer-events-none" />
 
                     {/* Floating Header Buttons */}
                     <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-12 pb-4">
@@ -48,14 +107,44 @@ const EventDetailPage = ({ event, onBack }) => {
                         </button>
                     </div>
 
+                    {/* Arrow Navigation Buttons */}
+                    {eventImages.length > 1 && (
+                        <>
+                            {/* Previous Button */}
+                            {currentImageIndex > 0 && (
+                                <button
+                                    onClick={() => paginate(-1)}
+                                    className="absolute left-2 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full bg-white/80 backdrop-blur-md flex items-center justify-center hover:bg-white transition-all shadow-lg opacity-0 hover:opacity-100 focus:opacity-100"
+                                    aria-label="Previous image"
+                                >
+                                    <ChevronLeft size={24} className="text-gray-800" />
+                                </button>
+                            )}
+
+                            {/* Next Button */}
+                            {currentImageIndex < eventImages.length - 1 && (
+                                <button
+                                    onClick={() => paginate(1)}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full bg-white/80 backdrop-blur-md flex items-center justify-center hover:bg-white transition-all shadow-lg opacity-0 hover:opacity-100 focus:opacity-100"
+                                    aria-label="Next image"
+                                >
+                                    <ChevronRight size={24} className="text-gray-800" />
+                                </button>
+                            )}
+                        </>
+                    )}
+
                     {/* Image Indicators - Instagram Style */}
                     {eventImages.length > 1 && (
-                        <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5 z-10 px-4">
+                        <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5 z-10 px-4 pointer-events-none">
                             {eventImages.map((_, idx) => (
                                 <button
                                     key={idx}
-                                    onClick={() => setCurrentImageIndex(idx)}
-                                    className={`h-[3px] rounded-full transition-all duration-300 ${
+                                    onClick={() => {
+                                        setCurrentImageIndex(idx);
+                                        setPage([idx, idx > currentImageIndex ? 1 : -1]);
+                                    }}
+                                    className={`h-[3px] rounded-full transition-all duration-300 pointer-events-auto ${
                                         idx === currentImageIndex
                                             ? 'bg-white w-7'
                                             : 'bg-white/50 w-[3px] hover:bg-white/70'
@@ -66,9 +155,9 @@ const EventDetailPage = ({ event, onBack }) => {
                         </div>
                     )}
 
-                    {/* Image Counter Text - Instagram Style */}
+                    {/* Image Counter Text */}
                     {eventImages.length > 1 && (
-                        <div className="absolute top-20 right-4 z-50 bg-black/60 backdrop-blur-sm px-2.5 py-1 rounded-md">
+                        <div className="absolute top-20 right-4 z-50 bg-black/60 backdrop-blur-sm px-2.5 py-1 rounded-md pointer-events-none">
                             <span className="text-white text-xs font-medium">
                                 {currentImageIndex + 1}/{eventImages.length}
                             </span>

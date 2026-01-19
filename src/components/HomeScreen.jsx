@@ -4,7 +4,7 @@ import EventCard from './EventCard';
 import { Bell, Image as ImageIcon, FileVideo } from 'lucide-react';
 
 const HomeScreen = ({ onEventClick }) => {
-    // Mock Data
+    // Mock Data with various image sizes
     const events = [
         {
             id: 1,
@@ -13,11 +13,14 @@ const HomeScreen = ({ onEventClick }) => {
             isNewMonth: true,
             title: 'Bảo Tàng Lịch Sử 1945',
             images: [
-                'https://images.unsplash.com/photo-1599553535973-776472b53641?q=80&w=1000&auto=format&fit=crop',
-                'https://images.unsplash.com/photo-1513407030348-c983a97b98d8?q=80&w=1000&auto=format&fit=crop',
-                'https://images.unsplash.com/photo-1465101162946-4377e57745c3?q=80&w=1000&auto=format&fit=crop'
+                // Portrait - 1080x1350 (4:5)
+                'https://images.unsplash.com/photo-1599553535973-776472b53641?q=80&w=1080&h=1350&auto=format&fit=crop',
+                // Landscape - 1920x1080 (16:9)
+                'https://images.unsplash.com/photo-1513407030348-c983a97b98d8?q=80&w=1920&h=1080&auto=format&fit=crop',
+                // Square - 1080x1080 (1:1)
+                'https://images.unsplash.com/photo-1465101162946-4377e57745c3?q=80&w=1080&h=1080&auto=format&fit=crop'
             ],
-            image: 'https://images.unsplash.com/photo-1599553535973-776472b53641?q=80&w=1000&auto=format&fit=crop',
+            image: 'https://images.unsplash.com/photo-1599553535973-776472b53641?q=80&w=1080&h=1350&auto=format&fit=crop',
             author: 'Danh Khang',
             active: false
         },
@@ -28,10 +31,18 @@ const HomeScreen = ({ onEventClick }) => {
             isNewMonth: false,
             title: 'Giải Cứu Thế Giới 2026',
             images: [
-                'https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=1000&auto=format&fit=crop',
-                'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1000&auto=format&fit=crop'
+                // Portrait
+                'https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=1080&h=1350&auto=format&fit=crop',
+                // Landscape
+                'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1920&h=1080&auto=format&fit=crop',
+                // Square
+                'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1080&h=1080&auto=format&fit=crop',
+                // Vertical panorama - 1080x1920 (9:16)
+                'https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1080&h=1920&auto=format&fit=crop',
+                // Wide panorama - 2400x1080 (21:9)
+                'https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=2400&h=1080&auto=format&fit=crop'
             ],
-            image: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=1000&auto=format&fit=crop',
+            image: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=1080&h=1350&auto=format&fit=crop',
             author: 'Danh Khang',
             active: false
         },
@@ -41,7 +52,21 @@ const HomeScreen = ({ onEventClick }) => {
             month: 'Nov',
             isNewMonth: false,
             title: 'Kí Sự Họp Lớp - Kỷ niệm 10 năm ngày ra trường của tập thể lớp 12A3 siêu quậy và đáng nhớ nhất hệ mặt trời',
-            image: null,
+            images: [
+                // Portrait
+                'https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?q=80&w=1080&h=1350&auto=format&fit=crop',
+                // Landscape
+                'https://images.unsplash.com/photo-1502082553048-f009c37129b9?q=80&w=1920&h=1080&auto=format&fit=crop',
+                // Square
+                'https://images.unsplash.com/photo-1511895426328-dc8714191300?q=80&w=1080&h=1080&auto=format&fit=crop',
+                // Portrait
+                'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?q=80&w=1080&h=1350&auto=format&fit=crop',
+                // Landscape
+                'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1920&h=1080&auto=format&fit=crop',
+                // Wide
+                'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2400&h=1080&auto=format&fit=crop'
+            ],
+            image: 'https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?q=80&w=1080&h=1350&auto=format&fit=crop',
             author: 'Lớp 12A3',
             active: false
         },
@@ -52,12 +77,12 @@ const HomeScreen = ({ onEventClick }) => {
             isNewMonth: false,
             title: 'Hội Yêu Rau Xanh',
             images: [
-                'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=80&w=1000&auto=format&fit=crop',
-                'https://images.unsplash.com/photo-1599553535973-776472b53641?q=80&w=1000&auto=format&fit=crop',
-                'https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1000&auto=format&fit=crop',
-                'https://images.unsplash.com/photo-1490818387583-1baba5e638af?q=80&w=1000&auto=format&fit=crop'
+                'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=80&w=1080&h=1350&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1599553535973-776472b53641?q=80&w=1920&h=1080&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1080&h=1080&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1490818387583-1baba5e638af?q=80&w=1080&h=1350&auto=format&fit=crop'
             ],
-            image: 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=80&w=1000&auto=format&fit=crop',
+            image: 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=80&w=1080&h=1350&auto=format&fit=crop',
             author: 'Team Green',
             active: false
         },
@@ -67,7 +92,7 @@ const HomeScreen = ({ onEventClick }) => {
             month: 'Oct',
             isNewMonth: true,
             title: 'Lễ Hội Mùa Thu',
-            image: 'https://images.unsplash.com/photo-1507608869274-2c3301a1e89b?q=80&w=1000&auto=format&fit=crop',
+            image: 'https://images.unsplash.com/photo-1507608869274-2c3301a1e89b?q=80&w=1080&h=1350&auto=format&fit=crop',
             author: 'Ban Tổ Chức',
             active: false
         }
