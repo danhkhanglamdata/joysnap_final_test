@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { MessageCircle, MapPin, Globe, Users } from 'lucide-react';
 
-const EventCard = ({ event }) => {
+const EventCard = ({ event, onEventClick }) => {
     return (
         <div className="flex gap-4 relative pb-8">
             {/* Timeline Node */}
@@ -33,14 +33,14 @@ const EventCard = ({ event }) => {
             </div>
 
             {/* Card Content */}
-            <ScrollAwareCard event={event} />
+            <ScrollAwareCard event={event} onEventClick={onEventClick} />
         </div>
     );
 };
 
 import { useScroll, useTransform } from 'framer-motion';
 
-const ScrollAwareCard = ({ event }) => {
+const ScrollAwareCard = ({ event, onEventClick }) => {
     const ref = useRef(null);
     // LOGIC BACKEND: Ưu tiên lấy ảnh đầu tiên trong mảng images, nếu không có thì fallback về biến image đơn
     const displayImage = event.images && event.images.length > 0 ? event.images[0] : event.image;
@@ -80,6 +80,7 @@ const ScrollAwareCard = ({ event }) => {
 
     return (
         <motion.div
+            onClick={() => onEventClick && onEventClick(event)}
             ref={ref}
             className="flex-1 rounded-[1.5rem] overflow-hidden relative shadow-sm border border-gray-800 bg-[#1c1c1e] group cursor-pointer"
             style={{

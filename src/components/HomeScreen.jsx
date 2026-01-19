@@ -3,7 +3,7 @@ import TabBar from './TabBar';
 import EventCard from './EventCard';
 import { Bell, Image as ImageIcon, FileVideo } from 'lucide-react';
 
-const HomeScreen = () => {
+const HomeScreen = ({ onEventClick }) => {
     // Mock Data
     const events = [
         {
@@ -126,7 +126,7 @@ const HomeScreen = () => {
             {/* Timeline Feed */}
             <div className="px-4 mt-10">
                 {events.map((event, idx) => (
-                    <EventCard key={event.id} event={event} index={idx} />
+                    <EventCard key={event.id} event={event} index={idx} onEventClick={onEventClick} />
                 ))}
             </div>
 

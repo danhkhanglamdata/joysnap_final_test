@@ -6,10 +6,12 @@ import StepEmail from './components/StepEmail';
 import StepName from './components/StepName';
 import StepDOB from './components/StepDOB';
 import StepPassword from './components/StepPassword';
+import EventDetailPage from './components/EventDetailPage';
 
 function App() {
-  const [currentScreen, setCurrentScreen] = useState('welcome'); // 'welcome', 'register', 'home'
+  const [currentScreen, setCurrentScreen] = useState('welcome'); // 'welcome', 'register', 'home', 'eventDetail'
   const [registrationStep, setRegistrationStep] = useState(1);
+  const [selectedEvent, setSelectedEvent] = useState(null);
 
   const startRegistration = () => {
     setCurrentScreen('register');
@@ -36,6 +38,16 @@ function App() {
     } else {
       setCurrentScreen('welcome');
     }
+  };
+
+  const handleEventClick = (event) => {
+    setSelectedEvent(event);
+    setCurrentScreen('eventDetail');
+  };
+
+  const handleBackFromDetail = () => {
+    setCurrentScreen('home');
+    setSelectedEvent(null);
   };
 
   const renderRegistrationStep = () => {
@@ -72,7 +84,11 @@ function App() {
         )}
 
         {currentScreen === 'home' && (
-          <HomeScreen />
+          <HomeScreen onEventClick={handleEventClick} />
+        )}
+
+        {currentScreen === 'eventDetail' && selectedEvent && (
+          <EventDetailPage event={selectedEvent} onBack={handleBackFromDetail} />
         )}
       </div>
     </div>
