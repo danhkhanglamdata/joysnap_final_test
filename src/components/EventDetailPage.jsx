@@ -1,13 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share, Image as ImageIcon, FileVideo } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from './TabBar';
+import EventComments from './EventComments';
 
 const EventDetailPage = ({ event, onBack }) => {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [[page, direction], setPage] = useState([0, 0]);
     const [isExpanded, setIsExpanded] = useState(false);
     const [isTitleExpanded, setIsTitleExpanded] = useState(false);
+    const [showComments, setShowComments] = useState(false);
+
+    // If showing comments, render comment screen overlay
+    if (showComments) {
+        return <EventComments onBack={() => setShowComments(false)} />;
+    }
 
     // Get images array (prioritize images array, fallback to single image)
     const eventImages = event?.images || (event?.image ? [event.image] : []);
@@ -146,11 +153,10 @@ const EventDetailPage = ({ event, onBack }) => {
                                         setCurrentImageIndex(idx);
                                         setPage([idx, idx > currentImageIndex ? 1 : -1]);
                                     }}
-                                    className={`h-[2.5px] sm:h-[3px] rounded-full transition-all duration-300 pointer-events-auto ${
-                                        idx === currentImageIndex
-                                            ? 'bg-white w-6 sm:w-7'
-                                            : 'bg-white/50 w-[2.5px] sm:w-[3px] hover:bg-white/70'
-                                    }`}
+                                    className={`h-[2.5px] sm:h-[3px] rounded-full transition-all duration-300 pointer-events-auto ${idx === currentImageIndex
+                                        ? 'bg-white w-6 sm:w-7'
+                                        : 'bg-white/50 w-[2.5px] sm:w-[3px] hover:bg-white/70'
+                                        }`}
                                     aria-label={`View image ${idx + 1}`}
                                 />
                             ))}
@@ -245,7 +251,10 @@ const EventDetailPage = ({ event, onBack }) => {
                     </div>
 
                     {/* Right Side - Comment Button */}
-                    <button className="rounded-xl sm:rounded-2xl bg-[#ff5722] text-white px-3 sm:px-4 py-2 sm:py-2.5 flex items-center gap-2 sm:gap-3 shadow-lg shadow-orange-500/30 hover:bg-[#f4511e] transition-all flex-shrink-0">
+                    <button
+                        className="rounded-xl sm:rounded-2xl bg-[#ff5722] text-white px-3 sm:px-4 py-2 sm:py-2.5 flex items-center gap-2 sm:gap-3 shadow-lg shadow-orange-500/30 hover:bg-[#f4511e] transition-all flex-shrink-0"
+                        onClick={() => setShowComments(true)}
+                    >
                         <MessageCircle className="w-7 h-7 sm:w-8 sm:h-8" fill="currentColor" />
                         <div className="flex flex-col items-start justify-center">
                             <span className="text-lg sm:text-xl font-bold leading-tight">+12</span>
@@ -256,8 +265,8 @@ const EventDetailPage = ({ event, onBack }) => {
 
                 {/* Share Emotion Section */}
                 <div className="mt-5 sm:mt-6">
-                    <div
-                        className="flex items-center gap-2.5 sm:gap-3 bg-gray-50 hover:bg-gray-100 transition-colors rounded-2xl px-3 sm:px-4 py-3 sm:py-3.5 cursor-text border border-gray-200"
+                    <button
+                        className="w-full flex items-center gap-3 bg-gray-100 rounded-xl sm:rounded-2xl px-4 py-3 cursor-text"
                         onClick={() => {
                             // TODO: Open keyboard/comment modal
                             console.log('Open comment input');
@@ -266,18 +275,18 @@ const EventDetailPage = ({ event, onBack }) => {
                         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
                             <img src="https://i.pravatar.cc/150?img=8" alt="User" className="w-full h-full object-cover" />
                         </div>
-                        <span className="flex-1 text-sm sm:text-base text-gray-400 font-medium">
+                        <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">
                             Hãy gửi lời chia sẻ!
                         </span>
-                        <div className="flex gap-1.5 sm:gap-2">
-                            <button className="text-[#ff5722] hover:bg-orange-50 p-1 sm:p-1.5 rounded-full transition-colors">
-                                <span className="text-lg sm:text-xl">😊</span>
-                            </button>
-                            <button className="text-[#ff5722] hover:bg-orange-50 p-1 sm:p-1.5 rounded-full transition-colors">
-                                <span className="text-lg sm:text-xl">📷</span>
-                            </button>
+                        <div className="flex items-center gap-3">
+                            <div className="text-[#ff5722]">
+                                <ImageIcon size={24} strokeWidth={2} />
+                            </div>
+                            <div className="text-[#ff5722]">
+                                <FileVideo size={24} strokeWidth={2} />
+                            </div>
                         </div>
-                    </div>
+                    </button>
                 </div>
             </div>
 
