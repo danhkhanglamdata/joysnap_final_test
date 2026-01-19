@@ -92,7 +92,7 @@ const EventDetailPage = ({ event, onBack }) => {
 
 
                     {/* Floating Header Buttons */}
-                    <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-12 pb-4">
+                    <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-4 pb-4">
                         <button
                             onClick={onBack}
                             className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center hover:bg-white transition-all shadow-lg"
