@@ -89,11 +89,88 @@ const HomeScreen = ({ onEventClick }) => {
         {
             id: 5,
             date: '01',
-            month: 'Oct',
+            month: 'Dec',
             isNewMonth: true,
             title: 'Lễ Hội Mùa Thu',
+            images: [
+                'https://images.unsplash.com/photo-1507608869274-2c3301a1e89b?q=80&w=1080&h=1350&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?q=80&w=1920&h=1080&auto=format&fit=crop'
+            ],
             image: 'https://images.unsplash.com/photo-1507608869274-2c3301a1e89b?q=80&w=1080&h=1350&auto=format&fit=crop',
             author: 'Ban Tổ Chức',
+            active: false
+        },
+        {
+            id: 6,
+            date: '05',
+            month: 'Dec',
+            isNewMonth: false,
+            title: 'Workshop Nhiếp Ảnh',
+            images: [
+                'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?q=80&w=1080&h=1350&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1495121553079-4c61bcce1894?q=80&w=1920&h=1080&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?q=80&w=1080&h=1080&auto=format&fit=crop'
+            ],
+            image: 'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?q=80&w=1080&h=1350&auto=format&fit=crop',
+            author: 'Photo Club',
+            active: false
+        },
+        {
+            id: 7,
+            date: '10',
+            month: 'Dec',
+            isNewMonth: false,
+            title: 'Trại Hè Sáng Tạo 2026',
+            images: [
+                'https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?q=80&w=1080&h=1350&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=1920&h=1080&auto=format&fit=crop'
+            ],
+            image: 'https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?q=80&w=1080&h=1350&auto=format&fit=crop',
+            author: 'Youth Team',
+            active: false
+        },
+        {
+            id: 8,
+            date: '15',
+            month: 'Dec',
+            isNewMonth: false,
+            title: 'Concert Nhạc Indie',
+            images: [
+                'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=1080&h=1350&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?q=80&w=1920&h=1080&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?q=80&w=1080&h=1080&auto=format&fit=crop'
+            ],
+            image: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=1080&h=1350&auto=format&fit=crop',
+            author: 'Music Lovers',
+            active: false
+        },
+        {
+            id: 9,
+            date: '20',
+            month: 'Dec',
+            isNewMonth: false,
+            title: 'Chuyến Đi Phượt Núi',
+            images: [
+                'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1080&h=1350&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1920&h=1080&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?q=80&w=1080&h=1080&auto=format&fit=crop'
+            ],
+            image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1080&h=1350&auto=format&fit=crop',
+            author: 'Adventure Squad',
+            active: false
+        },
+        {
+            id: 10,
+            date: '25',
+            month: 'Dec',
+            isNewMonth: false,
+            title: 'Tiệc Giáng Sinh 2026',
+            images: [
+                'https://images.unsplash.com/photo-1512389142860-9c449e58a543?q=80&w=1080&h=1350&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1482517967863-00e15c9b44be?q=80&w=1920&h=1080&auto=format&fit=crop'
+            ],
+            image: 'https://images.unsplash.com/photo-1512389142860-9c449e58a543?q=80&w=1080&h=1350&auto=format&fit=crop',
+            author: 'Christmas Team',
             active: false
         }
     ];
@@ -101,7 +178,7 @@ const HomeScreen = ({ onEventClick }) => {
     return (
         <div className="min-h-screen bg-white text-gray-900 pb-20 sm:pb-24 font-sans">
             {/* Header */}
-            <div className="bg-white sticky top-0 z-40 px-4 sm:px-6 pt-10 sm:pt-12 pb-3 sm:pb-4">
+            <div className="bg-white sticky top-0 z-40 px-4 sm:px-6 pt-6 sm:pt-8 pb-3 sm:pb-4">
                 <div className="flex justify-between items-center mb-4 sm:mb-6">
                     <img src="/logo.png" alt="joySnap" className="h-10 sm:h-12 object-contain" />
                     <div className="flex items-center gap-2 sm:gap-3">
@@ -143,7 +220,7 @@ const HomeScreen = ({ onEventClick }) => {
             </div>
 
             {/* Categories */}
-            <div className="px-4 sm:px-6 py-2 overflow-x-auto no-scrollbar flex gap-2 sm:gap-3 sticky top-[170px] sm:top-[180px] z-30 bg-white/95 backdrop-blur-sm pb-3 sm:pb-4 pt-2 sm:pt-3">
+            <div className="px-4 sm:px-6 py-2 overflow-x-auto no-scrollbar flex gap-2 sm:gap-3 sticky top-[155px] sm:top-[165px] z-30 bg-white/95 backdrop-blur-sm pb-3 sm:pb-4 pt-2 sm:pt-3">
                 <button className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-[#ff5722] text-white text-xs sm:text-sm font-bold shadow-lg shadow-orange-500/20 whitespace-nowrap border border-transparent ring-1 ring-[#ff5722] ring-offset-2">
                     All Event
                 </button>
