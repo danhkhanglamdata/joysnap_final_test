@@ -11,10 +11,7 @@ const EventDetailPage = ({ event, onBack }) => {
     const [isTitleExpanded, setIsTitleExpanded] = useState(false);
     const [showComments, setShowComments] = useState(false);
 
-    // If showing comments, render comment screen overlay
-    if (showComments) {
-        return <EventComments onBack={() => setShowComments(false)} />;
-    }
+
 
     // Get images array (prioritize images array, fallback to single image)
     const eventImages = event?.images || (event?.image ? [event.image] : []);
@@ -290,6 +287,9 @@ const EventDetailPage = ({ event, onBack }) => {
                 </div>
             </div>
 
+            {showComments && (
+                <EventComments onBack={() => setShowComments(false)} />
+            )}
             <TabBar />
         </div>
     );

@@ -205,7 +205,7 @@ const EventComments = ({ onBack }) => {
     }, []);
 
     return (
-        <div className="min-h-screen bg-[#faf9f9] flex flex-col">
+        <div className="fixed inset-0 z-[60] bg-[#faf9f9] flex flex-col">
 
             {/* HEADER */}
             <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-md px-4 py-3 flex items-center justify-between shadow-sm">
