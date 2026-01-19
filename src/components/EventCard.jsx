@@ -4,7 +4,7 @@ import { MessageCircle, MapPin, Globe, Users } from 'lucide-react';
 
 const EventCard = ({ event, onEventClick }) => {
     return (
-        <div className="flex gap-3 sm:gap-4 relative pb-6 sm:pb-8">
+        <div className="flex gap-3 sm:gap-4 relative pb-6 sm:pb-8" data-event-id={event.id}>
             {/* Timeline Node */}
             <div className="flex flex-col items-center min-w-[44px] sm:min-w-[50px] relative pt-0 justify-start">
                 {/*
@@ -54,28 +54,23 @@ const ScrollAwareCard = ({ event, onEventClick }) => {
     });
 
     // Animate values based on scroll position (Peak at 0.5 - Center)
-    // We use a broader plateau in the middle [0.45, 0.55] so it stays fully expanded for a bit
-    const inputRange = [0.3, 0.5, 0.7];
+    // Extended plateau in the middle [0.35, 0.65] so it stays fully expanded longer
+    // Slower transitions at edges [0.2, 0.35] and [0.65, 0.8]
+    const inputRange = [0.2, 0.35, 0.65, 0.8];
 
-    // Image Height: Small -> Large -> Small (responsive)
-    const imageHeight = useTransform(scrollYProgress, inputRange, [90, 160, 90]);
-    const imageScale = useTransform(scrollYProgress, inputRange, [1.1, 1, 1.1]);
-    const imageGrayscale = useTransform(scrollYProgress, inputRange, ["10%", "0%", "10%"]);
+    // Image Height: Small -> Large (hold longer) -> Small (responsive)
+    const imageHeight = useTransform(scrollYProgress, inputRange, [90, 160, 160, 90]);
+    const imageScale = useTransform(scrollYProgress, inputRange, [1.1, 1, 1, 1.1]);
+    const imageGrayscale = useTransform(scrollYProgress, inputRange, ["10%", "0%", "0%", "10%"]);
 
-    // Title Size (rem-like scaling approximated, or just scale)
-    // Using scale for title might be jittery on text, let's use fontSize interpolation if possible,
-    // but fontSize check ensures string '1rem' etc. Framer motion handles number fontSizes well (px).
-    // Let's use scale origin left to keep it smoother or just mapped alignment.
-    // Simpler: Animate paddingY of container to "push" layout.
-    const containerPaddingY = useTransform(scrollYProgress, inputRange, [10, 14, 10]);
-    const titleMarginBottom = useTransform(scrollYProgress, inputRange, [0, 14, 0]);
-    const titleScale = useTransform(scrollYProgress, inputRange, [1, 1.12, 1]);
+    // Title Size - Hold expanded state longer
+    const containerPaddingY = useTransform(scrollYProgress, inputRange, [10, 14, 14, 10]);
+    const titleMarginBottom = useTransform(scrollYProgress, inputRange, [0, 14, 14, 0]);
+    const titleScale = useTransform(scrollYProgress, inputRange, [1, 1.12, 1.12, 1]);
 
-    // Extra Info (Meta + Footer)
-    // 0 opacity at edges, 1 in center
-    const infoOpacity = useTransform(scrollYProgress, inputRange, [0, 1, 0]);
-    // Height estimation for Meta+Footer to animate opening (responsive)
-    const infoHeight = useTransform(scrollYProgress, inputRange, [0, 75, 0]);
+    // Extra Info (Meta + Footer) - Hold visible state longer
+    const infoOpacity = useTransform(scrollYProgress, inputRange, [0, 1, 1, 0]);
+    const infoHeight = useTransform(scrollYProgress, inputRange, [0, 75, 75, 0]);
 
     return (
         <motion.div

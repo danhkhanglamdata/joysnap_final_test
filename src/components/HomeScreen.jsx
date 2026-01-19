@@ -217,6 +217,15 @@ const HomeScreen = ({ onEventClick }) => {
             title: 'Cuộc Thi Sáng Tạo Nội Dung',
             author: 'Marketing Team',
             active: false
+        },
+        {
+            id: 16,
+            date: '18',
+            month: 'Jan',
+            isNewMonth: false,
+            title: 'Triển Lãm Nghệ Thuật Đương Đại Việt Nam: Hành Trình Khám Phá Văn Hóa Truyền Thống Qua Góc Nhìn Hiện Đại Của Các Nghệ Sĩ Trẻ',
+            author: 'Art Gallery',
+            active: false
         }
     ];
 
@@ -281,7 +290,7 @@ const HomeScreen = ({ onEventClick }) => {
             </div>
 
             {/* Timeline Feed */}
-            <div className="px-4 sm:px-6 mt-8 sm:mt-10">
+            <div className="px-4 sm:px-6 mt-8 sm:mt-10 pb-32 sm:pb-40">
                 {events.map((event, idx) => (
                     <EventCard key={event.id} event={event} index={idx} onEventClick={onEventClick} />
                 ))}

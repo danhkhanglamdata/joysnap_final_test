@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import HomeScreen from './components/HomeScreen';
 import WelcomeScreen from './components/WelcomeScreen';
 import RegistrationLayout from './components/RegistrationLayout';
@@ -12,6 +12,7 @@ function App() {
   const [currentScreen, setCurrentScreen] = useState('welcome'); // 'welcome', 'register', 'home', 'eventDetail'
   const [registrationStep, setRegistrationStep] = useState(1);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const savedScrollPosition = useRef(0);
 
   const startRegistration = () => {
     setCurrentScreen('register');
@@ -41,6 +42,10 @@ function App() {
   };
 
   const handleEventClick = (event) => {
+    // Save current scroll position before navigating to detail
+    savedScrollPosition.current = window.scrollY;
+    // Also save the clicked event ID for centering later
+    savedScrollPosition.eventId = event.id;
     setSelectedEvent(event);
     setCurrentScreen('eventDetail');
   };
@@ -49,6 +54,36 @@ function App() {
     setCurrentScreen('home');
     setSelectedEvent(null);
   };
+
+  // Restore scroll position when returning to home screen
+  useEffect(() => {
+    if (currentScreen === 'home' && savedScrollPosition.current > 0) {
+      // Use requestAnimationFrame to ensure DOM is fully rendered
+      requestAnimationFrame(() => {
+        if (savedScrollPosition.eventId) {
+          // Find the event card element and center it
+          const eventCard = document.querySelector(`[data-event-id="${savedScrollPosition.eventId}"]`);
+          if (eventCard) {
+            const cardRect = eventCard.getBoundingClientRect();
+            const absoluteTop = cardRect.top + window.scrollY;
+            const viewportHeight = window.innerHeight;
+            const cardHeight = cardRect.height;
+
+            // Calculate position to center the card in viewport
+            const scrollTo = absoluteTop - (viewportHeight / 2) + (cardHeight / 2);
+
+            // Instant scroll without animation
+            window.scrollTo(0, Math.max(0, scrollTo));
+          } else {
+            // Fallback to saved position if card not found
+            window.scrollTo(0, savedScrollPosition.current);
+          }
+        } else {
+          window.scrollTo(0, savedScrollPosition.current);
+        }
+      });
+    }
+  }, [currentScreen]);
 
   const renderRegistrationStep = () => {
     switch (registrationStep) {

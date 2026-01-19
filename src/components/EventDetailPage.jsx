@@ -7,6 +7,7 @@ const EventDetailPage = ({ event, onBack }) => {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [[page, direction], setPage] = useState([0, 0]);
     const [isExpanded, setIsExpanded] = useState(false);
+    const [isTitleExpanded, setIsTitleExpanded] = useState(false);
 
     // Get images array (prioritize images array, fallback to single image)
     const eventImages = event?.images || (event?.image ? [event.image] : []);
@@ -161,9 +162,19 @@ const EventDetailPage = ({ event, onBack }) => {
 
             {/* Content - Full White Background */}
             <div className="px-4 sm:px-6 pt-3 sm:pt-4 pb-6 sm:pb-8 bg-white min-h-screen">
-                {/* Title */}
+                {/* Title with Expand/Collapse */}
                 <h2 className="text-lg sm:text-xl font-bold text-gray-900 leading-tight mb-2 sm:mb-3">
-                    {event.title}
+                    <span className={isTitleExpanded ? '' : 'line-clamp-2'}>
+                        {event.title}
+                    </span>
+                    {event.title.length > 60 && (
+                        <span
+                            className="text-[#ff5722] font-semibold cursor-pointer ml-1 text-sm sm:text-base"
+                            onClick={() => setIsTitleExpanded(!isTitleExpanded)}
+                        >
+                            {isTitleExpanded ? 'Thu Gọn' : 'Xem Thêm'}
+                        </span>
+                    )}
                 </h2>
 
                 {/* Description */}
