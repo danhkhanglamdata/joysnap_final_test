@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from './TabBar';
@@ -6,10 +6,16 @@ import TabBar from './TabBar';
 const EventDetailPage = ({ event, onBack }) => {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [[page, direction], setPage] = useState([0, 0]);
+    const [isExpanded, setIsExpanded] = useState(false);
 
     // Get images array (prioritize images array, fallback to single image)
     const eventImages = event?.images || (event?.image ? [event.image] : []);
     const hasImages = eventImages.length > 0;
+
+    // Scroll to top when component mounts
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
 
     if (!event) {
         return (
@@ -59,7 +65,7 @@ const EventDetailPage = ({ event, onBack }) => {
         <div className="min-h-screen bg-white text-gray-900 pb-24">
             {/* Image Carousel with Swipe Support */}
             {hasImages && (
-                <div className="relative w-full h-[300px] overflow-hidden bg-black">
+                <div className="relative w-full h-[280px] overflow-hidden bg-black">
                     <AnimatePresence initial={false} custom={direction}>
                         <motion.img
                             key={page}
@@ -162,14 +168,34 @@ const EventDetailPage = ({ event, onBack }) => {
                 </h2>
 
                 {/* Description */}
-                <div className="mb-5">
+                <div className="mb-2">
                     <p className="text-sm text-gray-600 leading-relaxed">
-                        Kỷ niệm 20 năm Ngày Dí sân Văn hóa Việt Nam (23/11/2005 - 23/11/2025), Bảo tàng TPHCM mở triển lãm Nam điền - ý phục người Việt qua... <span className="text-[#ff5722] font-semibold cursor-pointer">Xem Thêm</span>
+                        {isExpanded ? (
+                            <>
+                                Kỷ niệm 20 năm Ngày Di sản Văn hóa Việt Nam (23/11/2005 - 23/11/2025), Bảo tàng TPHCM mở triển lãm Nam điền - y phục người Việt qua các thời kỳ lịch sử. Triển lãm giới thiệu hơn 200 hiện vật quý giá bao gồm áo dài truyền thống, trang phục cung đình, và y phục dân gian từ các vùng miền khác nhau của Việt Nam. Đây là cơ hội tuyệt vời để tìm hiểu về sự phát triển và biến đổi của thời trang Việt Nam qua hàng trăm năm lịch sử.{' '}
+                                <span
+                                    className="text-[#ff5722] font-semibold cursor-pointer"
+                                    onClick={() => setIsExpanded(false)}
+                                >
+                                    Thu Gọn
+                                </span>
+                            </>
+                        ) : (
+                            <>
+                                Kỷ niệm 20 năm Ngày Di sân Văn hóa Việt Nam (23/11/2005 - 23/11/2025), Bảo tàng TPHCM mở triển lãm Nam điền - y phục người Việt qua...{' '}
+                                <span
+                                    className="text-[#ff5722] font-semibold cursor-pointer"
+                                    onClick={() => setIsExpanded(true)}
+                                >
+                                    Xem Thêm
+                                </span>
+                            </>
+                        )}
                     </p>
                 </div>
 
                 {/* Author Info */}
-                <div className="flex items-center gap-3 mb-5 pb-5 border-b border-gray-100">
+                <div className="flex items-center gap-3 mb-3">
                     <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200 shadow-sm">
                         <img
                             src="https://i.pravatar.cc/150?img=12"
@@ -179,41 +205,42 @@ const EventDetailPage = ({ event, onBack }) => {
                     </div>
                     <div className="flex-1">
                         <h3 className="font-bold text-gray-900 text-sm">{event.author}</h3>
-                        <p className="text-xs text-gray-500">Event Creator</p>
                     </div>
                 </div>
 
                 {/* Event Info Row with Button */}
-                <div className="flex items-start justify-between gap-4 mb-4">
+                <div className="flex items-stretch justify-between gap-4 mb-4">
                     {/* Left Side - Event Info */}
-                    <div className="flex-1 space-y-3">
+                    <div className="flex-1 space-y-2.5">
                         {/* Time */}
                         <div className="flex items-center gap-2 text-xs">
-                            <Calendar size={14} className="text-gray-500 flex-shrink-0" />
+                            <Calendar size={16} className="text-gray-500 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">09/01/2026 • 16:00 PM</span>
                         </div>
 
                         {/* Participants */}
                         <div className="flex items-center gap-2 text-xs">
-                            <Users size={14} className="text-gray-500 flex-shrink-0" />
+                            <Users size={16} className="text-gray-500 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">+12 người tham gia</span>
                         </div>
 
                         {/* Privacy & Category */}
                         <div className="flex items-center gap-2 text-xs">
-                            <Globe size={14} className="text-gray-500 flex-shrink-0" />
+                            <Globe size={16} className="text-gray-500 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">Public</span>
                             <span className="text-gray-300">•</span>
-                            <MapPin size={14} className="text-gray-500 flex-shrink-0" />
+                            <MapPin size={16} className="text-gray-500 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">Du lịch</span>
                         </div>
                     </div>
 
                     {/* Right Side - Comment Button */}
-                    <button className="px-5 py-3 rounded-full bg-[#ff5722] text-white text-sm font-bold flex items-center gap-2 shadow-lg shadow-orange-500/30 hover:bg-[#f4511e] transition-all flex-shrink-0">
-                        <MessageCircle size={16} fill="currentColor" />
-                        <span>+12</span>
-                        <span>Bấm Để Xem</span>
+                    <button className="rounded-2xl bg-[#ff5722] text-white px-4 py-2.5 flex items-center gap-3 shadow-lg shadow-orange-500/30 hover:bg-[#f4511e] transition-all flex-shrink-0">
+                        <MessageCircle size={32} fill="currentColor" className="flex-shrink-0" />
+                        <div className="flex flex-col items-start justify-center">
+                            <span className="text-xl font-bold leading-tight">+12</span>
+                            <span className="text-[11px] font-medium leading-tight whitespace-nowrap">Bấm Để Xem</span>
+                        </div>
                     </button>
                 </div>
             </div>
