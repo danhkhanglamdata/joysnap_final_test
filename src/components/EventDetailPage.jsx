@@ -253,6 +253,32 @@ const EventDetailPage = ({ event, onBack }) => {
                         </div>
                     </button>
                 </div>
+
+                {/* Share Emotion Section */}
+                <div className="mt-5 sm:mt-6">
+                    <div
+                        className="flex items-center gap-2.5 sm:gap-3 bg-gray-50 hover:bg-gray-100 transition-colors rounded-2xl px-3 sm:px-4 py-3 sm:py-3.5 cursor-text border border-gray-200"
+                        onClick={() => {
+                            // TODO: Open keyboard/comment modal
+                            console.log('Open comment input');
+                        }}
+                    >
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
+                            <img src="https://i.pravatar.cc/150?img=8" alt="User" className="w-full h-full object-cover" />
+                        </div>
+                        <span className="flex-1 text-sm sm:text-base text-gray-400 font-medium">
+                            Hãy gửi lời chia sẻ!
+                        </span>
+                        <div className="flex gap-1.5 sm:gap-2">
+                            <button className="text-[#ff5722] hover:bg-orange-50 p-1 sm:p-1.5 rounded-full transition-colors">
+                                <span className="text-lg sm:text-xl">😊</span>
+                            </button>
+                            <button className="text-[#ff5722] hover:bg-orange-50 p-1 sm:p-1.5 rounded-full transition-colors">
+                                <span className="text-lg sm:text-xl">📷</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <TabBar />
