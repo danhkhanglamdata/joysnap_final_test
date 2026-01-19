@@ -12,15 +12,15 @@ const WelcomeScreen = ({ onStart, onLogin }) => {
     return (
         <div className="relative min-h-screen bg-background text-white flex flex-col">
             {/* Image Collage Area */}
-            <div className="relative h-[55vh] w-full overflow-hidden">
-                <div className="grid grid-cols-2 gap-2 p-2 transform -rotate-6 scale-110 opacity-80">
-                    <div className="space-y-2">
-                        <img src={images[0]} className="w-full h-48 object-cover rounded-lg shadow-lg" alt="Poster 1" />
-                        <img src={images[1]} className="w-full h-64 object-cover rounded-lg shadow-lg" alt="Poster 2" />
+            <div className="relative h-[50vh] sm:h-[55vh] w-full overflow-hidden">
+                <div className="grid grid-cols-2 gap-1.5 sm:gap-2 p-1.5 sm:p-2 transform -rotate-6 scale-110 opacity-80">
+                    <div className="space-y-1.5 sm:space-y-2">
+                        <img src={images[0]} className="w-full h-40 sm:h-48 object-cover rounded-lg shadow-lg" alt="Poster 1" />
+                        <img src={images[1]} className="w-full h-52 sm:h-64 object-cover rounded-lg shadow-lg" alt="Poster 2" />
                     </div>
-                    <div className="space-y-2 pt-8">
-                        <img src={images[2]} className="w-full h-56 object-cover rounded-lg shadow-lg" alt="Poster 3" />
-                        <img src={images[3]} className="w-full h-48 object-cover rounded-lg shadow-lg" alt="Poster 4" />
+                    <div className="space-y-1.5 sm:space-y-2 pt-6 sm:pt-8">
+                        <img src={images[2]} className="w-full h-46 sm:h-56 object-cover rounded-lg shadow-lg" alt="Poster 3" />
+                        <img src={images[3]} className="w-full h-40 sm:h-48 object-cover rounded-lg shadow-lg" alt="Poster 4" />
                     </div>
                 </div>
                 {/* Gradient Overlay */}
@@ -28,8 +28,8 @@ const WelcomeScreen = ({ onStart, onLogin }) => {
             </div>
 
             {/* Content */}
-            <div className="flex-1 flex flex-col justify-end px-6 pb-12 z-10">
-                <h1 className="text-5xl font-bold leading-tight mb-6 tracking-tight">
+            <div className="flex-1 flex flex-col justify-end px-5 sm:px-6 pb-10 sm:pb-12 z-10">
+                <h1 className="text-4xl sm:text-5xl font-bold leading-tight mb-5 sm:mb-6 tracking-tight">
                     Make Your<br />
                     Memory<br />
                     Become<br />
@@ -38,14 +38,14 @@ const WelcomeScreen = ({ onStart, onLogin }) => {
 
                 <button
                     onClick={onStart}
-                    className="w-full py-4 bg-[#ff5722] hover:bg-[#f4511e] active:scale-[0.98] transition-all rounded-full text-white font-bold text-lg mb-6 shadow-lg shadow-orange-900/20"
+                    className="w-full py-3.5 sm:py-4 bg-[#ff5722] hover:bg-[#f4511e] active:scale-[0.98] transition-all rounded-full text-white font-bold text-base sm:text-lg mb-5 sm:mb-6 shadow-lg shadow-orange-900/20"
                 >
                     Tạo một tài khoản
                 </button>
 
                 <button
                     onClick={onLogin}
-                    className="w-full py-2 text-center text-gray-400 hover:text-white transition-colors font-medium"
+                    className="w-full py-2 text-center text-gray-400 hover:text-white transition-colors font-medium text-sm sm:text-base"
                 >
                     Đăng nhập
                 </button>

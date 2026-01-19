@@ -40,10 +40,10 @@ const StepDOB = ({ onNext }) => {
     return (
         <div className="flex flex-col h-full animate-fade-in">
             <div className="flex-1 mt-6">
-                <label className="block text-xs font-bold text-gray-400 mb-2 ml-1 uppercase tracking-wider">Ngày sinh</label>
+                <label className="block text-[11px] sm:text-xs font-bold text-gray-400 mb-1.5 sm:mb-2 ml-1 uppercase tracking-wider">Ngày sinh</label>
 
                 {/* Display Field */}
-                <div className="w-full bg-white text-black px-4 py-3.5 rounded-xl text-lg font-medium mb-8">
+                <div className="w-full bg-white text-black px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg font-medium mb-8">
                     Ngày {day} tháng {month}, {year}
                 </div>
 
@@ -57,7 +57,7 @@ const StepDOB = ({ onNext }) => {
 
             <button
                 onClick={onNext}
-                className="w-full py-4 rounded-full font-bold text-white bg-[#1a1a1c] hover:bg-black shadow-lg shadow-black/20 transition-all active:scale-[0.98]"
+                className="w-full py-3.5 sm:py-4 rounded-full font-bold text-base sm:text-lg text-white bg-[#1a1a1c] hover:bg-black shadow-lg shadow-black/20 transition-all active:scale-[0.98]"
             >
                 Tiếp Tục
             </button>
