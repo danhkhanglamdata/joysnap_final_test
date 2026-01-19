@@ -1,43 +1,23 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ChevronLeft, Image as ImageIcon, FileVideo, Play, MessageCircle, Heart, MoreHorizontal } from 'lucide-react';
 import { motion } from 'framer-motion';
-
+import CommentDetailView from './CommentDetailView';
 /**
- * MOCK DATA - Dữ liệu giả lập
- * ------------------------------------------------------------------
- * BACKEND NOTE (Lưu ý cho Backend):
- * - API Endpoint: GET /api/v1/events/:eventId/comments
- * - Pagination: Sử dụng cursor-based hoặc page-based (page=1, limit=20)
- * - Sorting: Mặc định sắp xếp theo thời gian mới nhất (created_at DESC)
- * 
- * Data Model Structure (Cấu trúc dữ liệu trả về):
- * {
- *   id: string,
- *   type: 'text' | 'image' | 'video' | 'gif',
- *   content: string (nội dung text, có thể null nếu chỉ đăng ảnh/video),
- *   mediaUrl: string (link ảnh/video/gif),
- *   thumbnailUrl: string (nếu là video, cần thumbnail),
- *   user: {
- *     id: string,
- *     name: string,
- *     avatar: string
- *   },
- *   createdAt: string/timestamp
- * }
+ * MOCK DATA - Dữ liệu giả lập (Updated with Real Media)
  */
 const MOCK_COMMENTS = [
     {
         id: 1,
         type: 'image_text',
         content: 'Rất đẹp, tôi rất thích! very good. Tôi sẽ tham gia.',
-        mediaUrl: 'https://images.unsplash.com/photo-1552674605-4695272eb967?auto=format&fit=crop&q=80&w=600',
+        mediaUrl: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?q=80&w=600&auto=format&fit=crop', // Cocktail/Party
         user: { name: 'Misapprehend...', avatar: 'https://i.pravatar.cc/150?img=1' }
     },
     {
         id: 2,
         type: 'image',
         content: null,
-        mediaUrl: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=600',
+        mediaUrl: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=600&auto=format&fit=crop', // Event crowd
         user: { name: 'John Doe', avatar: 'https://i.pravatar.cc/150?img=2' }
     },
     {
@@ -50,15 +30,15 @@ const MOCK_COMMENTS = [
         id: 4,
         type: 'video_text',
         content: 'Không khí sôi động quá nè các bác ơi! 🎵',
-        mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-womans-feet-splashing-in-the-pool-1261-large.mp4', // Link video sample
-        thumbnailUrl: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=600',
+        mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-cheering-crowd-at-a-concert-4573-large.mp4',
+        thumbnailUrl: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?q=80&w=600&auto=format&fit=crop',
         user: { name: 'Music Lover', avatar: 'https://i.pravatar.cc/150?img=4' }
     },
     {
         id: 5,
         type: 'image_text',
         content: 'Team mình đã sẵn sàng! 🏃‍♂️',
-        mediaUrl: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&q=80&w=600',
+        mediaUrl: 'https://images.unsplash.com/photo-1480099225005-2513f8946dc6?q=80&w=600&auto=format&fit=crop',
         user: { name: 'Runner Group', avatar: 'https://i.pravatar.cc/150?img=5' }
     },
     {
@@ -71,14 +51,14 @@ const MOCK_COMMENTS = [
         id: 7,
         type: 'image_text',
         content: 'Check-in cùng thần tượng! 😍',
-        mediaUrl: 'https://images.unsplash.com/photo-1514525253440-b393452e8d03?auto=format&fit=crop&q=80&w=600',
+        mediaUrl: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?q=80&w=600&auto=format&fit=crop',
         user: { name: 'Fan Girl', avatar: 'https://i.pravatar.cc/150?img=7' }
     },
     {
         id: 8,
         type: 'image',
         content: null,
-        mediaUrl: 'https://images.unsplash.com/photo-1533174072545-e8d4aa97edf9?auto=format&fit=crop&q=80&w=600',
+        mediaUrl: 'https://images.unsplash.com/photo-1514525253440-b393452e8d03?q=80&w=600&auto=format&fit=crop',
         user: { name: 'Photographer', avatar: 'https://i.pravatar.cc/150?img=8' }
     },
     {
@@ -92,21 +72,224 @@ const MOCK_COMMENTS = [
         type: 'video',
         content: null,
         mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-people-dancing-at-a-party-4231-large.mp4',
-        thumbnailUrl: 'https://images.unsplash.com/photo-1545128485-c400e7702796?auto=format&fit=crop&q=80&w=600',
+        thumbnailUrl: 'https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?q=80&w=600&auto=format&fit=crop',
         user: { name: 'Party Boy', avatar: 'https://i.pravatar.cc/150?img=10' }
     },
     {
         id: 11,
         type: 'image_text',
         content: 'Hoàng hôn hôm nay đẹp quá.',
-        mediaUrl: 'https://images.unsplash.com/photo-1495616811223-4d98c6e9d869?auto=format&fit=crop&q=80&w=600',
+        mediaUrl: 'https://images.unsplash.com/photo-1616036740257-9449ea1f6605?q=80&w=600&auto=format&fit=crop',
         user: { name: 'Sunset Hunter', avatar: 'https://i.pravatar.cc/150?img=11' }
     },
     {
         id: 12,
+        type: 'gif_text',
+        content: 'Hóng quá đi mất!!',
+        mediaUrl: 'https://media.giphy.com/media/oF5oUYTOhvFnO/giphy.gif',
+        user: { name: 'Gif Master', avatar: 'https://i.pravatar.cc/150?img=12' }
+    },
+    {
+        id: 13,
+        type: 'image',
+        content: null,
+        mediaUrl: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'Tech Bro', avatar: 'https://i.pravatar.cc/150?img=15' }
+    },
+    {
+        id: 14,
+        type: 'video',
+        content: null,
+        mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-fireworks-display-4174-large.mp4',
+        thumbnailUrl: 'https://images.unsplash.com/photo-1467810563316-b5476525c0f9?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'Firework Fan', avatar: 'https://i.pravatar.cc/150?img=16' }
+    },
+    {
+        id: 15,
+        type: 'video_text',
+        content: 'Nhảy múa cùng mọi người nè! Vui quá trời luôn 🎉',
+        mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-friends-dancing-happily-4811-large.mp4',
+        thumbnailUrl: 'https://images.unsplash.com/photo-1504196606672-aef5c9cefc92?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'Dancer Queen', avatar: 'https://i.pravatar.cc/150?img=17' }
+    },
+    {
+        id: 16,
+        type: 'video_text',
+        content: 'View từ sân khấu nhìn xuống đẹp phết 🔥',
+        mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-dj-playing-music-at-a-concert-4571-large.mp4',
+        thumbnailUrl: 'https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'Stage Crew', avatar: 'https://i.pravatar.cc/150?img=18' }
+    },
+    // === THÊM 20 MẪU MỚI ĐA DẠNG ===
+    {
+        id: 17,
         type: 'text',
-        content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.',
-        user: { name: 'Lorem Master', avatar: 'https://i.pravatar.cc/150?img=12' }
+        content: 'Mình vừa đến nơi, không khí ở đây thật sự rất tuyệt vời! Ban tổ chức chuẩn bị rất chu đáo, từ khâu check-in đến khu vực nghỉ ngơi đều rất chỉn chu. Mọi người nhớ mang theo nước uống và đồ ăn nhẹ nhé vì bên trong có hơi đông, phải xếp hàng khá lâu. Recommend mọi người đến sớm khoảng 30 phút để tìm chỗ đẹp! 🎉✨',
+        user: { name: 'Long Text Master', avatar: 'https://i.pravatar.cc/150?img=19' }
+    },
+    {
+        id: 18,
+        type: 'gif',
+        content: null,
+        mediaUrl: 'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif',
+        user: { name: 'GIF Only', avatar: 'https://i.pravatar.cc/150?img=20' }
+    },
+    {
+        id: 19,
+        type: 'image_text',
+        content: 'Đây là lần đầu tiên mình tham gia sự kiện như này và thật sự không hối hận! Cảm ơn những người bạn đã rủ mình đi, cảm ơn ban tổ chức đã tạo nên một đêm đáng nhớ. Năm sau nhất định sẽ quay lại! Ai chưa đi thì tiếc lắm đó, đừng bỏ lỡ những sự kiện tiếp theo nhé! 💕🌟',
+        mediaUrl: 'https://images.unsplash.com/photo-1533174072545-e8d4aa97edf9?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'First Timer', avatar: 'https://i.pravatar.cc/150?img=21' }
+    },
+    {
+        id: 20,
+        type: 'video_text',
+        content: 'Khoảnh khắc pháo hoa bùng nổ trên bầu trời đêm, ai cũng reo hò vui sướng! Đây chắc chắn là highlight của cả đêm, mình đã quay lại được video này để lưu giữ kỷ niệm. Chia sẻ với mọi người, hi vọng các bạn cũng có một đêm tuyệt vời như mình! 🎆🎇',
+        mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-fireworks-burst-in-the-night-sky-4234-large.mp4',
+        thumbnailUrl: 'https://images.unsplash.com/photo-1451290337906-ac938fc89bce?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'Firework Catcher', avatar: 'https://i.pravatar.cc/150?img=22' }
+    },
+    {
+        id: 21,
+        type: 'gif_text',
+        content: 'Cảm xúc của mình khi nghe tin có sự kiện này diễn ra! Đã chờ đợi quá lâu rồi, cuối cùng cũng được tham gia. Mọi người ơi, ai đi nhớ comment ở đây để giao lưu với nhau nhé! Mình sẽ mặc áo đỏ, ai thấy cứ gọi tên mình nha! 😆🔥💃',
+        mediaUrl: 'https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif',
+        user: { name: 'Excited Fan', avatar: 'https://i.pravatar.cc/150?img=23' }
+    },
+    {
+        id: 22,
+        type: 'image',
+        content: null,
+        mediaUrl: 'https://images.unsplash.com/photo-1501281668745-f7f57925c138?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'Night Owl', avatar: 'https://i.pravatar.cc/150?img=24' }
+    },
+    {
+        id: 23,
+        type: 'text',
+        content: 'Best event ever! 🔥',
+        user: { name: 'Short Comment', avatar: 'https://i.pravatar.cc/150?img=25' }
+    },
+    {
+        id: 24,
+        type: 'video',
+        content: null,
+        mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-crowd-of-people-at-a-concert-with-lights-4252-large.mp4',
+        thumbnailUrl: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'Concert Goer', avatar: 'https://i.pravatar.cc/150?img=26' }
+    },
+    {
+        id: 25,
+        type: 'gif_text',
+        content: 'Dancing all night! 💃🕺',
+        mediaUrl: 'https://media.giphy.com/media/3o7TKMeCOV3oXSb5bq/giphy.gif',
+        user: { name: 'Dance Party', avatar: 'https://i.pravatar.cc/150?img=27' }
+    },
+    {
+        id: 26,
+        type: 'image_text',
+        content: 'Góc check-in xinh xỉu!',
+        mediaUrl: 'https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'Check-in Queen', avatar: 'https://i.pravatar.cc/150?img=28' }
+    },
+    {
+        id: 27,
+        type: 'text',
+        content: 'Mình muốn chia sẻ một chút về trải nghiệm hôm nay. Đầu tiên là về giao thông - nên đi sớm vì kẹt xe kinh khủng lắm luôn! Thứ hai là về đồ ăn - bên trong có rất nhiều gian hàng, giá cả hợp lý, đồ ăn ngon. Thứ ba là về âm thanh ánh sáng - quá đỉnh, đội ngũ kỹ thuật làm việc rất chuyên nghiệp. Tóm lại là 10/10 recommend! 👍👍👍',
+        user: { name: 'Review Expert', avatar: 'https://i.pravatar.cc/150?img=29' }
+    },
+    {
+        id: 28,
+        type: 'gif',
+        content: null,
+        mediaUrl: 'https://media.giphy.com/media/26tOZ42Mg6pbTUPHW/giphy.gif',
+        user: { name: 'Pure GIF', avatar: 'https://i.pravatar.cc/150?img=30' }
+    },
+    {
+        id: 29,
+        type: 'video_text',
+        content: 'Cháy hết mình! 🔥🎤',
+        mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-singer-on-a-stage-725-large.mp4',
+        thumbnailUrl: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'Singer Fan', avatar: 'https://i.pravatar.cc/150?img=31' }
+    },
+    {
+        id: 30,
+        type: 'image',
+        content: null,
+        mediaUrl: 'https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'Stage Photo', avatar: 'https://i.pravatar.cc/150?img=32' }
+    },
+    {
+        id: 31,
+        type: 'image_text',
+        content: 'Đêm nay đã trở thành một trong những kỷ niệm đẹp nhất của mình trong năm nay. Được gặp gỡ những người bạn mới, được thưởng thức âm nhạc tuyệt vời, được hòa mình vào không khí sôi động. Cảm ơn tất cả mọi người đã cùng nhau tạo nên đêm nay! See you next time! 🌙✨🎶',
+        mediaUrl: 'https://images.unsplash.com/photo-1496024840928-4c417adf211d?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'Memory Keeper', avatar: 'https://i.pravatar.cc/150?img=33' }
+    },
+    {
+        id: 32,
+        type: 'text',
+        content: '❤️❤️❤️',
+        user: { name: 'Heart Only', avatar: 'https://i.pravatar.cc/150?img=34' }
+    },
+    {
+        id: 33,
+        type: 'gif_text',
+        content: 'Khi bạn bè rủ đi event mà bạn đang kẹt việc ở nhà... Nhưng cuối cùng vẫn bỏ hết để đi vì YOLO! Và đây là quyết định đúng đắn nhất trong tuần của mình. Ai cũng nên có những khoảnh khắc bất chấp như vậy trong đời! 😂🏃‍♂️💨',
+        mediaUrl: 'https://media.giphy.com/media/3o7aCTfyhYawMw5zfq/giphy.gif',
+        user: { name: 'YOLO Friend', avatar: 'https://i.pravatar.cc/150?img=35' }
+    },
+    {
+        id: 34,
+        type: 'video',
+        content: null,
+        mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-lights-reflecting-on-a-woman-face-4161-large.mp4',
+        thumbnailUrl: 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'Light Show', avatar: 'https://i.pravatar.cc/150?img=36' }
+    },
+    {
+        id: 35,
+        type: 'image_text',
+        content: 'Squad goals achieved! 👯‍♀️',
+        mediaUrl: 'https://images.unsplash.com/photo-1529543544277-068fc36eb852?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'Squad Leader', avatar: 'https://i.pravatar.cc/150?img=37' }
+    },
+    {
+        id: 36,
+        type: 'video_text',
+        content: 'Phải nói là đây là sự kiện đỉnh nhất mà mình từng tham gia. Từ lúc vào cổng cho đến khi ra về, mọi thứ đều hoàn hảo. Đặc biệt là phần biểu diễn chính, ca sĩ hát live quá hay, nhảy quá đẹp. Mình đã quay được đoạn này, xem lại vẫn còn rùng mình! Ai không đi thì tiếc lắm đó nha! 🎤🌟💫',
+        mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-young-woman-dancing-at-a-house-party-4606-large.mp4',
+        thumbnailUrl: 'https://images.unsplash.com/photo-1571266028243-e4733b0f0bb0?q=80&w=600&auto=format&fit=crop',
+        user: { name: 'Super Fan', avatar: 'https://i.pravatar.cc/150?img=38' }
+    },
+    // === ẢNH DỌC (PORTRAIT) ===
+    {
+        id: 37,
+        type: 'image',
+        content: null,
+        mediaUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop',
+        user: { name: 'Portrait Model', avatar: 'https://i.pravatar.cc/150?img=39' }
+    },
+    {
+        id: 38,
+        type: 'image_text',
+        content: 'Outfit hôm nay xịn chưa! Chuẩn bị kỹ lắm mới đi event được 💅✨',
+        mediaUrl: 'https://images.unsplash.com/photo-1524502397800-2eeaad7c3fe5?q=80&w=400&auto=format&fit=crop',
+        user: { name: 'Fashion Icon', avatar: 'https://i.pravatar.cc/150?img=40' }
+    },
+    {
+        id: 39,
+        type: 'image',
+        content: null,
+        mediaUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop',
+        user: { name: 'Selfie King', avatar: 'https://i.pravatar.cc/150?img=41' }
+    },
+    {
+        id: 40,
+        type: 'image_text',
+        content: 'Góc này chụp đẹp lắm nè mọi người! Ai muốn có ảnh đẹp thì qua khu vực bên trái sân khấu, có backdrop cực xịn luôn. Mình đã chụp được mấy tấm ưng ý lắm, share cho mọi người xem thử! 📸🌟',
+        mediaUrl: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=400&auto=format&fit=crop',
+        user: { name: 'Photo Spot Hunter', avatar: 'https://i.pravatar.cc/150?img=42' }
     }
 ];
 
@@ -119,71 +302,55 @@ const MOCK_COMMENTS = [
  * - Text -> Hiển thị bên dưới media hoặc chỉ hiện text nếu không có media.
  * - Line-clamp -> Cắt chữ nếu quá dài 4 dòng.
  */
-const MasonryCard = ({ item }) => {
+const MasonryCard = ({ item, onClick }) => {
     // BACKEND: Xử lý click play video hoặc zoom ảnh ở đây
-    const hasMedia = item.type.includes('image') || item.type.includes('video');
+    const hasMedia = item.type.includes('image') || item.type.includes('video') || item.type.includes('gif');
     const isVideo = item.type.includes('video');
 
     return (
-        <div className="mb-3 break-inside-avoid">
-            <div className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 flex flex-col">
+        <div className="mb-2 break-inside-avoid">
+            <div
+                className="bg-white rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer"
+                onClick={() => onClick && onClick(item)}
+            >
 
-                {/* 1. SECTION: MEDIA (Ảnh/Video) */}
+                {/* MEDIA (Ảnh/Video/Gif) - Nếu có */}
                 {hasMedia && (
                     <div className="relative w-full overflow-hidden">
-                        {/* BACKEND: Dùng mediaUrl từ API */}
                         <img
                             src={isVideo ? item.thumbnailUrl : item.mediaUrl}
                             alt="Media content"
                             className="w-full h-auto object-cover block"
                             loading="lazy"
+                            onError={(e) => { e.target.style.display = 'none'; }}
                         />
 
-                        {/* Overlay cho Video */}
+                        {/* Video Label - Chỉ nhãn, không nút play */}
                         {isVideo && (
-                            <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-                                <div className="w-8 h-8 rounded-full bg-white/30 backdrop-blur-md flex items-center justify-center">
-                                    <Play size={14} className="text-white ml-0.5" fill="currentColor" />
-                                </div>
-                                <div className="absolute top-2 right-2 px-1.5 py-0.5 bg-black/50 rounded text-[10px] text-white font-medium">
-                                    VIDEO
-                                </div>
+                            <div className="absolute top-2 right-2 px-1.5 py-0.5 bg-black/50 rounded text-[10px] text-white font-medium">
+                                VIDEO
+                            </div>
+                        )}
+
+                        {/* GIF Label */}
+                        {item.type.includes('gif') && (
+                            <div className="absolute top-2 right-2 px-1.5 py-0.5 bg-black/50 rounded text-[10px] text-white font-medium">
+                                GIF
                             </div>
                         )}
                     </div>
                 )}
 
-                {/* 2. SECTION: CONTENT (Nội dung Text + User Info) */}
-                {/* Nếu chỉ có ảnh/video mà không có text (content=null) thì padding sẽ nhỏ hơn chút để user name hiện lên */}
-                <div className={`flex flex-col ${item.content ? 'p-3' : 'p-2'}`}>
-
-                    {/* Text Content */}
+                {/* TEXT + AUTHOR */}
+                <div className="px-3 py-2.5">
                     {item.content && (
-                        <p className="text-sm text-gray-800 font-normal leading-snug mb-2 line-clamp-4">
+                        <p className="text-[13px] text-gray-700 leading-relaxed mb-2">
                             {item.content}
                         </p>
                     )}
-
-                    {/* User Info & Time (Mini Footer) */}
-                    <div className="flex items-center justify-between mt-auto pt-1">
-                        <div className="flex items-center gap-1.5 overflow-hidden">
-                            {/* BACKEND: Avatar user */}
-                            <img
-                                src={item.user.avatar}
-                                alt={item.user.name}
-                                className="w-4 h-4 rounded-full bg-gray-200 flex-shrink-0"
-                            />
-                            {/* BACKEND: Tên user - Cắt ngắn bớt nếu dài */}
-                            <span className="text-[10px] text-gray-500 font-medium truncate max-w-[80px]">
-                                {item.user.name}
-                            </span>
-                        </div>
-
-                        {/* Nút Like nhỏ (Optional Feature) */}
-                        {/* <button className="text-gray-400 hover:text-red-500">
-                             <Heart size={10} />
-                        </button> */}
-                    </div>
+                    <span className="text-[11px] text-gray-400 font-medium block truncate">
+                        {item.user.name}
+                    </span>
                 </div>
 
             </div>
@@ -192,6 +359,9 @@ const MasonryCard = ({ item }) => {
 };
 
 const EventComments = ({ onBack }) => {
+    // State cho comment được chọn để xem chi tiết
+    const [selectedComment, setSelectedComment] = useState(null);
+
     // LOGIC: Chia mảng comments thành 3 cột để hiển thị dạng Masonry (So le)
     // Cột 1: index 0, 3, 6...
     // Cột 2: index 1, 4, 7...
@@ -204,6 +374,11 @@ const EventComments = ({ onBack }) => {
         return cols;
     }, []);
 
+    // Handler khi click vào 1 comment
+    const handleCommentClick = (comment) => {
+        setSelectedComment(comment);
+    };
+
     return (
         <div className="fixed inset-0 z-[60] bg-[#faf9f9] flex flex-col">
 
@@ -215,7 +390,7 @@ const EventComments = ({ onBack }) => {
                 >
                     <ChevronLeft className="text-gray-600" size={24} />
                 </button>
-                <h1 className="text-lg font-bold text-gray-800">Lời Chia Sẻ (18)</h1>
+                <h1 className="text-lg font-bold text-gray-800">Lời Chia Sẻ ({MOCK_COMMENTS.length})</h1>
                 <div className="w-10 h-10"></div> {/* Spacer để cân đối title */}
             </div>
 
@@ -223,38 +398,35 @@ const EventComments = ({ onBack }) => {
             <div className="flex-1 overflow-y-auto px-2 py-4 no-scrollbar">
                 <div className="flex gap-2 items-start" style={{ alignItems: 'start' }}>
                     {/* CỘT 1 */}
-                    <div className="flex-1 flex flex-col gap-0">
-                        {columns[0].map(comment => <MasonryCard key={comment.id} item={comment} />)}
+                    <div className="flex-1 min-w-0 flex flex-col gap-0">
+                        {columns[0].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} />)}
                     </div>
                     {/* CỘT 2 */}
-                    <div className="flex-1 flex flex-col gap-0">
-                        {columns[1].map(comment => <MasonryCard key={comment.id} item={comment} />)}
+                    <div className="flex-1 min-w-0 flex flex-col gap-0">
+                        {columns[1].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} />)}
                     </div>
                     {/* CỘT 3 */}
-                    <div className="flex-1 flex flex-col gap-0">
-                        {columns[2].map(comment => <MasonryCard key={comment.id} item={comment} />)}
+                    <div className="flex-1 min-w-0 flex flex-col gap-0">
+                        {columns[2].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} />)}
                     </div>
                 </div>
 
                 {/* Spacer dưới cùng để không bị che bởi FooterInput */}
-                <div className="h-24"></div>
+                <div className="h-28"></div>
             </div>
 
-            {/* FOOTER: INPUT (SHARE COMPONENT) */}
-            <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100 z-50 pb-8 sm:pb-8">
+            {/* Share Emotion Section */}
+            <div className="fixed bottom-4 left-0 right-0 z-50 px-4">
                 <button
-                    className="w-full flex items-center gap-3 bg-gray-100 rounded-xl sm:rounded-2xl px-4 py-3 cursor-text hover:bg-gray-50 transition-colors"
-                    onClick={() => console.log('Open Keyboard')}
+                    className="w-full flex items-center gap-3 bg-white/70 backdrop-blur-md rounded-xl sm:rounded-2xl px-4 py-3 cursor-text shadow-lg border border-white/50"
+                    onClick={() => console.log('Open comment input')}
                 >
-                    {/* BACKEND: Avatar của User đang đăng nhập (Current User) */}
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm border border-white">
-                        <img src="https://i.pravatar.cc/150?img=8" alt="Current User" className="w-full h-full object-cover" />
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
+                        <img src="https://i.pravatar.cc/150?img=8" alt="User" className="w-full h-full object-cover" />
                     </div>
-
                     <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">
                         Hãy gửi lời chia sẻ!
                     </span>
-
                     <div className="flex items-center gap-3">
                         <div className="text-[#ff5722]">
                             <ImageIcon size={24} strokeWidth={2} />
@@ -265,6 +437,14 @@ const EventComments = ({ onBack }) => {
                     </div>
                 </button>
             </div>
+
+            {/* COMMENT DETAIL VIEW - Lightbox */}
+            {selectedComment && (
+                <CommentDetailView
+                    item={selectedComment}
+                    onClose={() => setSelectedComment(null)}
+                />
+            )}
 
         </div>
     );
