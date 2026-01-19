@@ -90,8 +90,6 @@ const EventDetailPage = ({ event, onBack }) => {
                         />
                     </AnimatePresence>
 
-                    {/* Gradient Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30 pointer-events-none" />
 
                     {/* Floating Header Buttons */}
                     <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-12 pb-4">
@@ -102,9 +100,7 @@ const EventDetailPage = ({ event, onBack }) => {
                             <ChevronLeft size={24} className="text-gray-800" />
                         </button>
                         <h1 className="text-lg font-bold text-white drop-shadow-lg">Event Details</h1>
-                        <button className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center hover:bg-white transition-all shadow-lg">
-                            <Share size={20} className="text-gray-800" />
-                        </button>
+                        <div className="w-10 h-10"></div>
                     </div>
 
                     {/* Arrow Navigation Buttons */}
@@ -114,10 +110,10 @@ const EventDetailPage = ({ event, onBack }) => {
                             {currentImageIndex > 0 && (
                                 <button
                                     onClick={() => paginate(-1)}
-                                    className="absolute left-2 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full bg-white/80 backdrop-blur-md flex items-center justify-center hover:bg-white transition-all shadow-lg opacity-0 hover:opacity-100 focus:opacity-100"
+                                    className="absolute left-4 top-1/2 -translate-y-1/2 z-40"
                                     aria-label="Previous image"
                                 >
-                                    <ChevronLeft size={24} className="text-gray-800" />
+                                    <ChevronLeft size={32} className="text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" strokeWidth={2.5} />
                                 </button>
                             )}
 
@@ -125,10 +121,10 @@ const EventDetailPage = ({ event, onBack }) => {
                             {currentImageIndex < eventImages.length - 1 && (
                                 <button
                                     onClick={() => paginate(1)}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full bg-white/80 backdrop-blur-md flex items-center justify-center hover:bg-white transition-all shadow-lg opacity-0 hover:opacity-100 focus:opacity-100"
+                                    className="absolute right-4 top-1/2 -translate-y-1/2 z-40"
                                     aria-label="Next image"
                                 >
-                                    <ChevronRight size={24} className="text-gray-800" />
+                                    <ChevronRight size={32} className="text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" strokeWidth={2.5} />
                                 </button>
                             )}
                         </>
@@ -155,14 +151,6 @@ const EventDetailPage = ({ event, onBack }) => {
                         </div>
                     )}
 
-                    {/* Image Counter Text */}
-                    {eventImages.length > 1 && (
-                        <div className="absolute top-20 right-4 z-50 bg-black/60 backdrop-blur-sm px-2.5 py-1 rounded-md pointer-events-none">
-                            <span className="text-white text-xs font-medium">
-                                {currentImageIndex + 1}/{eventImages.length}
-                            </span>
-                        </div>
-                    )}
                 </div>
             )}
 
