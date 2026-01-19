@@ -442,7 +442,10 @@ const EventComments = ({ onBack }) => {
             {selectedComment && (
                 <CommentDetailView
                     item={selectedComment}
+                    allComments={MOCK_COMMENTS}
+                    currentIndex={MOCK_COMMENTS.findIndex(c => c.id === selectedComment.id)}
                     onClose={() => setSelectedComment(null)}
+                    onNavigate={(newIndex) => setSelectedComment(MOCK_COMMENTS[newIndex])}
                 />
             )}
 
