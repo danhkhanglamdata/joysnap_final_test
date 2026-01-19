@@ -172,6 +172,51 @@ const HomeScreen = ({ onEventClick }) => {
             image: 'https://images.unsplash.com/photo-1512389142860-9c449e58a543?q=80&w=1080&h=1350&auto=format&fit=crop',
             author: 'Christmas Team',
             active: false
+        },
+        {
+            id: 11,
+            date: '28',
+            month: 'Dec',
+            isNewMonth: false,
+            title: 'Họp Mặt Đầu Năm 2027',
+            author: 'Office Team',
+            active: false
+        },
+        {
+            id: 12,
+            date: '05',
+            month: 'Jan',
+            isNewMonth: true,
+            title: 'Khóa Học Lập Trình Cơ Bản',
+            author: 'Tech Academy',
+            active: false
+        },
+        {
+            id: 13,
+            date: '08',
+            month: 'Jan',
+            isNewMonth: false,
+            title: 'Buổi Chia Sẻ Kinh Nghiệm Làm Việc',
+            author: 'Career Hub',
+            active: false
+        },
+        {
+            id: 14,
+            date: '12',
+            month: 'Jan',
+            isNewMonth: false,
+            title: 'Tổng Kết Dự Án Quý 4/2026',
+            author: 'Project Manager',
+            active: false
+        },
+        {
+            id: 15,
+            date: '15',
+            month: 'Jan',
+            isNewMonth: false,
+            title: 'Cuộc Thi Sáng Tạo Nội Dung',
+            author: 'Marketing Team',
+            active: false
         }
     ];
 

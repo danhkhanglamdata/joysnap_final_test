@@ -63,6 +63,18 @@ const EventDetailPage = ({ event, onBack }) => {
 
     return (
         <div className="min-h-screen bg-white text-gray-900 pb-20 sm:pb-24">
+            {/* Header - Always Visible */}
+            <div className={`${hasImages ? 'absolute' : 'sticky'} top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4 pb-3 sm:pb-4 ${hasImages ? '' : 'bg-white border-b border-gray-100'}`}>
+                <button
+                    onClick={onBack}
+                    className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
+                >
+                    <ChevronLeft className={`w-6 h-6 sm:w-7 sm:h-7 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
+                </button>
+                <h1 className={`text-base sm:text-lg font-bold ${hasImages ? 'text-white drop-shadow-lg' : 'text-gray-900'}`}>Event Details</h1>
+                <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
+            </div>
+
             {/* Image Carousel with Swipe Support */}
             {hasImages && (
                 <div className="relative w-full h-[35vh] sm:h-[40vh] overflow-hidden bg-black">
@@ -95,19 +107,6 @@ const EventDetailPage = ({ event, onBack }) => {
                             className="absolute w-full h-full object-contain cursor-grab active:cursor-grabbing"
                         />
                     </AnimatePresence>
-
-
-                    {/* Floating Header Buttons */}
-                    <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4 pb-3 sm:pb-4">
-                        <button
-                            onClick={onBack}
-                            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center hover:bg-white transition-all shadow-lg"
-                        >
-                            <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-gray-800" />
-                        </button>
-                        <h1 className="text-base sm:text-lg font-bold text-white drop-shadow-lg">Event Details</h1>
-                        <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
-                    </div>
 
                     {/* Arrow Navigation Buttons */}
                     {eventImages.length > 1 && (
