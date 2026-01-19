@@ -12,6 +12,11 @@ const HomeScreen = ({ onEventClick }) => {
             month: 'Nov',
             isNewMonth: true,
             title: 'Bảo Tàng Lịch Sử 1945',
+            images: [
+                'https://images.unsplash.com/photo-1599553535973-776472b53641?q=80&w=1000&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1513407030348-c983a97b98d8?q=80&w=1000&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1465101162946-4377e57745c3?q=80&w=1000&auto=format&fit=crop'
+            ],
             image: 'https://images.unsplash.com/photo-1599553535973-776472b53641?q=80&w=1000&auto=format&fit=crop',
             author: 'Danh Khang',
             active: false
@@ -22,6 +27,10 @@ const HomeScreen = ({ onEventClick }) => {
             month: 'Nov',
             isNewMonth: false,
             title: 'Giải Cứu Thế Giới 2026',
+            images: [
+                'https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=1000&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1000&auto=format&fit=crop'
+            ],
             image: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=1000&auto=format&fit=crop',
             author: 'Danh Khang',
             active: false
@@ -42,10 +51,11 @@ const HomeScreen = ({ onEventClick }) => {
             month: 'Nov',
             isNewMonth: false,
             title: 'Hội Yêu Rau Xanh',
-            // Test logic lấy ảnh đầu tiên trong mảng
             images: [
                 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=80&w=1000&auto=format&fit=crop',
-                'https://images.unsplash.com/photo-1599553535973-776472b53641?q=80&w=1000&auto=format&fit=crop'
+                'https://images.unsplash.com/photo-1599553535973-776472b53641?q=80&w=1000&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1000&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1490818387583-1baba5e638af?q=80&w=1000&auto=format&fit=crop'
             ],
             image: 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=80&w=1000&auto=format&fit=crop',
             author: 'Team Green',

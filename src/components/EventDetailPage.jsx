@@ -20,19 +20,19 @@ const EventDetailPage = ({ event, onBack }) => {
 
     return (
         <div className="min-h-screen bg-white text-gray-900 pb-24">
-            {/* Image Carousel with Floating Buttons */}
+            {/* Image Carousel - Instagram 4:5 Aspect Ratio */}
             {hasImages && (
-                <div className="relative w-full h-[280px] overflow-hidden">
+                <div className="relative w-full h-[300px] overflow-hidden">
                     <motion.img
                         key={currentImageIndex}
                         src={eventImages[currentImageIndex]}
                         alt={event.title}
                         className="w-full h-full object-cover"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.3 }}
+                        initial={{ opacity: 0, scale: 1.05 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.4, ease: "easeOut" }}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30" />
 
                     {/* Floating Header Buttons */}
                     <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-12 pb-4">
@@ -48,27 +48,37 @@ const EventDetailPage = ({ event, onBack }) => {
                         </button>
                     </div>
 
-                    {/* Image Indicators */}
+                    {/* Image Indicators - Instagram Style */}
                     {eventImages.length > 1 && (
-                        <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2 z-10">
+                        <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5 z-10 px-4">
                             {eventImages.map((_, idx) => (
                                 <button
                                     key={idx}
                                     onClick={() => setCurrentImageIndex(idx)}
-                                    className={`h-1.5 rounded-full transition-all ${
+                                    className={`h-[3px] rounded-full transition-all duration-300 ${
                                         idx === currentImageIndex
-                                            ? 'bg-[#ff5722] w-8'
-                                            : 'bg-white/50 w-1.5'
+                                            ? 'bg-white w-7'
+                                            : 'bg-white/50 w-[3px] hover:bg-white/70'
                                     }`}
+                                    aria-label={`View image ${idx + 1}`}
                                 />
                             ))}
+                        </div>
+                    )}
+
+                    {/* Image Counter Text - Instagram Style */}
+                    {eventImages.length > 1 && (
+                        <div className="absolute top-20 right-4 z-50 bg-black/60 backdrop-blur-sm px-2.5 py-1 rounded-md">
+                            <span className="text-white text-xs font-medium">
+                                {currentImageIndex + 1}/{eventImages.length}
+                            </span>
                         </div>
                     )}
                 </div>
             )}
 
             {/* Content - Full White Background */}
-            <div className="px-4 pt-6 pb-8 bg-white min-h-screen">
+            <div className="px-4 pt-4 pb-8 bg-white min-h-screen">
                 {/* Title */}
                 <h2 className="text-xl font-bold text-gray-900 leading-tight mb-3">
                     {event.title}
@@ -77,7 +87,7 @@ const EventDetailPage = ({ event, onBack }) => {
                 {/* Description */}
                 <div className="mb-5">
                     <p className="text-sm text-gray-600 leading-relaxed">
-                        Kỷ niệm 20 năm Ngày Dí sân Văn hóa Việt Nam (23/11/2005 - 23/11/2025), Bảo tàng TPHCM mở triển lãm Nam điền - ý phục người Việt qua... <span className="text-[#ff5722] font-semibold">Xem Thêm</span>
+                        Kỷ niệm 20 năm Ngày Dí sân Văn hóa Việt Nam (23/11/2005 - 23/11/2025), Bảo tàng TPHCM mở triển lãm Nam điền - ý phục người Việt qua... <span className="text-[#ff5722] font-semibold cursor-pointer">Xem Thêm</span>
                     </p>
                 </div>
 
