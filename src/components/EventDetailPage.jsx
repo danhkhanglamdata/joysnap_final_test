@@ -62,10 +62,10 @@ const EventDetailPage = ({ event, onBack }) => {
     };
 
     return (
-        <div className="min-h-screen bg-white text-gray-900 pb-24">
+        <div className="min-h-screen bg-white text-gray-900 pb-20 sm:pb-24">
             {/* Image Carousel with Swipe Support */}
             {hasImages && (
-                <div className="relative w-full h-[280px] overflow-hidden bg-black">
+                <div className="relative w-full h-[35vh] sm:h-[40vh] overflow-hidden bg-black">
                     <AnimatePresence initial={false} custom={direction}>
                         <motion.img
                             key={page}
@@ -98,15 +98,15 @@ const EventDetailPage = ({ event, onBack }) => {
 
 
                     {/* Floating Header Buttons */}
-                    <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-4 pb-4">
+                    <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4 pb-3 sm:pb-4">
                         <button
                             onClick={onBack}
-                            className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center hover:bg-white transition-all shadow-lg"
+                            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center hover:bg-white transition-all shadow-lg"
                         >
-                            <ChevronLeft size={24} className="text-gray-800" />
+                            <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-gray-800" />
                         </button>
-                        <h1 className="text-lg font-bold text-white drop-shadow-lg">Event Details</h1>
-                        <div className="w-10 h-10"></div>
+                        <h1 className="text-base sm:text-lg font-bold text-white drop-shadow-lg">Event Details</h1>
+                        <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
                     </div>
 
                     {/* Arrow Navigation Buttons */}
@@ -116,10 +116,10 @@ const EventDetailPage = ({ event, onBack }) => {
                             {currentImageIndex > 0 && (
                                 <button
                                     onClick={() => paginate(-1)}
-                                    className="absolute left-4 top-1/2 -translate-y-1/2 z-40"
+                                    className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-40"
                                     aria-label="Previous image"
                                 >
-                                    <ChevronLeft size={32} className="text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" strokeWidth={2.5} />
+                                    <ChevronLeft className="w-7 h-7 sm:w-8 sm:h-8 text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" strokeWidth={2.5} />
                                 </button>
                             )}
 
@@ -127,10 +127,10 @@ const EventDetailPage = ({ event, onBack }) => {
                             {currentImageIndex < eventImages.length - 1 && (
                                 <button
                                     onClick={() => paginate(1)}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 z-40"
+                                    className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-40"
                                     aria-label="Next image"
                                 >
-                                    <ChevronRight size={32} className="text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" strokeWidth={2.5} />
+                                    <ChevronRight className="w-7 h-7 sm:w-8 sm:h-8 text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" strokeWidth={2.5} />
                                 </button>
                             )}
                         </>
@@ -138,7 +138,7 @@ const EventDetailPage = ({ event, onBack }) => {
 
                     {/* Image Indicators - Instagram Style */}
                     {eventImages.length > 1 && (
-                        <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5 z-10 px-4 pointer-events-none">
+                        <div className="absolute bottom-3 sm:bottom-4 left-0 right-0 flex justify-center gap-1.5 z-10 px-4 pointer-events-none">
                             {eventImages.map((_, idx) => (
                                 <button
                                     key={idx}
@@ -146,10 +146,10 @@ const EventDetailPage = ({ event, onBack }) => {
                                         setCurrentImageIndex(idx);
                                         setPage([idx, idx > currentImageIndex ? 1 : -1]);
                                     }}
-                                    className={`h-[3px] rounded-full transition-all duration-300 pointer-events-auto ${
+                                    className={`h-[2.5px] sm:h-[3px] rounded-full transition-all duration-300 pointer-events-auto ${
                                         idx === currentImageIndex
-                                            ? 'bg-white w-7'
-                                            : 'bg-white/50 w-[3px] hover:bg-white/70'
+                                            ? 'bg-white w-6 sm:w-7'
+                                            : 'bg-white/50 w-[2.5px] sm:w-[3px] hover:bg-white/70'
                                     }`}
                                     aria-label={`View image ${idx + 1}`}
                                 />
@@ -161,15 +161,15 @@ const EventDetailPage = ({ event, onBack }) => {
             )}
 
             {/* Content - Full White Background */}
-            <div className="px-4 pt-4 pb-8 bg-white min-h-screen">
+            <div className="px-4 sm:px-6 pt-3 sm:pt-4 pb-6 sm:pb-8 bg-white min-h-screen">
                 {/* Title */}
-                <h2 className="text-xl font-bold text-gray-900 leading-tight mb-3">
+                <h2 className="text-lg sm:text-xl font-bold text-gray-900 leading-tight mb-2 sm:mb-3">
                     {event.title}
                 </h2>
 
                 {/* Description */}
-                <div className="mb-2">
-                    <p className="text-sm text-gray-600 leading-relaxed">
+                <div className="mb-2 sm:mb-3">
+                    <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
                         {isExpanded ? (
                             <>
                                 Kỷ niệm 20 năm Ngày Di sản Văn hóa Việt Nam (23/11/2005 - 23/11/2025), Bảo tàng TPHCM mở triển lãm Nam điền - y phục người Việt qua các thời kỳ lịch sử. Triển lãm giới thiệu hơn 200 hiện vật quý giá bao gồm áo dài truyền thống, trang phục cung đình, và y phục dân gian từ các vùng miền khác nhau của Việt Nam. Đây là cơ hội tuyệt vời để tìm hiểu về sự phát triển và biến đổi của thời trang Việt Nam qua hàng trăm năm lịch sử.{' '}
@@ -195,8 +195,8 @@ const EventDetailPage = ({ event, onBack }) => {
                 </div>
 
                 {/* Author Info */}
-                <div className="flex items-center gap-3 mb-3">
-                    <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200 shadow-sm">
+                <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3">
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 shadow-sm flex-shrink-0">
                         <img
                             src="https://i.pravatar.cc/150?img=12"
                             alt={event.author}
@@ -204,42 +204,42 @@ const EventDetailPage = ({ event, onBack }) => {
                         />
                     </div>
                     <div className="flex-1">
-                        <h3 className="font-bold text-gray-900 text-sm">{event.author}</h3>
+                        <h3 className="font-bold text-gray-900 text-sm sm:text-base">{event.author}</h3>
                     </div>
                 </div>
 
                 {/* Event Info Row with Button */}
-                <div className="flex items-stretch justify-between gap-4 mb-4">
+                <div className="flex items-stretch justify-between gap-3 sm:gap-4 mb-4">
                     {/* Left Side - Event Info */}
-                    <div className="flex-1 space-y-2.5">
+                    <div className="flex-1 space-y-2 sm:space-y-2.5">
                         {/* Time */}
-                        <div className="flex items-center gap-2 text-xs">
-                            <Calendar size={16} className="text-gray-500 flex-shrink-0" />
+                        <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+                            <Calendar className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">09/01/2026 • 16:00 PM</span>
                         </div>
 
                         {/* Participants */}
-                        <div className="flex items-center gap-2 text-xs">
-                            <Users size={16} className="text-gray-500 flex-shrink-0" />
+                        <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+                            <Users className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">+12 người tham gia</span>
                         </div>
 
                         {/* Privacy & Category */}
-                        <div className="flex items-center gap-2 text-xs">
-                            <Globe size={16} className="text-gray-500 flex-shrink-0" />
+                        <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+                            <Globe className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">Public</span>
                             <span className="text-gray-300">•</span>
-                            <MapPin size={16} className="text-gray-500 flex-shrink-0" />
+                            <MapPin className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">Du lịch</span>
                         </div>
                     </div>
 
                     {/* Right Side - Comment Button */}
-                    <button className="rounded-2xl bg-[#ff5722] text-white px-4 py-2.5 flex items-center gap-3 shadow-lg shadow-orange-500/30 hover:bg-[#f4511e] transition-all flex-shrink-0">
-                        <MessageCircle size={32} fill="currentColor" className="flex-shrink-0" />
+                    <button className="rounded-xl sm:rounded-2xl bg-[#ff5722] text-white px-3 sm:px-4 py-2 sm:py-2.5 flex items-center gap-2 sm:gap-3 shadow-lg shadow-orange-500/30 hover:bg-[#f4511e] transition-all flex-shrink-0">
+                        <MessageCircle className="w-7 h-7 sm:w-8 sm:h-8" fill="currentColor" />
                         <div className="flex flex-col items-start justify-center">
-                            <span className="text-xl font-bold leading-tight">+12</span>
-                            <span className="text-[11px] font-medium leading-tight whitespace-nowrap">Bấm Để Xem</span>
+                            <span className="text-lg sm:text-xl font-bold leading-tight">+12</span>
+                            <span className="text-[10px] sm:text-[11px] font-medium leading-tight whitespace-nowrap">Bấm Để Xem</span>
                         </div>
                     </button>
                 </div>
