@@ -151,11 +151,58 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
     // ============ EVENT HANDLERS ============
 
     /**
+     * Helper: Tạo thumbnail cho video
+     * @param {File} videoFile - File video
+     * @returns {Promise<string>} - URL của thumbnail
+     */
+    const generateVideoThumbnail = (videoFile) => {
+        return new Promise((resolve) => {
+            const video = document.createElement('video');
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+
+            video.preload = 'metadata';
+            video.muted = true;
+            video.playsInline = true;
+
+            video.onloadeddata = () => {
+                // Seek đến giây thứ 1 (hoặc 0 nếu video ngắn hơn)
+                video.currentTime = Math.min(1, video.duration / 2);
+            };
+
+            video.onseeked = () => {
+                // Set canvas size bằng video size
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+
+                // Draw video frame lên canvas
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                // Convert canvas thành blob URL
+                canvas.toBlob((blob) => {
+                    const thumbnailUrl = URL.createObjectURL(blob);
+                    resolve(thumbnailUrl);
+                }, 'image/jpeg', 0.8);
+
+                // Cleanup
+                video.src = '';
+            };
+
+            video.onerror = () => {
+                // Nếu lỗi, trả về URL video gốc
+                resolve(URL.createObjectURL(videoFile));
+            };
+
+            video.src = URL.createObjectURL(videoFile);
+        });
+    };
+
+    /**
      * Handler: Xử lý khi user chọn file (ảnh, video)
      * @param {Event} event - Event từ input file
      * @param {String} fileType - Loại file: 'image', 'video'
      */
-    const handleFileSelect = (event, fileType) => {
+    const handleFileSelect = async (event, fileType) => {
         const files = Array.from(event.target.files);
         if (files.length === 0) return;
 
@@ -186,14 +233,23 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
         }
 
         // Lưu files vào state để preview và upload sau
-        const newFiles = files.map(file => ({
-            file: file,
-            type: fileType,
-            preview: URL.createObjectURL(file), // Tạo URL preview
-            name: file.name,
-            size: file.size,
-            id: Date.now() + Math.random() // Unique ID để xóa
-        }));
+        const newFiles = await Promise.all(
+            files.map(async (file) => {
+                const preview = fileType === 'video'
+                    ? await generateVideoThumbnail(file)
+                    : URL.createObjectURL(file);
+
+                return {
+                    file: file,
+                    type: fileType,
+                    preview: preview, // Thumbnail cho video, URL gốc cho ảnh
+                    videoUrl: fileType === 'video' ? URL.createObjectURL(file) : null, // URL video gốc
+                    name: file.name,
+                    size: file.size,
+                    id: Date.now() + Math.random() // Unique ID để xóa
+                };
+            })
+        );
 
         setSelectedFiles(prev => [...prev, ...newFiles]);
         console.log('Files đã chọn:', newFiles);
@@ -207,7 +263,10 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
         setSelectedFiles(prev => {
             const fileToRemove = prev.find(f => f.id === fileId);
             if (fileToRemove) {
-                URL.revokeObjectURL(fileToRemove.preview); // Giải phóng memory
+                URL.revokeObjectURL(fileToRemove.preview); // Giải phóng memory thumbnail
+                if (fileToRemove.videoUrl) {
+                    URL.revokeObjectURL(fileToRemove.videoUrl); // Giải phóng memory video URL
+                }
             }
             return prev.filter(f => f.id !== fileId);
         });
@@ -587,21 +646,26 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
                         <div className="grid grid-cols-4 gap-2">
                             {selectedFiles.map((file) => (
                                 <div key={file.id} className="relative aspect-square rounded-lg overflow-hidden bg-gray-100">
-                                    {file.type === 'image' ? (
-                                        <img
-                                            src={file.preview}
-                                            alt={file.name}
-                                            className="w-full h-full object-cover"
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full relative">
-                                            <video
-                                                src={file.preview}
-                                                className="w-full h-full object-cover"
-                                            />
-                                            <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                                                <Play className="w-6 h-6 text-white" fill="white" />
+                                    {/* Hiển thị thumbnail (cả ảnh và video đều dùng img) */}
+                                    <img
+                                        src={file.preview}
+                                        alt={file.name}
+                                        className="w-full h-full object-cover"
+                                    />
+
+                                    {/* Overlay icon Play cho video */}
+                                    {file.type === 'video' && (
+                                        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                                            <div className="w-8 h-8 bg-white/90 rounded-full flex items-center justify-center">
+                                                <Play className="w-4 h-4 text-gray-900 ml-0.5" fill="currentColor" />
                                             </div>
+                                        </div>
+                                    )}
+
+                                    {/* Badge hiển thị thời lượng video (optional) */}
+                                    {file.type === 'video' && (
+                                        <div className="absolute bottom-1 right-1 bg-black/70 px-1.5 py-0.5 rounded text-[10px] text-white font-medium">
+                                            <FileVideo className="w-3 h-3" />
                                         </div>
                                     )}
 
@@ -676,11 +740,10 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
                 {/* Nút đăng event - Màu xám khi chưa nhập title, màu cam khi đã nhập */}
                 <button
                     onClick={handleSubmit}
-                    disabled={!title.trim()}
                     className={`w-full py-3 sm:py-4 text-white font-bold text-base sm:text-lg rounded-xl sm:rounded-2xl shadow-lg transition-all ${
                         title.trim()
                             ? 'bg-[#ff5722] hover:bg-[#f4511e] shadow-orange-500/30 cursor-pointer'
-                            : 'bg-gray-300 shadow-gray-300/30 cursor-not-allowed'
+                            : 'bg-gray-300 shadow-gray-300/30 cursor-pointer'
                     }`}
                 >
                     Đăng
