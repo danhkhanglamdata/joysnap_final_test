@@ -383,15 +383,15 @@ const EventComments = ({ onBack }) => {
         <div className="fixed inset-0 z-[60] bg-[#faf9f9] flex flex-col">
 
             {/* HEADER */}
-            <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-md px-4 py-3 flex items-center justify-between shadow-sm">
+            <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 pb-3 sm:pb-4 shadow-sm" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button
                     onClick={onBack}
-                    className="w-10 h-10 rounded-full bg-gray-50 hover:bg-gray-100 flex items-center justify-center transition-colors"
+                    className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-all shadow-lg"
                 >
-                    <ChevronLeft className="text-gray-600" size={24} />
+                    <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-gray-900" />
                 </button>
-                <h1 className="text-lg font-bold text-gray-800">Lời Chia Sẻ ({MOCK_COMMENTS.length})</h1>
-                <div className="w-10 h-10"></div> {/* Spacer để cân đối title */}
+                <h1 className="text-base sm:text-lg font-bold text-gray-900">Lời Chia Sẻ ({MOCK_COMMENTS.length})</h1>
+                <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
             </div>
 
             {/* BODY: MASONRY GRID 3 COLUMNS */}

@@ -66,19 +66,19 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
         <div className="fixed inset-0 z-[70] bg-black flex flex-col overflow-hidden">
 
             {/* HEADER */}
-            <div className="absolute top-0 left-0 right-0 z-30 p-4 flex items-center justify-between">
+            <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 sm:px-6 pb-3 sm:pb-4" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button
                     onClick={onClose}
-                    className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+                    className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center hover:bg-white transition-all shadow-lg"
                 >
-                    <ChevronLeft className="text-white" size={24} />
+                    <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-gray-800" />
                 </button>
 
-                <span className="text-white/60 text-sm font-medium">
+                <span className="text-white text-base sm:text-lg font-bold drop-shadow-lg">
                     {currentIndex + 1} / {allComments.length}
                 </span>
 
-                <div className="w-10"></div>
+                <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
             </div>
 
             {/* SWIPEABLE FULL AREA */}
