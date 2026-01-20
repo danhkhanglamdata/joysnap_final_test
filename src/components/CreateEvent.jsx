@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronLeft, Globe, Lock, Tag, ImageIcon, FileVideo, FileImage } from 'lucide-react';
+import { ChevronLeft, Globe, Lock, Tag, ImageIcon, FileVideo, Camera, X, Play } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from './TabBar';
 
 /**
@@ -49,6 +50,9 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
     // State theo dõi focus vào input (để ẩn/hiện TabBar)
     const [isInputFocused, setIsInputFocused] = useState(false);
 
+    // State hiển thị bottom sheet chọn media
+    const [showMediaSheet, setShowMediaSheet] = useState(false);
+
     // ============ REFS ============
 
     // Ref để detect click outside dropdown privacy
@@ -57,10 +61,13 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
     // Ref để detect click outside dropdown category
     const categoryRef = useRef(null);
 
-    // Ref cho input file ẩn (dùng để upload ảnh)
-    const imageInputRef = useRef(null);
+    // Ref cho input file ẩn - Thư viện ảnh
+    const imageLibraryInputRef = useRef(null);
 
-    // Ref cho input file ẩn (dùng để upload video)
+    // Ref cho input file ẩn - Chụp ảnh
+    const cameraCaptureInputRef = useRef(null);
+
+    // Ref cho input file ẩn - Chọn video
     const videoInputRef = useRef(null);
 
     // Ref cho textarea tiêu đề (để restore height)
@@ -150,33 +157,98 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
      */
     const handleFileSelect = (event, fileType) => {
         const files = Array.from(event.target.files);
-        if (files.length > 0) {
-            // Kiểm tra giới hạn video (chỉ cho phép 1 video)
-            if (fileType === 'video') {
-                const existingVideos = selectedFiles.filter(f => f.type === 'video');
-                if (existingVideos.length > 0) {
-                    alert('Chỉ được upload tối đa 1 video!');
-                    return;
-                }
-                if (files.length > 1) {
-                    alert('Chỉ được chọn 1 video!');
-                    return;
-                }
+        if (files.length === 0) return;
+
+        // Validation cho ảnh
+        if (fileType === 'image') {
+            const currentImages = selectedFiles.filter(f => f.type === 'image');
+            const totalImages = currentImages.length + files.length;
+
+            if (totalImages > 20) {
+                alert('Chỉ được upload tối đa 20 ảnh!');
+                return;
+            }
+        }
+
+        // Validation cho video
+        if (fileType === 'video') {
+            const currentVideos = selectedFiles.filter(f => f.type === 'video');
+
+            if (currentVideos.length >= 2) {
+                alert('Chỉ được upload tối đa 2 video!');
+                return;
             }
 
-            // Lưu files vào state để preview và upload sau
-            const newFiles = files.map(file => ({
-                file: file,
-                type: fileType,
-                preview: URL.createObjectURL(file), // Tạo URL preview
-                name: file.name,
-                size: file.size
-            }));
-
-            setSelectedFiles(prev => [...prev, ...newFiles]);
-
-            console.log('Files đã chọn:', newFiles);
+            if (currentVideos.length + files.length > 2) {
+                alert('Chỉ được upload tối đa 2 video!');
+                return;
+            }
         }
+
+        // Lưu files vào state để preview và upload sau
+        const newFiles = files.map(file => ({
+            file: file,
+            type: fileType,
+            preview: URL.createObjectURL(file), // Tạo URL preview
+            name: file.name,
+            size: file.size,
+            id: Date.now() + Math.random() // Unique ID để xóa
+        }));
+
+        setSelectedFiles(prev => [...prev, ...newFiles]);
+        console.log('Files đã chọn:', newFiles);
+    };
+
+    /**
+     * Handler: Xóa file đã chọn
+     * @param {String} fileId - ID của file cần xóa
+     */
+    const handleRemoveFile = (fileId) => {
+        setSelectedFiles(prev => {
+            const fileToRemove = prev.find(f => f.id === fileId);
+            if (fileToRemove) {
+                URL.revokeObjectURL(fileToRemove.preview); // Giải phóng memory
+            }
+            return prev.filter(f => f.id !== fileId);
+        });
+    };
+
+    /**
+     * Handler: Mở bottom sheet chọn media
+     */
+    const handleOpenMediaSheet = () => {
+        setShowMediaSheet(true);
+    };
+
+    /**
+     * Handler: Đóng bottom sheet
+     */
+    const handleCloseMediaSheet = () => {
+        setShowMediaSheet(false);
+    };
+
+    /**
+     * Handler: Chọn từ thư viện ảnh
+     */
+    const handleSelectFromLibrary = () => {
+        handleCloseMediaSheet();
+        setTimeout(() => imageLibraryInputRef.current?.click(), 300);
+    };
+
+    /**
+     * Handler: Chụp ảnh bằng camera
+     */
+    const handleCapturePhoto = () => {
+        handleCloseMediaSheet();
+        setTimeout(() => cameraCaptureInputRef.current?.click(), 300);
+    };
+
+    /**
+     * Handler: Chọn video
+     */
+    const handleSelectVideo = () => {
+        handleCloseMediaSheet();
+        setTimeout(() => videoInputRef.current?.click(), 300);
     };
 
     /**
@@ -458,31 +530,21 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
                     </div>
                 </div>
 
-                {/* ========== MEDIA UPLOAD BUTTONS ========== */}
-                {/* 2 nút để chọn ảnh, video */}
-                <div className="flex gap-2 sm:gap-3 mb-5 sm:mb-6">
-                    {/* Nút chọn ảnh */}
+                {/* ========== MEDIA UPLOAD BUTTON ========== */}
+                {/* 1 nút duy nhất để mở bottom sheet */}
+                <div className="mb-5 sm:mb-6">
                     <button
-                        onClick={() => imageInputRef.current?.click()}
-                        className="flex-1 flex items-center justify-center gap-2 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
+                        onClick={handleOpenMediaSheet}
+                        className="w-full flex items-center justify-center gap-2 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
                     >
                         <ImageIcon className="w-5 h-5 text-gray-700" strokeWidth={2} />
-                        <span className="text-sm font-semibold text-gray-900">Ảnh</span>
-                    </button>
-
-                    {/* Nút chọn video */}
-                    <button
-                        onClick={() => videoInputRef.current?.click()}
-                        className="flex-1 flex items-center justify-center gap-2 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
-                    >
-                        <FileVideo className="w-5 h-5 text-gray-700" strokeWidth={2} />
-                        <span className="text-sm font-semibold text-gray-900">Video</span>
+                        <span className="text-sm font-semibold text-gray-900">Thêm ảnh/video</span>
                     </button>
                 </div>
 
-                {/* Input file ẩn cho ảnh */}
+                {/* Input file ẩn - Thư viện ảnh */}
                 <input
-                    ref={imageInputRef}
+                    ref={imageLibraryInputRef}
                     type="file"
                     accept="image/*"
                     multiple
@@ -490,22 +552,69 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
                     className="hidden"
                 />
 
-                {/* Input file ẩn cho video */}
+                {/* Input file ẩn - Chụp ảnh */}
+                <input
+                    ref={cameraCaptureInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={(e) => handleFileSelect(e, 'image')}
+                    className="hidden"
+                />
+
+                {/* Input file ẩn - Chọn video */}
                 <input
                     ref={videoInputRef}
                     type="file"
                     accept="video/*"
+                    multiple
                     onChange={(e) => handleFileSelect(e, 'video')}
                     className="hidden"
                 />
 
-                {/* TODO: Hiển thị preview các files đã chọn */}
+                {/* ========== PREVIEW THUMBNAILS ========== */}
                 {selectedFiles.length > 0 && (
                     <div className="mb-4 sm:mb-5">
-                        <p className="text-sm text-gray-600 mb-2">
-                            Đã chọn {selectedFiles.length} file(s)
-                        </p>
-                        {/* Có thể thêm thumbnails preview ở đây */}
+                        <div className="flex items-center justify-between mb-2">
+                            <p className="text-sm text-gray-600">
+                                Đã chọn: {selectedFiles.filter(f => f.type === 'image').length} ảnh
+                                {selectedFiles.filter(f => f.type === 'video').length > 0 &&
+                                    `, ${selectedFiles.filter(f => f.type === 'video').length} video`}
+                            </p>
+                        </div>
+
+                        {/* Grid preview thumbnails */}
+                        <div className="grid grid-cols-4 gap-2">
+                            {selectedFiles.map((file) => (
+                                <div key={file.id} className="relative aspect-square rounded-lg overflow-hidden bg-gray-100">
+                                    {file.type === 'image' ? (
+                                        <img
+                                            src={file.preview}
+                                            alt={file.name}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    ) : (
+                                        <div className="w-full h-full relative">
+                                            <video
+                                                src={file.preview}
+                                                className="w-full h-full object-cover"
+                                            />
+                                            <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                                                <Play className="w-6 h-6 text-white" fill="white" />
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Nút xóa */}
+                                    <button
+                                        onClick={() => handleRemoveFile(file.id)}
+                                        className="absolute top-1 right-1 w-5 h-5 bg-black/60 rounded-full flex items-center justify-center hover:bg-black/80 transition-colors"
+                                    >
+                                        <X className="w-3.5 h-3.5 text-white" strokeWidth={3} />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 )}
 
@@ -586,6 +695,91 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
                     onHomeClick={onHomeClick}
                 />
             )}
+
+            {/* ========== BOTTOM SHEET CHỌN MEDIA ========== */}
+            <AnimatePresence>
+                {showMediaSheet && (
+                    <>
+                        {/* Overlay đen mờ */}
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.3 }}
+                            onClick={handleCloseMediaSheet}
+                            className="fixed inset-0 bg-black/40 z-[998]"
+                        />
+
+                        {/* Bottom Sheet */}
+                        <motion.div
+                            initial={{ y: '100%' }}
+                            animate={{ y: 0 }}
+                            exit={{ y: '100%' }}
+                            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+                            className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl z-[999] shadow-2xl"
+                            style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+                        >
+                            {/* Header với thanh kéo */}
+                            <div className="pt-2 pb-1 flex justify-center">
+                                <div className="w-10 h-1 bg-gray-300 rounded-full" />
+                            </div>
+
+                            {/* Menu items */}
+                            <div className="px-2 pb-2">
+                                {/* Thư viện ảnh */}
+                                <button
+                                    onClick={handleSelectFromLibrary}
+                                    className="w-full flex items-center gap-3 px-4 py-4 hover:bg-gray-50 active:bg-gray-100 rounded-xl transition-colors"
+                                >
+                                    <div className="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center">
+                                        <ImageIcon className="w-5 h-5 text-blue-600" strokeWidth={2} />
+                                    </div>
+                                    <div className="flex-1 text-left">
+                                        <p className="text-base font-semibold text-gray-900">Thư viện ảnh</p>
+                                        <p className="text-xs text-gray-500">Chọn ảnh từ thư viện (tối đa 20 ảnh)</p>
+                                    </div>
+                                </button>
+
+                                {/* Chụp ảnh */}
+                                <button
+                                    onClick={handleCapturePhoto}
+                                    className="w-full flex items-center gap-3 px-4 py-4 hover:bg-gray-50 active:bg-gray-100 rounded-xl transition-colors"
+                                >
+                                    <div className="w-10 h-10 bg-purple-50 rounded-full flex items-center justify-center">
+                                        <Camera className="w-5 h-5 text-purple-600" strokeWidth={2} />
+                                    </div>
+                                    <div className="flex-1 text-left">
+                                        <p className="text-base font-semibold text-gray-900">Chụp ảnh</p>
+                                        <p className="text-xs text-gray-500">Mở camera để chụp ảnh</p>
+                                    </div>
+                                </button>
+
+                                {/* Chọn video */}
+                                <button
+                                    onClick={handleSelectVideo}
+                                    className="w-full flex items-center gap-3 px-4 py-4 hover:bg-gray-50 active:bg-gray-100 rounded-xl transition-colors"
+                                >
+                                    <div className="w-10 h-10 bg-green-50 rounded-full flex items-center justify-center">
+                                        <FileVideo className="w-5 h-5 text-green-600" strokeWidth={2} />
+                                    </div>
+                                    <div className="flex-1 text-left">
+                                        <p className="text-base font-semibold text-gray-900">Chọn video</p>
+                                        <p className="text-xs text-gray-500">Chọn video từ thư viện (tối đa 2 video)</p>
+                                    </div>
+                                </button>
+
+                                {/* Nút hủy */}
+                                <button
+                                    onClick={handleCloseMediaSheet}
+                                    className="w-full mt-2 py-3.5 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 rounded-xl font-bold text-gray-900 transition-colors"
+                                >
+                                    Hủy
+                                </button>
+                            </div>
+                        </motion.div>
+                    </>
+                )}
+            </AnimatePresence>
         </div>
     );
 };
