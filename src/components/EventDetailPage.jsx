@@ -275,13 +275,13 @@ const EventDetailPage = ({ event, onBack }) => {
                         <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">
                             Hãy gửi lời chia sẻ!
                         </span>
-                        <div className="flex items-center gap-3">
-                            <div className="text-[#ff5722]">
-                                <ImageIcon size={24} strokeWidth={2} />
-                            </div>
-                            <div className="text-[#ff5722]">
-                                <FileVideo size={24} strokeWidth={2} />
-                            </div>
+                        <div className="flex gap-0.5">
+                            <button className="text-[#ff5722] hover:bg-orange-50 p-1 sm:p-1.5 rounded-full transition-colors">
+                                <ImageIcon className="w-5 h-5 sm:w-5.5 sm:h-5.5" strokeWidth={2} />
+                            </button>
+                            <button className="text-[#ff5722] hover:bg-orange-50 p-1 sm:p-1.5 rounded-full transition-colors">
+                                <FileVideo className="w-5 h-5 sm:w-5.5 sm:h-5.5" strokeWidth={2} />
+                            </button>
                         </div>
                     </button>
                 </div>
