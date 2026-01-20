@@ -37,9 +37,17 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
     // State lưu mô tả event
     const [description, setDescription] = useState('');
 
-    // State lưu danh sách files đã chọn (ảnh, video, GIF)
-    // TODO: Sẽ dùng để upload lên server
+    // State lưu danh sách files đã chọn (ảnh, video)
     const [selectedFiles, setSelectedFiles] = useState([]);
+
+    // State hiển thị lỗi validation
+    const [titleError, setTitleError] = useState('');
+
+    // State kiểm soát hiển thị màn hình nhập mô tả
+    const [showDescriptionEditor, setShowDescriptionEditor] = useState(false);
+
+    // State theo dõi focus vào input (để ẩn/hiện TabBar)
+    const [isInputFocused, setIsInputFocused] = useState(false);
 
     // ============ REFS ============
 
@@ -55,8 +63,11 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
     // Ref cho input file ẩn (dùng để upload video)
     const videoInputRef = useRef(null);
 
-    // Ref cho input file ẩn (dùng để upload GIF)
-    const gifInputRef = useRef(null);
+    // Ref cho textarea tiêu đề (để restore height)
+    const titleTextareaRef = useRef(null);
+
+    // Ref cho button mô tả (để tính chiều cao)
+    const descriptionButtonRef = useRef(null);
 
     // ============ EFFECTS ============
 
@@ -84,6 +95,16 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
         // Cleanup: Hủy đăng ký khi component unmount
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
+
+    /**
+     * Effect: Restore chiều cao của textarea tiêu đề khi component render
+     */
+    useEffect(() => {
+        if (titleTextareaRef.current && title) {
+            titleTextareaRef.current.style.height = 'auto';
+            titleTextareaRef.current.style.height = titleTextareaRef.current.scrollHeight + 'px';
+        }
+    }, [title]);
 
     // ============ DATA OPTIONS ============
 
@@ -120,13 +141,26 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
     // ============ EVENT HANDLERS ============
 
     /**
-     * Handler: Xử lý khi user chọn file (ảnh, video, GIF)
+     * Handler: Xử lý khi user chọn file (ảnh, video)
      * @param {Event} event - Event từ input file
-     * @param {String} fileType - Loại file: 'image', 'video', 'gif'
+     * @param {String} fileType - Loại file: 'image', 'video'
      */
     const handleFileSelect = (event, fileType) => {
         const files = Array.from(event.target.files);
         if (files.length > 0) {
+            // Kiểm tra giới hạn video (chỉ cho phép 1 video)
+            if (fileType === 'video') {
+                const existingVideos = selectedFiles.filter(f => f.type === 'video');
+                if (existingVideos.length > 0) {
+                    alert('Chỉ được upload tối đa 1 video!');
+                    return;
+                }
+                if (files.length > 1) {
+                    alert('Chỉ được chọn 1 video!');
+                    return;
+                }
+            }
+
             // Lưu files vào state để preview và upload sau
             const newFiles = files.map(file => ({
                 file: file,
@@ -139,7 +173,6 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
             setSelectedFiles(prev => [...prev, ...newFiles]);
 
             console.log('Files đã chọn:', newFiles);
-            // TODO: Có thể hiển thị preview thumbnails ở đây
         }
     };
 
@@ -184,15 +217,12 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
      *    }
      */
     const handleSubmit = async () => {
+        // Clear lỗi cũ
+        setTitleError('');
+
         // Validation: Kiểm tra tiêu đề không được rỗng
         if (!title.trim()) {
-            alert('Vui lòng nhập tiêu đề');
-            return;
-        }
-
-        // Validation: Kiểm tra phải chọn thể loại
-        if (!category) {
-            alert('Vui lòng chọn thể loại event');
+            setTitleError('Vui lòng nhập tiêu đề để có thể tạo event');
             return;
         }
 
@@ -254,6 +284,45 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
     // Lấy privacy option đang được chọn để hiển thị
     const selectedPrivacy = privacyOptions.find(opt => opt.value === privacy);
     const PrivacyIcon = selectedPrivacy.icon;
+
+    // ============ DESCRIPTION EDITOR SCREEN ============
+    if (showDescriptionEditor) {
+        return (
+            <div className="min-h-screen bg-white flex flex-col">
+                {/* Header */}
+                <div className="sticky top-0 left-0 right-0 z-50 bg-white border-b border-gray-100">
+                    <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
+                        <button
+                            onClick={() => setShowDescriptionEditor(false)}
+                            className="text-gray-500 text-sm sm:text-base font-medium"
+                        >
+                            Hủy
+                        </button>
+                        <h1 className="text-base sm:text-lg font-bold text-gray-900">Mô tả</h1>
+                        <button
+                            onClick={() => setShowDescriptionEditor(false)}
+                            className="text-[#ff5722] text-sm sm:text-base font-bold"
+                        >
+                            Xong
+                        </button>
+                    </div>
+                </div>
+
+                {/* Textarea đơn giản */}
+                <div className="flex-1 px-4 sm:px-6 pt-4 pb-4">
+                    <textarea
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        placeholder="Bạn đang nghĩ gì?"
+                        autoFocus
+                        rows={20}
+                        className="w-full h-full bg-transparent text-sm sm:text-base text-gray-900 placeholder-gray-400 border-none outline-none resize-none"
+                        style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}
+                    />
+                </div>
+            </div>
+        );
+    }
 
     // ============ RENDER UI ============
 
@@ -380,33 +449,24 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
                 </div>
 
                 {/* ========== MEDIA UPLOAD BUTTONS ========== */}
-                {/* 3 nút để chọn ảnh, video, GIF */}
+                {/* 2 nút để chọn ảnh, video */}
                 <div className="flex gap-2 sm:gap-3 mb-5 sm:mb-6">
                     {/* Nút chọn ảnh */}
                     <button
                         onClick={() => imageInputRef.current?.click()}
-                        className="flex-1 flex flex-col items-center justify-center gap-2 py-4 sm:py-5 bg-gray-50 hover:bg-gray-100 rounded-xl sm:rounded-2xl transition-colors border border-gray-200"
+                        className="flex-1 flex items-center justify-center gap-2 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
                     >
-                        <ImageIcon className="w-6 h-6 sm:w-7 sm:h-7 text-gray-700" strokeWidth={2} />
-                        <span className="text-xs sm:text-sm font-semibold text-gray-900">Image</span>
+                        <ImageIcon className="w-5 h-5 text-gray-700" strokeWidth={2} />
+                        <span className="text-sm font-semibold text-gray-900">Ảnh</span>
                     </button>
 
                     {/* Nút chọn video */}
                     <button
                         onClick={() => videoInputRef.current?.click()}
-                        className="flex-1 flex flex-col items-center justify-center gap-2 py-4 sm:py-5 bg-gray-50 hover:bg-gray-100 rounded-xl sm:rounded-2xl transition-colors border border-gray-200"
+                        className="flex-1 flex items-center justify-center gap-2 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
                     >
-                        <FileVideo className="w-6 h-6 sm:w-7 sm:h-7 text-gray-700" strokeWidth={2} />
-                        <span className="text-xs sm:text-sm font-semibold text-gray-900">Video</span>
-                    </button>
-
-                    {/* Nút chọn GIF */}
-                    <button
-                        onClick={() => gifInputRef.current?.click()}
-                        className="flex-1 flex flex-col items-center justify-center gap-2 py-4 sm:py-5 bg-gray-50 hover:bg-gray-100 rounded-xl sm:rounded-2xl transition-colors border border-gray-200"
-                    >
-                        <FileImage className="w-6 h-6 sm:w-7 sm:h-7 text-gray-700" strokeWidth={2} />
-                        <span className="text-xs sm:text-sm font-semibold text-gray-900">GIF</span>
+                        <FileVideo className="w-5 h-5 text-gray-700" strokeWidth={2} />
+                        <span className="text-sm font-semibold text-gray-900">Video</span>
                     </button>
                 </div>
 
@@ -425,18 +485,7 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
                     ref={videoInputRef}
                     type="file"
                     accept="video/*"
-                    multiple
                     onChange={(e) => handleFileSelect(e, 'video')}
-                    className="hidden"
-                />
-
-                {/* Input file ẩn cho GIF */}
-                <input
-                    ref={gifInputRef}
-                    type="file"
-                    accept="image/gif"
-                    multiple
-                    onChange={(e) => handleFileSelect(e, 'gif')}
                     className="hidden"
                 />
 
@@ -451,46 +500,82 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
                 )}
 
                 {/* ========== TITLE INPUT ========== */}
-                {/* Input nhập tiêu đề event */}
+                {/* Textarea nhập tiêu đề event (tự động xuống dòng) */}
                 <div className="mb-4 sm:mb-5">
                     <label className="block text-sm sm:text-base font-semibold text-gray-900 mb-2">Tiêu đề</label>
-                    <input
-                        type="text"
+                    <textarea
+                        ref={titleTextareaRef}
                         value={title}
-                        onChange={(e) => setTitle(e.target.value)}
+                        onChange={(e) => {
+                            setTitle(e.target.value);
+                            if (titleError) setTitleError(''); // Clear error khi user bắt đầu nhập
+                            // Auto-resize khi onChange
+                            e.target.style.height = 'auto';
+                            e.target.style.height = e.target.scrollHeight + 'px';
+                        }}
+                        onFocus={() => setIsInputFocused(true)}
+                        onBlur={(e) => {
+                            setIsInputFocused(false);
+                            // Giữ nguyên chiều cao khi blur
+                            e.target.style.height = e.target.scrollHeight + 'px';
+                        }}
                         placeholder="Nhập tiêu đề"
-                        className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-50 border border-gray-200 rounded-lg sm:rounded-xl text-sm sm:text-base text-gray-900 placeholder-gray-400 outline-none focus:border-[#ff5722] focus:ring-2 focus:ring-orange-100 transition-all"
+                        rows={1}
+                        className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-50 border ${
+                            titleError ? 'border-red-500' : 'border-gray-200'
+                        } rounded-lg sm:rounded-xl text-sm sm:text-base text-gray-900 placeholder-gray-400 outline-none focus:border-[#ff5722] focus:ring-2 focus:ring-orange-100 transition-all resize-none overflow-hidden`}
+                        style={{
+                            wordBreak: 'break-word',
+                            overflowWrap: 'break-word',
+                            minHeight: '44px'
+                        }}
                     />
+                    {titleError && (
+                        <p className="text-red-500 text-xs sm:text-sm mt-1.5">{titleError}</p>
+                    )}
                 </div>
 
-                {/* ========== DESCRIPTION TEXTAREA ========== */}
-                {/* Textarea nhập mô tả event */}
+                {/* ========== DESCRIPTION DISPLAY ========== */}
+                {/* Box hiển thị mô tả, tự động mở rộng theo nội dung */}
                 <div className="mb-5 sm:mb-6">
                     <label className="block text-sm sm:text-base font-semibold text-gray-900 mb-2">Mô tả</label>
-                    <textarea
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        placeholder="Bạn đang nghĩ gì?"
-                        rows={6}
-                        className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-50 border border-gray-200 rounded-lg sm:rounded-xl text-sm sm:text-base text-gray-900 placeholder-gray-400 outline-none focus:border-[#ff5722] focus:ring-2 focus:ring-orange-100 transition-all resize-none"
-                    />
+                    <button
+                        ref={descriptionButtonRef}
+                        onClick={() => setShowDescriptionEditor(true)}
+                        className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-50 border border-gray-200 rounded-lg sm:rounded-xl text-sm sm:text-base text-left transition-all hover:bg-gray-100"
+                        style={{
+                            minHeight: description ? 'auto' : '44px'
+                        }}
+                    >
+                        <span className={description ? 'text-gray-900 whitespace-pre-wrap break-words block' : 'text-gray-400'}>
+                            {description || 'Bạn đang nghĩ gì?'}
+                        </span>
+                    </button>
                 </div>
 
                 {/* ========== SUBMIT BUTTON ========== */}
-                {/* Nút đăng event */}
+                {/* Nút đăng event - Màu xám khi chưa nhập title, màu cam khi đã nhập */}
                 <button
                     onClick={handleSubmit}
-                    className="w-full py-3 sm:py-4 bg-[#ff5722] hover:bg-[#f4511e] text-white font-bold text-base sm:text-lg rounded-xl sm:rounded-2xl shadow-lg shadow-orange-500/30 transition-all"
+                    disabled={!title.trim()}
+                    className={`w-full py-3 sm:py-4 text-white font-bold text-base sm:text-lg rounded-xl sm:rounded-2xl shadow-lg transition-all ${
+                        title.trim()
+                            ? 'bg-[#ff5722] hover:bg-[#f4511e] shadow-orange-500/30 cursor-pointer'
+                            : 'bg-gray-300 shadow-gray-300/30 cursor-not-allowed'
+                    }`}
                 >
                     Đăng
                 </button>
             </div>
 
             {/* ========== TAB BAR ========== */}
-            <TabBar
-                activeTab="create"
-                onHomeClick={onHomeClick}
-            />
+            {/* Chỉ hiển thị TabBar khi không focus vào input */}
+            {!isInputFocused && (
+                <TabBar
+                    activeTab="create"
+                    onHomeClick={onHomeClick}
+                />
+            )}
         </div>
     );
 };
