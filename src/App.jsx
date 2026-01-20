@@ -8,6 +8,8 @@ import StepDOB from './components/StepDOB';
 import StepPassword from './components/StepPassword';
 import EventDetailPage from './components/EventDetailPage';
 import CreateEvent from './components/CreateEvent';
+import ThanksCard from './components/ThanksCard';
+import ThanksCardReveal from './components/ThanksCardReveal';
 
 /**
  * App Component - Main application với navigation stack
@@ -92,6 +94,27 @@ function App() {
     navigateTo('createEvent');
   };
 
+  const handleCreateEventComplete = () => {
+    // Sau khi tạo event xong, chuyển sang màn hình ThanksCard
+    navigateTo('thanksCard');
+  };
+
+  const handleThanksCardSubmit = (data) => {
+    console.log('Thanks card submitted:', data);
+    // Chuyển sang màn hình xem thiệp với hiệu ứng lật
+    navigateTo('thanksCardReveal', { cardData: data });
+  };
+
+  const handleThanksCardSkip = () => {
+    // Bỏ qua, quay về home
+    setNavigationStack([{ screen: 'home', data: null }]);
+  };
+
+  const handleThanksCardRevealClose = () => {
+    // Quay về home sau khi xem xong thiệp
+    setNavigationStack([{ screen: 'home', data: null }]);
+  };
+
   // ============ SCROLL RESTORATION ============
 
   useEffect(() => {
@@ -174,6 +197,24 @@ function App() {
           <CreateEvent
             onBack={navigateBack}
             onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
+            onEventCreated={handleCreateEventComplete}
+          />
+        );
+
+      case 'thanksCard':
+        return (
+          <ThanksCard
+            onSubmit={handleThanksCardSubmit}
+            onSkip={handleThanksCardSkip}
+            onBack={navigateBack}
+          />
+        );
+
+      case 'thanksCardReveal':
+        return (
+          <ThanksCardReveal
+            cardData={currentRoute.data?.cardData}
+            onClose={handleThanksCardRevealClose}
           />
         );
 

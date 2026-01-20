@@ -15,8 +15,9 @@ import TabBar from './TabBar';
  * Props:
  * @param {Function} onBack - Callback khi nhấn nút quay lại
  * @param {Function} onHomeClick - Callback khi nhấn icon Home để về trang feed
+ * @param {Function} onEventCreated - Callback khi tạo event thành công (điều hướng tới ThanksCard)
  */
-const CreateEvent = ({ onBack, onHomeClick }) => {
+const CreateEvent = ({ onBack, onHomeClick, onEventCreated }) => {
     // ============ STATE MANAGEMENT ============
 
     // State lưu chế độ riêng tư: 'public' (công khai) hoặc 'private' (riêng tư)
@@ -422,8 +423,14 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
 
             // Tạm thời: Giả lập API call thành công
             await new Promise(resolve => setTimeout(resolve, 1000)); // Delay 1s
-            alert('Đăng thành công!');
-            onBack();
+
+            // Điều hướng tới ThanksCard nếu có callback, nếu không thì quay về
+            if (onEventCreated) {
+                onEventCreated();
+            } else {
+                alert('Đăng thành công!');
+                onBack();
+            }
 
         } catch (error) {
             console.error('Lỗi khi tạo event:', error);
@@ -553,9 +560,8 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
                                                 setPrivacy(option.value); // Cập nhật state
                                                 setShowPrivacyDropdown(false); // Đóng dropdown
                                             }}
-                                            className={`w-full flex items-center gap-2.5 px-3 sm:px-4 py-2.5 sm:py-3 hover:bg-gray-50 transition-colors ${
-                                                privacy === option.value ? 'bg-orange-50' : '' // Highlight nếu đang chọn
-                                            }`}
+                                            className={`w-full flex items-center gap-2.5 px-3 sm:px-4 py-2.5 sm:py-3 hover:bg-gray-50 transition-colors ${privacy === option.value ? 'bg-orange-50' : '' // Highlight nếu đang chọn
+                                                }`}
                                         >
                                             <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-700" />
                                             <span className="text-xs sm:text-sm font-medium text-gray-900">{option.label}</span>
@@ -593,9 +599,8 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
                                             setCategory(option.value); // Cập nhật state
                                             setShowCategoryDropdown(false); // Đóng dropdown
                                         }}
-                                        className={`w-full flex items-center gap-2.5 px-3 sm:px-4 py-2.5 sm:py-3 hover:bg-gray-50 transition-colors ${
-                                            category === option.value ? 'bg-orange-50' : '' // Highlight nếu đang chọn
-                                        }`}
+                                        className={`w-full flex items-center gap-2.5 px-3 sm:px-4 py-2.5 sm:py-3 hover:bg-gray-50 transition-colors ${category === option.value ? 'bg-orange-50' : '' // Highlight nếu đang chọn
+                                            }`}
                                     >
                                         <span className="text-xs sm:text-sm font-medium text-gray-900">{option.label}</span>
                                     </button>
@@ -720,9 +725,8 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
                         }}
                         placeholder="Nhập tiêu đề"
                         rows={1}
-                        className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-50 border ${
-                            titleError ? 'border-red-500' : 'border-gray-200'
-                        } rounded-lg sm:rounded-xl text-sm sm:text-base text-gray-900 placeholder-gray-400 outline-none focus:border-[#ff5722] focus:ring-2 focus:ring-orange-100 transition-all resize-none overflow-hidden`}
+                        className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-50 border ${titleError ? 'border-red-500' : 'border-gray-200'
+                            } rounded-lg sm:rounded-xl text-sm sm:text-base text-gray-900 placeholder-gray-400 outline-none focus:border-[#ff5722] focus:ring-2 focus:ring-orange-100 transition-all resize-none overflow-hidden`}
                         style={{
                             wordBreak: 'break-word',
                             overflowWrap: 'break-word',
@@ -756,11 +760,10 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
                 {/* Nút đăng event - Màu xám khi chưa nhập title, màu cam khi đã nhập */}
                 <button
                     onClick={handleSubmit}
-                    className={`w-full py-3 sm:py-4 text-white font-bold text-base sm:text-lg rounded-xl sm:rounded-2xl shadow-lg transition-all ${
-                        title.trim()
+                    className={`w-full py-3 sm:py-4 text-white font-bold text-base sm:text-lg rounded-xl sm:rounded-2xl shadow-lg transition-all ${title.trim()
                             ? 'bg-[#ff5722] hover:bg-[#f4511e] shadow-orange-500/30 cursor-pointer'
                             : 'bg-gray-300 shadow-gray-300/30 cursor-pointer'
-                    }`}
+                        }`}
                 >
                     Đăng
                 </button>
