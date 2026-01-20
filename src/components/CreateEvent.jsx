@@ -98,13 +98,16 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
 
     /**
      * Effect: Restore chiều cao của textarea tiêu đề khi component render
+     * Chạy mỗi khi showDescriptionEditor thay đổi để resize khi quay lại từ màn hình mô tả
      */
     useEffect(() => {
         if (titleTextareaRef.current && title) {
+            // Reset height về auto trước để tính toán lại scrollHeight chính xác
             titleTextareaRef.current.style.height = 'auto';
+            // Set height bằng scrollHeight để hiển thị đủ nội dung
             titleTextareaRef.current.style.height = titleTextareaRef.current.scrollHeight + 'px';
         }
-    }, [title]);
+    }, [title, showDescriptionEditor]);
 
     // ============ DATA OPTIONS ============
 
@@ -311,10 +314,17 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
                 {/* Textarea đơn giản */}
                 <div className="flex-1 px-4 sm:px-6 pt-4 pb-4">
                     <textarea
+                        ref={(el) => {
+                            if (el) {
+                                // Đặt cursor ở cuối text khi component mount
+                                el.focus();
+                                const length = el.value.length;
+                                el.setSelectionRange(length, length);
+                            }
+                        }}
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder="Bạn đang nghĩ gì?"
-                        autoFocus
                         rows={20}
                         className="w-full h-full bg-transparent text-sm sm:text-base text-gray-900 placeholder-gray-400 border-none outline-none resize-none"
                         style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}
