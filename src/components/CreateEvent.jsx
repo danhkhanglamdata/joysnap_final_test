@@ -1,0 +1,595 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { ChevronLeft, Globe, Lock, Tag, ImageIcon, FileVideo, FileImage } from 'lucide-react';
+import TabBar from './TabBar';
+
+/**
+ * Component CreateEvent - Màn hình tạo event/khoảnh khắc mới
+ *
+ * Chức năng:
+ * - Cho phép user tạo event với title, description, privacy, category
+ * - Upload media (ảnh, video, GIF)
+ * - Dropdown chọn chế độ công khai/riêng tư
+ * - Dropdown chọn thể loại event
+ *
+ * Props:
+ * @param {Function} onBack - Callback khi nhấn nút quay lại
+ * @param {Function} onHomeClick - Callback khi nhấn icon Home để về trang feed
+ */
+const CreateEvent = ({ onBack, onHomeClick }) => {
+    // ============ STATE MANAGEMENT ============
+
+    // State lưu chế độ riêng tư: 'public' (công khai) hoặc 'private' (riêng tư)
+    const [privacy, setPrivacy] = useState('public');
+
+    // State lưu thể loại event: 'family', 'friends', 'travel', 'company', 'birthday', 'entertainment'
+    // Mặc định để rỗng '' nghĩa là chưa chọn thể loại
+    const [category, setCategory] = useState('');
+
+    // State kiểm soát hiển thị dropdown chọn privacy
+    const [showPrivacyDropdown, setShowPrivacyDropdown] = useState(false);
+
+    // State kiểm soát hiển thị dropdown chọn category
+    const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+
+    // State lưu tiêu đề event
+    const [title, setTitle] = useState('');
+
+    // State lưu mô tả event
+    const [description, setDescription] = useState('');
+
+    // State lưu danh sách files đã chọn (ảnh, video, GIF)
+    // TODO: Sẽ dùng để upload lên server
+    const [selectedFiles, setSelectedFiles] = useState([]);
+
+    // ============ REFS ============
+
+    // Ref để detect click outside dropdown privacy
+    const privacyRef = useRef(null);
+
+    // Ref để detect click outside dropdown category
+    const categoryRef = useRef(null);
+
+    // Ref cho input file ẩn (dùng để upload ảnh)
+    const imageInputRef = useRef(null);
+
+    // Ref cho input file ẩn (dùng để upload video)
+    const videoInputRef = useRef(null);
+
+    // Ref cho input file ẩn (dùng để upload GIF)
+    const gifInputRef = useRef(null);
+
+    // ============ EFFECTS ============
+
+    /**
+     * Effect: Đóng dropdown khi click bên ngoài
+     * - Lắng nghe sự kiện mousedown trên toàn document
+     * - Kiểm tra xem click có nằm ngoài dropdown không
+     * - Nếu có thì đóng dropdown
+     */
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            // Kiểm tra privacy dropdown
+            if (privacyRef.current && !privacyRef.current.contains(event.target)) {
+                setShowPrivacyDropdown(false);
+            }
+            // Kiểm tra category dropdown
+            if (categoryRef.current && !categoryRef.current.contains(event.target)) {
+                setShowCategoryDropdown(false);
+            }
+        };
+
+        // Đăng ký event listener
+        document.addEventListener('mousedown', handleClickOutside);
+
+        // Cleanup: Hủy đăng ký khi component unmount
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    // ============ DATA OPTIONS ============
+
+    /**
+     * Danh sách options cho privacy dropdown
+     * - public: Công khai (ai cũng xem được)
+     * - private: Riêng tư (chỉ mình xem được)
+     */
+    const privacyOptions = [
+        { value: 'public', label: 'Công Khai', icon: Globe },
+        { value: 'private', label: 'Riêng Tư', icon: Lock }
+    ];
+
+    /**
+     * Danh sách options cho category dropdown
+     * - family: Gia đình
+     * - friends: Bạn bè
+     * - travel: Du lịch
+     * - entertainment: Giải trí
+     * - company: Công ty
+     * - birthday: Sinh nhật
+     *
+     * Backend có thể mở rộng thêm categories nếu cần
+     */
+    const categoryOptions = [
+        { value: 'family', label: 'Gia Đình' },
+        { value: 'friends', label: 'Bạn Bè' },
+        { value: 'travel', label: 'Du Lịch' },
+        { value: 'entertainment', label: 'Giải Trí' },
+        { value: 'company', label: 'Công Ty' },
+        { value: 'birthday', label: 'Sinh Nhật' }
+    ];
+
+    // ============ EVENT HANDLERS ============
+
+    /**
+     * Handler: Xử lý khi user chọn file (ảnh, video, GIF)
+     * @param {Event} event - Event từ input file
+     * @param {String} fileType - Loại file: 'image', 'video', 'gif'
+     */
+    const handleFileSelect = (event, fileType) => {
+        const files = Array.from(event.target.files);
+        if (files.length > 0) {
+            // Lưu files vào state để preview và upload sau
+            const newFiles = files.map(file => ({
+                file: file,
+                type: fileType,
+                preview: URL.createObjectURL(file), // Tạo URL preview
+                name: file.name,
+                size: file.size
+            }));
+
+            setSelectedFiles(prev => [...prev, ...newFiles]);
+
+            console.log('Files đã chọn:', newFiles);
+            // TODO: Có thể hiển thị preview thumbnails ở đây
+        }
+    };
+
+    /**
+     * Handler: Submit form tạo event mới
+     *
+     * CÁCH BACKEND NHẬN DỮ LIỆU:
+     * -------------------------
+     * 1. Sử dụng FormData để gửi multipart/form-data (vì có file upload)
+     * 2. Endpoint API: POST /api/events/create
+     * 3. Headers cần có:
+     *    - Authorization: Bearer {token} (để xác thực user)
+     *    - Content-Type: multipart/form-data (tự động set bởi FormData)
+     *
+     * 4. Dữ liệu gửi đi:
+     *    - title: String (tiêu đề event)
+     *    - description: String (mô tả event)
+     *    - privacy: String ('public' hoặc 'private')
+     *    - category: String ('family', 'friends', 'travel', etc.)
+     *    - media[]: Array of Files (ảnh, video, GIF đã chọn)
+     *    - userId: String (ID của user đang đăng nhập - lấy từ token)
+     *    - createdAt: Timestamp (thời gian tạo - có thể để backend tự gen)
+     *
+     * 5. Response từ backend:
+     *    Success (201 Created):
+     *    {
+     *      success: true,
+     *      message: "Event created successfully",
+     *      data: {
+     *        eventId: "123abc",
+     *        title: "...",
+     *        mediaUrls: ["https://cdn.../image1.jpg", "https://cdn.../video1.mp4"],
+     *        createdAt: "2026-01-20T10:30:00Z"
+     *      }
+     *    }
+     *
+     *    Error (400/500):
+     *    {
+     *      success: false,
+     *      message: "Error message",
+     *      errors: ["Title is required", "Invalid category"]
+     *    }
+     */
+    const handleSubmit = async () => {
+        // Validation: Kiểm tra tiêu đề không được rỗng
+        if (!title.trim()) {
+            alert('Vui lòng nhập tiêu đề');
+            return;
+        }
+
+        // Validation: Kiểm tra phải chọn thể loại
+        if (!category) {
+            alert('Vui lòng chọn thể loại event');
+            return;
+        }
+
+        // Tạo FormData để gửi lên server (hỗ trợ file upload)
+        const formData = new FormData();
+
+        // Thêm các trường text vào FormData
+        formData.append('title', title);
+        formData.append('description', description);
+        formData.append('privacy', privacy);
+        formData.append('category', category);
+
+        // Thêm các files vào FormData
+        // Backend sẽ nhận mảng files với key 'media[]'
+        selectedFiles.forEach((fileObj) => {
+            formData.append('media[]', fileObj.file);
+        });
+
+        // Log data để debug (chỉ dùng trong development)
+        console.log('=== DỮ LIỆU GỬI LÊN BACKEND ===');
+        console.log('Title:', title);
+        console.log('Description:', description);
+        console.log('Privacy:', privacy);
+        console.log('Category:', category);
+        console.log('Number of files:', selectedFiles.length);
+        console.log('Files:', selectedFiles);
+
+        try {
+            // TODO: Gọi API thực tế
+            // const response = await fetch('https://api.joysnap.com/events/create', {
+            //     method: 'POST',
+            //     headers: {
+            //         'Authorization': `Bearer ${localStorage.getItem('authToken')}`
+            //         // Không set Content-Type, để browser tự set cho FormData
+            //     },
+            //     body: formData
+            // });
+            //
+            // const result = await response.json();
+            //
+            // if (result.success) {
+            //     alert('Đăng thành công!');
+            //     onBack(); // Quay về trang trước
+            // } else {
+            //     alert('Lỗi: ' + result.message);
+            // }
+
+            // Tạm thời: Giả lập API call thành công
+            await new Promise(resolve => setTimeout(resolve, 1000)); // Delay 1s
+            alert('Đăng thành công!');
+            onBack();
+
+        } catch (error) {
+            console.error('Lỗi khi tạo event:', error);
+            alert('Có lỗi xảy ra, vui lòng thử lại!');
+        }
+    };
+
+    // Lấy privacy option đang được chọn để hiển thị
+    const selectedPrivacy = privacyOptions.find(opt => opt.value === privacy);
+    const PrivacyIcon = selectedPrivacy.icon;
+
+    // ============ RENDER UI ============
+
+    return (
+        <div className="min-h-screen bg-white pb-20 sm:pb-24">
+            {/* ========== HEADER ========== */}
+            <div className="sticky top-0 left-0 right-0 z-50 bg-white border-b border-gray-100">
+                <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
+                    {/* Nút quay lại */}
+                    <button
+                        onClick={onBack}
+                        className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-all"
+                    >
+                        <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-gray-900" />
+                    </button>
+
+                    {/* Tiêu đề trang */}
+                    <h1 className="text-base sm:text-lg font-bold text-gray-900">Tạo Event</h1>
+
+                    {/* Spacer để center title */}
+                    <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
+                </div>
+            </div>
+
+            {/* ========== CONTENT ========== */}
+            <div className="px-4 sm:px-6 pt-4 sm:pt-5">
+
+                {/* ========== USER INFO ========== */}
+                {/* Hiển thị avatar và tên user đang tạo event */}
+                <div className="flex items-center gap-2.5 sm:gap-3 mb-3 sm:mb-4">
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 shadow-sm flex-shrink-0">
+                        <img
+                            src="https://i.pravatar.cc/150?img=12"
+                            alt="Danh Khang"
+                            className="w-full h-full object-cover"
+                        />
+                    </div>
+                    <div className="flex-1">
+                        <h3 className="font-bold text-gray-900 text-sm sm:text-base">Danh Khang</h3>
+                        {/* TODO: Thay bằng tên user thực từ auth context */}
+                    </div>
+                </div>
+
+                {/* ========== PRIVACY & CATEGORY SETTINGS ========== */}
+                <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-5">
+
+                    {/* ===== PRIVACY DROPDOWN ===== */}
+                    {/* Dropdown chọn chế độ công khai/riêng tư */}
+                    <div className="relative" ref={privacyRef}>
+                        {/* Button hiển thị privacy đang chọn */}
+                        <button
+                            onClick={() => {
+                                setShowPrivacyDropdown(!showPrivacyDropdown);
+                                setShowCategoryDropdown(false); // Đóng dropdown kia
+                            }}
+                            className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
+                        >
+                            <PrivacyIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-700" />
+                            <span className="text-xs sm:text-sm font-semibold text-gray-900">{selectedPrivacy.label}</span>
+                        </button>
+
+                        {/* Dropdown menu */}
+                        {showPrivacyDropdown && (
+                            <div className="absolute top-full left-0 mt-2 w-40 sm:w-44 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden z-50">
+                                {privacyOptions.map((option) => {
+                                    const Icon = option.icon;
+                                    return (
+                                        <button
+                                            key={option.value}
+                                            onClick={() => {
+                                                setPrivacy(option.value); // Cập nhật state
+                                                setShowPrivacyDropdown(false); // Đóng dropdown
+                                            }}
+                                            className={`w-full flex items-center gap-2.5 px-3 sm:px-4 py-2.5 sm:py-3 hover:bg-gray-50 transition-colors ${
+                                                privacy === option.value ? 'bg-orange-50' : '' // Highlight nếu đang chọn
+                                            }`}
+                                        >
+                                            <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-700" />
+                                            <span className="text-xs sm:text-sm font-medium text-gray-900">{option.label}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* ===== CATEGORY DROPDOWN ===== */}
+                    {/* Dropdown chọn thể loại event */}
+                    <div className="relative" ref={categoryRef}>
+                        {/* Button hiển thị category đang chọn */}
+                        <button
+                            onClick={() => {
+                                setShowCategoryDropdown(!showCategoryDropdown);
+                                setShowPrivacyDropdown(false); // Đóng dropdown kia
+                            }}
+                            className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
+                        >
+                            <Tag className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-700" />
+                            <span className="text-xs sm:text-sm font-semibold text-gray-900">
+                                {category ? categoryOptions.find(c => c.value === category)?.label : 'Thể loại'}
+                            </span>
+                        </button>
+
+                        {/* Dropdown menu */}
+                        {showCategoryDropdown && (
+                            <div className="absolute top-full left-0 mt-2 w-40 sm:w-44 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden z-50">
+                                {categoryOptions.map((option) => (
+                                    <button
+                                        key={option.value}
+                                        onClick={() => {
+                                            setCategory(option.value); // Cập nhật state
+                                            setShowCategoryDropdown(false); // Đóng dropdown
+                                        }}
+                                        className={`w-full flex items-center gap-2.5 px-3 sm:px-4 py-2.5 sm:py-3 hover:bg-gray-50 transition-colors ${
+                                            category === option.value ? 'bg-orange-50' : '' // Highlight nếu đang chọn
+                                        }`}
+                                    >
+                                        <span className="text-xs sm:text-sm font-medium text-gray-900">{option.label}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* ========== MEDIA UPLOAD BUTTONS ========== */}
+                {/* 3 nút để chọn ảnh, video, GIF */}
+                <div className="flex gap-2 sm:gap-3 mb-5 sm:mb-6">
+                    {/* Nút chọn ảnh */}
+                    <button
+                        onClick={() => imageInputRef.current?.click()}
+                        className="flex-1 flex flex-col items-center justify-center gap-2 py-4 sm:py-5 bg-gray-50 hover:bg-gray-100 rounded-xl sm:rounded-2xl transition-colors border border-gray-200"
+                    >
+                        <ImageIcon className="w-6 h-6 sm:w-7 sm:h-7 text-gray-700" strokeWidth={2} />
+                        <span className="text-xs sm:text-sm font-semibold text-gray-900">Image</span>
+                    </button>
+
+                    {/* Nút chọn video */}
+                    <button
+                        onClick={() => videoInputRef.current?.click()}
+                        className="flex-1 flex flex-col items-center justify-center gap-2 py-4 sm:py-5 bg-gray-50 hover:bg-gray-100 rounded-xl sm:rounded-2xl transition-colors border border-gray-200"
+                    >
+                        <FileVideo className="w-6 h-6 sm:w-7 sm:h-7 text-gray-700" strokeWidth={2} />
+                        <span className="text-xs sm:text-sm font-semibold text-gray-900">Video</span>
+                    </button>
+
+                    {/* Nút chọn GIF */}
+                    <button
+                        onClick={() => gifInputRef.current?.click()}
+                        className="flex-1 flex flex-col items-center justify-center gap-2 py-4 sm:py-5 bg-gray-50 hover:bg-gray-100 rounded-xl sm:rounded-2xl transition-colors border border-gray-200"
+                    >
+                        <FileImage className="w-6 h-6 sm:w-7 sm:h-7 text-gray-700" strokeWidth={2} />
+                        <span className="text-xs sm:text-sm font-semibold text-gray-900">GIF</span>
+                    </button>
+                </div>
+
+                {/* Input file ẩn cho ảnh */}
+                <input
+                    ref={imageInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={(e) => handleFileSelect(e, 'image')}
+                    className="hidden"
+                />
+
+                {/* Input file ẩn cho video */}
+                <input
+                    ref={videoInputRef}
+                    type="file"
+                    accept="video/*"
+                    multiple
+                    onChange={(e) => handleFileSelect(e, 'video')}
+                    className="hidden"
+                />
+
+                {/* Input file ẩn cho GIF */}
+                <input
+                    ref={gifInputRef}
+                    type="file"
+                    accept="image/gif"
+                    multiple
+                    onChange={(e) => handleFileSelect(e, 'gif')}
+                    className="hidden"
+                />
+
+                {/* TODO: Hiển thị preview các files đã chọn */}
+                {selectedFiles.length > 0 && (
+                    <div className="mb-4 sm:mb-5">
+                        <p className="text-sm text-gray-600 mb-2">
+                            Đã chọn {selectedFiles.length} file(s)
+                        </p>
+                        {/* Có thể thêm thumbnails preview ở đây */}
+                    </div>
+                )}
+
+                {/* ========== TITLE INPUT ========== */}
+                {/* Input nhập tiêu đề event */}
+                <div className="mb-4 sm:mb-5">
+                    <label className="block text-sm sm:text-base font-semibold text-gray-900 mb-2">Tiêu đề</label>
+                    <input
+                        type="text"
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder="Nhập tiêu đề"
+                        className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-50 border border-gray-200 rounded-lg sm:rounded-xl text-sm sm:text-base text-gray-900 placeholder-gray-400 outline-none focus:border-[#ff5722] focus:ring-2 focus:ring-orange-100 transition-all"
+                    />
+                </div>
+
+                {/* ========== DESCRIPTION TEXTAREA ========== */}
+                {/* Textarea nhập mô tả event */}
+                <div className="mb-5 sm:mb-6">
+                    <label className="block text-sm sm:text-base font-semibold text-gray-900 mb-2">Mô tả</label>
+                    <textarea
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        placeholder="Bạn đang nghĩ gì?"
+                        rows={6}
+                        className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-50 border border-gray-200 rounded-lg sm:rounded-xl text-sm sm:text-base text-gray-900 placeholder-gray-400 outline-none focus:border-[#ff5722] focus:ring-2 focus:ring-orange-100 transition-all resize-none"
+                    />
+                </div>
+
+                {/* ========== SUBMIT BUTTON ========== */}
+                {/* Nút đăng event */}
+                <button
+                    onClick={handleSubmit}
+                    className="w-full py-3 sm:py-4 bg-[#ff5722] hover:bg-[#f4511e] text-white font-bold text-base sm:text-lg rounded-xl sm:rounded-2xl shadow-lg shadow-orange-500/30 transition-all"
+                >
+                    Đăng
+                </button>
+            </div>
+
+            {/* ========== TAB BAR ========== */}
+            <TabBar
+                activeTab="create"
+                onHomeClick={onHomeClick}
+            />
+        </div>
+    );
+};
+
+export default CreateEvent;
+
+/**
+ * ============================================================
+ * HƯỚNG DẪN TÍCH HỢP BACKEND CHO COMPONENT NÀY
+ * ============================================================
+ *
+ * 1. ENDPOINT API CẦN TẠO:
+ *    POST /api/events/create
+ *
+ * 2. REQUEST FORMAT:
+ *    - Content-Type: multipart/form-data
+ *    - Headers: Authorization: Bearer {token}
+ *    - Body (FormData):
+ *      {
+ *        title: String (required),
+ *        description: String (optional),
+ *        privacy: String (required: 'public' | 'private'),
+ *        category: String (required: 'family' | 'friends' | 'travel' | 'entertainment' | 'company' | 'birthday'),
+ *        media[]: File[] (optional - array of files)
+ *      }
+ *
+ * 3. DATABASE SCHEMA (Mongoose example):
+ *    const EventSchema = new Schema({
+ *      userId: { type: ObjectId, ref: 'User', required: true },
+ *      title: { type: String, required: true, maxLength: 200 },
+ *      description: { type: String, maxLength: 2000 },
+ *      privacy: { type: String, enum: ['public', 'private'], default: 'public' },
+ *      category: { type: String, enum: ['family', 'friends', 'travel', 'entertainment', 'company', 'birthday'] },
+ *      mediaUrls: [{ type: String }], // URLs sau khi upload lên cloud storage
+ *      mediaTypes: [{ type: String, enum: ['image', 'video', 'gif'] }],
+ *      createdAt: { type: Date, default: Date.now },
+ *      updatedAt: { type: Date, default: Date.now }
+ *    });
+ *
+ * 4. BACKEND XỬ LÝ:
+ *    a) Xác thực user qua JWT token
+ *    b) Validate dữ liệu input:
+ *       - Title không rỗng, max 200 chars
+ *       - Description max 2000 chars
+ *       - Privacy chỉ nhận 'public' hoặc 'private'
+ *       - Category phải nằm trong list cho phép
+ *    c) Upload files lên cloud storage (AWS S3, Cloudinary, etc.):
+ *       - Compress ảnh nếu cần
+ *       - Generate thumbnail cho video
+ *       - Validate file type và size
+ *    d) Lưu event vào database với mediaUrls
+ *    e) Trả về response thành công
+ *
+ * 5. RESPONSE FORMAT:
+ *    Success (201):
+ *    {
+ *      success: true,
+ *      message: "Event created successfully",
+ *      data: {
+ *        eventId: "507f1f77bcf86cd799439011",
+ *        title: "Picnic gia đình",
+ *        description: "Đi picnic cùng gia đình...",
+ *        privacy: "public",
+ *        category: "family",
+ *        mediaUrls: [
+ *          "https://cdn.joysnap.com/events/img1.jpg",
+ *          "https://cdn.joysnap.com/events/video1.mp4"
+ *        ],
+ *        author: {
+ *          id: "507f1f77bcf86cd799439012",
+ *          name: "Danh Khang",
+ *          avatar: "https://..."
+ *        },
+ *        createdAt: "2026-01-20T10:30:00.000Z"
+ *      }
+ *    }
+ *
+ *    Error (400):
+ *    {
+ *      success: false,
+ *      message: "Validation failed",
+ *      errors: [
+ *        { field: "title", message: "Title is required" },
+ *        { field: "category", message: "Invalid category" }
+ *      ]
+ *    }
+ *
+ * 6. FRONTEND CẦN LÀM THÊM:
+ *    - Tích hợp auth token từ localStorage/Redux
+ *    - Hiển thị loading spinner khi đang submit
+ *    - Hiển thị preview thumbnails của files đã chọn
+ *    - Hiển thị progress bar khi upload file lớn
+ *    - Xử lý errors và hiển thị message phù hợp
+ *    - Refresh danh sách events sau khi tạo thành công
+ *
+ * 7. BẢO MẬT:
+ *    - Validate file type và size ở cả frontend và backend
+ *    - Scan virus cho uploaded files
+ *    - Rate limiting để tránh spam tạo events
+ *    - CORS policy cho API endpoint
+ *    - Sanitize user input để tránh XSS
+ */

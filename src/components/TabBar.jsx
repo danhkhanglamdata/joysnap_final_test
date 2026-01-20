@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Home, PlusCircle, ScanLine, Users } from 'lucide-react';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
 
-const TabBar = () => {
+const TabBar = ({ onCreateEvent, onHomeClick, activeTab = 'home' }) => {
     const { scrollY } = useScroll();
     const [isScrollingDown, setIsScrollingDown] = useState(false);
 
@@ -65,21 +65,42 @@ const TabBar = () => {
             }}
         >
             {/* --- CÁC ICON THÀNH PHẦN --- */}
-            {/* Icon Home - Active State */}
-            <div className="flex flex-col items-center justify-center w-10 h-10 text-[#ff5722]">
-                <Home size={24} fill="currentColor" strokeWidth={0} />
-                {/* Dấu chấm chỉ báo đang active (chỉ hiện khi scroll lên/đứng yên để gọn) */}
-                {!isScrollingDown && (
+            {/* Icon Home */}
+            <button
+                onClick={onHomeClick}
+                className={`flex flex-col items-center justify-center w-10 h-10 transition-colors ${
+                    activeTab === 'home' ? 'text-[#ff5722]' : 'text-gray-400 hover:text-gray-600'
+                }`}
+            >
+                <Home
+                    size={24}
+                    fill={activeTab === 'home' ? 'currentColor' : 'none'}
+                    strokeWidth={activeTab === 'home' ? 0 : 1.5}
+                />
+                {/* Dấu chấm chỉ báo đang active */}
+                {activeTab === 'home' && !isScrollingDown && (
                     <motion.span
                         initial={{ scale: 0 }} animate={{ scale: 1 }}
                         className="w-1 h-1 rounded-full bg-[#ff5722] mt-1 absolute bottom-2"
                     />
                 )}
-            </div>
+            </button>
 
-            <div className="flex flex-col items-center justify-center w-10 h-10 text-gray-400 hover:text-gray-600 transition-colors">
+            <button
+                onClick={onCreateEvent}
+                className={`flex flex-col items-center justify-center w-10 h-10 transition-colors ${
+                    activeTab === 'create' ? 'text-[#ff5722]' : 'text-gray-400 hover:text-gray-600'
+                }`}
+            >
                 <PlusCircle size={26} strokeWidth={1.5} />
-            </div>
+                {/* Dấu chấm chỉ báo đang active */}
+                {activeTab === 'create' && !isScrollingDown && (
+                    <motion.span
+                        initial={{ scale: 0 }} animate={{ scale: 1 }}
+                        className="w-1 h-1 rounded-full bg-[#ff5722] mt-1 absolute bottom-2"
+                    />
+                )}
+            </button>
 
             <div className="flex flex-col items-center justify-center w-10 h-10 text-gray-400 hover:text-gray-600 transition-colors">
                 <ScanLine size={26} strokeWidth={1.5} />

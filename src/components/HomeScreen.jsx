@@ -3,7 +3,7 @@ import TabBar from './TabBar';
 import EventCard from './EventCard';
 import { Bell, Image as ImageIcon, FileVideo } from 'lucide-react';
 
-const HomeScreen = ({ onEventClick }) => {
+const HomeScreen = ({ onEventClick, onCreateEvent }) => {
     // Mock Data with various image sizes
     const events = [
         {
@@ -257,6 +257,7 @@ const HomeScreen = ({ onEventClick }) => {
                             <img src="https://i.pravatar.cc/150?img=12" alt="Me" className="w-full h-full object-cover" />
                         </div>
                         <button
+                            onClick={onCreateEvent}
                             className="flex-1 text-sm sm:text-base bg-transparent outline-none placeholder-gray-400 font-medium text-gray-600 text-left"
                         >
                             Tạo kỉ niệm cho bản thân nhé!
@@ -296,7 +297,11 @@ const HomeScreen = ({ onEventClick }) => {
                 ))}
             </div>
 
-            <TabBar />
+            <TabBar
+                activeTab="home"
+                onCreateEvent={onCreateEvent}
+                onHomeClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            />
         </div>
     );
 };

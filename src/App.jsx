@@ -7,29 +7,66 @@ import StepName from './components/StepName';
 import StepDOB from './components/StepDOB';
 import StepPassword from './components/StepPassword';
 import EventDetailPage from './components/EventDetailPage';
+import CreateEvent from './components/CreateEvent';
 
+/**
+ * App Component - Main application với navigation stack
+ *
+ * Navigation Stack Pattern:
+ * - Sử dụng array để lưu lịch sử các màn hình
+ * - Push: Thêm màn hình mới vào stack
+ * - Pop: Quay lại màn hình trước đó
+ * - Điều này cho phép back về đúng màn hình trước, không phải luôn về home
+ */
 function App() {
-  const [currentScreen, setCurrentScreen] = useState('welcome'); // 'welcome', 'register', 'home', 'eventDetail'
+  // Navigation stack: Lưu lịch sử các màn hình
+  // Mỗi phần tử là object: { screen: 'screenName', data: {...} }
+  const [navigationStack, setNavigationStack] = useState([
+    { screen: 'welcome', data: null }
+  ]);
+
   const [registrationStep, setRegistrationStep] = useState(1);
-  const [selectedEvent, setSelectedEvent] = useState(null);
   const savedScrollPosition = useRef(0);
 
+  // Lấy màn hình hiện tại (màn hình cuối cùng trong stack)
+  const currentRoute = navigationStack[navigationStack.length - 1];
+  const currentScreen = currentRoute.screen;
+
+  /**
+   * Push màn hình mới vào stack
+   * @param {string} screen - Tên màn hình
+   * @param {object} data - Dữ liệu đi kèm (event, params, etc.)
+   */
+  const navigateTo = (screen, data = null) => {
+    setNavigationStack(prev => [...prev, { screen, data }]);
+  };
+
+  /**
+   * Pop màn hình hiện tại, quay về màn hình trước
+   */
+  const navigateBack = () => {
+    if (navigationStack.length > 1) {
+      setNavigationStack(prev => prev.slice(0, -1));
+    }
+  };
+
+  // ============ HANDLERS ============
+
   const startRegistration = () => {
-    setCurrentScreen('register');
+    navigateTo('register');
     setRegistrationStep(1);
   };
 
   const handleLogin = () => {
-    // For now, jump straight to home or you could implement a dedicated login flow
-    setCurrentScreen('home');
+    navigateTo('home');
   };
 
   const handleNextStep = () => {
     if (registrationStep < 4) {
       setRegistrationStep(prev => prev + 1);
     } else {
-      // Finished registration
-      setCurrentScreen('home');
+      // Finished registration - Replace stack với home
+      setNavigationStack([{ screen: 'home', data: null }]);
     }
   };
 
@@ -37,45 +74,39 @@ function App() {
     if (registrationStep > 1) {
       setRegistrationStep(prev => prev - 1);
     } else {
-      setCurrentScreen('welcome');
+      navigateBack(); // Quay về welcome
     }
   };
 
   const handleEventClick = (event) => {
-    // Save current scroll position before navigating to detail
+    // Save scroll position trước khi navigate
     savedScrollPosition.current = window.scrollY;
-    // Also save the clicked event ID for centering later
     savedScrollPosition.eventId = event.id;
-    setSelectedEvent(event);
-    setCurrentScreen('eventDetail');
+
+    // Navigate to event detail
+    navigateTo('eventDetail', { event });
   };
 
-  const handleBackFromDetail = () => {
-    setCurrentScreen('home');
-    setSelectedEvent(null);
+  const handleCreateEvent = () => {
+    // Navigate to create event (có thể từ home hoặc eventDetail)
+    navigateTo('createEvent');
   };
 
-  // Restore scroll position when returning to home screen
+  // ============ SCROLL RESTORATION ============
+
   useEffect(() => {
     if (currentScreen === 'home' && savedScrollPosition.current > 0) {
-      // Use requestAnimationFrame to ensure DOM is fully rendered
       requestAnimationFrame(() => {
         if (savedScrollPosition.eventId) {
-          // Find the event card element and center it
           const eventCard = document.querySelector(`[data-event-id="${savedScrollPosition.eventId}"]`);
           if (eventCard) {
             const cardRect = eventCard.getBoundingClientRect();
             const absoluteTop = cardRect.top + window.scrollY;
             const viewportHeight = window.innerHeight;
             const cardHeight = cardRect.height;
-
-            // Calculate position to center the card in viewport
             const scrollTo = absoluteTop - (viewportHeight / 2) + (cardHeight / 2);
-
-            // Instant scroll without animation
             window.scrollTo(0, Math.max(0, scrollTo));
           } else {
-            // Fallback to saved position if card not found
             window.scrollTo(0, savedScrollPosition.current);
           }
         } else {
@@ -84,6 +115,8 @@ function App() {
       });
     }
   }, [currentScreen]);
+
+  // ============ RENDER HELPERS ============
 
   const renderRegistrationStep = () => {
     switch (registrationStep) {
@@ -100,15 +133,15 @@ function App() {
     }
   };
 
-  return (
-    <div className="bg-[#09090b] min-h-screen text-white font-sans flex justify-center">
-      {/* Mobile Container Limitation for Desktop Viewers */}
-      <div className="w-full max-w-md bg-[#faf9f9] min-h-screen relative shadow-2xl overflow-hidden scroll-smooth">
-        {currentScreen === 'welcome' && (
-          <WelcomeScreen onStart={startRegistration} onLogin={handleLogin} />
-        )}
+  // ============ RENDER SCREEN ============
 
-        {currentScreen === 'register' && (
+  const renderScreen = () => {
+    switch (currentScreen) {
+      case 'welcome':
+        return <WelcomeScreen onStart={startRegistration} onLogin={handleLogin} />;
+
+      case 'register':
+        return (
           <RegistrationLayout
             step={registrationStep}
             totalSteps={4}
@@ -116,15 +149,44 @@ function App() {
           >
             {renderRegistrationStep()}
           </RegistrationLayout>
-        )}
+        );
 
-        {currentScreen === 'home' && (
-          <HomeScreen onEventClick={handleEventClick} />
-        )}
+      case 'home':
+        return (
+          <HomeScreen
+            onEventClick={handleEventClick}
+            onCreateEvent={handleCreateEvent}
+          />
+        );
 
-        {currentScreen === 'eventDetail' && selectedEvent && (
-          <EventDetailPage event={selectedEvent} onBack={handleBackFromDetail} />
-        )}
+      case 'eventDetail':
+        return (
+          <EventDetailPage
+            event={currentRoute.data?.event}
+            onBack={navigateBack}
+            onCreateEvent={handleCreateEvent}
+            onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
+          />
+        );
+
+      case 'createEvent':
+        return (
+          <CreateEvent
+            onBack={navigateBack}
+            onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
+          />
+        );
+
+      default:
+        return <WelcomeScreen onStart={startRegistration} onLogin={handleLogin} />;
+    }
+  };
+
+  return (
+    <div className="bg-[#09090b] min-h-screen text-white font-sans flex justify-center">
+      {/* Mobile Container */}
+      <div className="w-full max-w-md bg-[#faf9f9] min-h-screen relative shadow-2xl overflow-hidden scroll-smooth">
+        {renderScreen()}
       </div>
     </div>
   );
