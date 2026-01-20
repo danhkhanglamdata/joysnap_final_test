@@ -232,7 +232,7 @@ const HomeScreen = ({ onEventClick, onCreateEvent }) => {
     return (
         <div className="min-h-screen bg-white text-gray-900 pb-20 sm:pb-24 font-sans">
             {/* Header */}
-            <div className="bg-white sticky top-0 z-40 px-4 sm:px-6 pt-6 sm:pt-8 pb-3 sm:pb-4">
+            <div className="bg-white sticky top-0 z-40 px-4 sm:px-6 pb-3 sm:pb-4" style={{ paddingTop: 'max(1.5rem, calc(env(safe-area-inset-top) + 1.5rem))' }}>
                 <div className="flex justify-between items-center mb-4 sm:mb-6">
                     <img src="/logo.png" alt="joySnap" className="h-10 sm:h-12 object-contain" />
                     <div className="flex items-center gap-2 sm:gap-3">

@@ -69,7 +69,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick }) => {
     return (
         <div className="min-h-screen bg-white text-gray-900 pb-20 sm:pb-24">
             {/* Header - Always Visible */}
-            <div className={`${hasImages ? 'absolute' : 'sticky'} top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4 pb-3 sm:pb-4 ${hasImages ? '' : 'bg-white border-b border-gray-100'}`}>
+            <div className={`${hasImages ? 'absolute' : 'sticky'} top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 pb-3 sm:pb-4 ${hasImages ? '' : 'bg-white border-b border-gray-100'}`} style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button
                     onClick={onBack}
                     className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}

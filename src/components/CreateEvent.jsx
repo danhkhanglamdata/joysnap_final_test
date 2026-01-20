@@ -424,7 +424,7 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
         return (
             <div className="min-h-screen bg-white flex flex-col">
                 {/* Header */}
-                <div className="sticky top-0 left-0 right-0 z-50 bg-white border-b border-gray-100">
+                <div className="sticky top-0 left-0 right-0 z-50 bg-white border-b border-gray-100" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
                     <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
                         <button
                             onClick={() => setShowDescriptionEditor(false)}
@@ -470,7 +470,7 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
     return (
         <div className="min-h-screen bg-white pb-20 sm:pb-24">
             {/* ========== HEADER ========== */}
-            <div className="sticky top-0 left-0 right-0 z-50 bg-white border-b border-gray-100">
+            <div className="sticky top-0 left-0 right-0 z-50 bg-white border-b border-gray-100" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
                 <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
                     {/* Nút quay lại */}
                     <button

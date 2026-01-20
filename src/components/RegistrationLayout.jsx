@@ -22,7 +22,7 @@ const RegistrationLayout = ({
             </div>
 
             {/* Header */}
-            <div className="relative z-10 flex items-center justify-between p-5 sm:p-6 pt-10 sm:pt-12">
+            <div className="relative z-10 flex items-center justify-between p-5 sm:p-6" style={{ paddingTop: 'max(2.5rem, calc(env(safe-area-inset-top) + 1.25rem))' }}>
                 <button
                     onClick={onBack}
                     className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/30 transition-colors"
