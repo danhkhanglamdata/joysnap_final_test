@@ -256,11 +256,11 @@ const HomeScreen = ({ onEventClick }) => {
                         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
                             <img src="https://i.pravatar.cc/150?img=12" alt="Me" className="w-full h-full object-cover" />
                         </div>
-                        <input
-                            type="text"
-                            placeholder="Tạo kỉ niệm cho bản thân nhé!"
-                            className="flex-1 text-sm sm:text-base bg-transparent outline-none placeholder-gray-400 font-medium text-gray-600"
-                        />
+                        <button
+                            className="flex-1 text-sm sm:text-base bg-transparent outline-none placeholder-gray-400 font-medium text-gray-600 text-left"
+                        >
+                            Tạo kỉ niệm cho bản thân nhé!
+                        </button>
                     </div>
                     <div className="flex pl-1.5 sm:pl-2 gap-0.5">
                         <button className="text-[#ff5722] hover:bg-orange-50 p-1 sm:p-1.5 rounded-full transition-colors">
