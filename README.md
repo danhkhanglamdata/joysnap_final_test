@@ -9,39 +9,80 @@
 ## 🛠️ Công nghệ sử dụng (Tech Stack)
 - **Core**: ReactJS (Vite Template).
 - **Language**: JavaScript (ES6+).
-- **Styling**: TailwindCSS (dễ dàng tùy biến, Utility-first).
-- **Animations**: Framer Motion (cho các hiệu ứng chuyển động mượt mà, complex gestures).
+- **Styling**: TailwindCSS (Utility-first CSS).
+- **Animations**: Framer Motion (swipe gestures, scroll animations).
 - **Icons**: Lucide React.
 - **PWA**: vite-plugin-pwa (Offline support, Installable).
 
-## 🚀 Tính năng chính (Features)
+## 🚀 Cài đặt và Chạy dự án
 
-### 1. Authentication (Xác thực)
-- **Đăng ký / Đăng nhập**: Người dùng tạo tài khoản để quản lý các kỉ niệm cá nhân.
-- Giao diện thân thiện, bảo mật.
+```bash
+# Clone dự án
+git clone <repository-url>
+cd joysnap-app-version-claude
 
-### 2. Quản lý Sự kiện (Events)
-- **Tạo sự kiện**: Người dùng có thể tạo một "Event" (tương tự bài đăng Facebook).
-- **Nội dung**: Bao gồm Tiêu đề, Hình ảnh/Video, Mô tả, Thời gian, Địa điểm.
-- **Chia sẻ**: Sau khi tạo, hệ thống sinh ra **Link chia sẻ** hoặc **Mã QR** (tương tự nhóm Zalo) để mời người khác tham gia.
+# Cài đặt dependencies
+npm install
 
-### 3. Chi tiết Sự kiện (Event Detail)
-- Xem thông tin chi tiết của một sự kiện.
-- Hiệu ứng tương tác hấp dẫn (Scroll-driven animations).
-- Danh sách người tham gia, bình luận (nếu có).
+# Chạy development server
+npm run dev
 
-### 4. Truy cập nhanh & Khách (Guest Access)
-- **Scan QR / Link Access**: Cho phép người dùng quét mã hoặc truy cập link để vào thẳng sự kiện dưới dạng Web App.
-- **Không cần đăng nhập**: Hỗ trợ chế độ khách (Guest) để xem và chia sẻ khoảnh khắc vào sự kiện mà không bắt buộc phải có tài khoản ngay lập tức.
+# Build production
+npm run build
+```
 
-### 5. Hồ sơ cá nhân (Profile)
-- Trang cá nhân của người dùng.
-- Quản lý danh sách các sự kiện đã tạo và đã tham gia.
+## 📂 Cấu trúc Components
 
-## 📂 Cấu trúc dự án
-src/
-├── components/   # Các thành phần giao diện tái sử dụng (Button, Card, Inputs...)
-├── pages/        # Các màn hình chính (Home, Login, Profile...)
-├── assets/       # Hình ảnh, icons, fonts
-├── App.jsx       # Main Application Component
-└── main.jsx      # Entry Point
+```
+src/components/
+├── WelcomeScreen.jsx      # Màn hình chào mừng (Splash/Landing)
+├── HomeScreen.jsx         # Màn hình chính (Timeline Events)
+├── EventCard.jsx          # Card hiển thị event với scroll animations
+├── EventDetailPage.jsx    # Trang chi tiết sự kiện (swipe gallery)
+├── EventComments.jsx      # Masonry grid cho lời chia sẻ (40+ mock items)
+├── CommentDetailView.jsx  # Lightbox xem chi tiết comment (swipe navigation)
+├── CreateEvent.jsx        # Form tạo sự kiện
+├── TabBar.jsx             # Navigation bar dưới cùng
+├── RegistrationLayout.jsx # Layout cho flow đăng ký
+├── StepName.jsx           # Bước nhập tên
+├── StepEmail.jsx          # Bước nhập email
+├── StepDOB.jsx            # Bước nhập ngày sinh
+└── StepPassword.jsx       # Bước nhập mật khẩu
+```
+
+## ✨ Tính năng đã hoàn thành
+
+### ✅ Home Screen
+- Timeline events với scroll-driven animations
+- Filter bar theo danh mục
+- Tab Bar navigation
+
+### ✅ Event Detail
+- Image carousel với swipe support
+- Thông tin sự kiện (tiêu đề, mô tả, địa điểm, thời gian)
+- Nút chia sẻ cảm xúc
+
+### ✅ Event Comments (Lời Chia Sẻ)
+- **Masonry 3-column layout**
+- Hỗ trợ: Text, Image, Video, GIF
+- Hiệu ứng nổi (shadow) cho từng card
+- Nút input chia sẻ mới (glassmorphism)
+
+### ✅ Comment Detail View (Lightbox)
+- Nền đen, media hiển thị to
+- **Swipe trái/phải** để chuyển comment
+- Counter hiển thị vị trí (VD: 5/40)
+- Nút "Xem thêm" cho text dài
+- Keyboard navigation (← → Esc)
+
+## 🎨 Design System
+
+- **Primary Color**: `#ff5722` (Deep Orange)
+- **Background**: `#faf9f9` (Light Gray)
+- **Card Shadow**: `0 2px 8px rgba(0,0,0,0.08)`
+- **Border Radius**: `xl` (12px), `2xl` (16px)
+- **Font**: System default
+
+## 📝 License
+
+MIT License - Dự án mã nguồn mở.

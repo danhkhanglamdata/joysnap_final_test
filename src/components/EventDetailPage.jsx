@@ -264,10 +264,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick }) => {
                 <div className="mt-5 sm:mt-6">
                     <button
                         className="w-full flex items-center gap-3 bg-gray-100 rounded-xl sm:rounded-2xl px-4 py-3 cursor-text"
-                        onClick={() => {
-                            // TODO: Open keyboard/comment modal
-                            console.log('Open comment input');
-                        }}
+                        onClick={() => setShowComments(true)}
                     >
                         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
                             <img src="https://i.pravatar.cc/150?img=8" alt="User" className="w-full h-full object-cover" />
