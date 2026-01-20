@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { ChevronLeft, Image as ImageIcon, FileVideo, Play, MessageCircle, Heart, MoreHorizontal } from 'lucide-react';
 import { motion } from 'framer-motion';
 import CommentDetailView from './CommentDetailView';
@@ -361,6 +361,11 @@ const MasonryCard = ({ item, onClick }) => {
 const EventComments = ({ onBack }) => {
     // State cho comment được chọn để xem chi tiết
     const [selectedComment, setSelectedComment] = useState(null);
+
+    // Scroll to top khi component mount
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
 
     // LOGIC: Chia mảng comments thành 3 cột để hiển thị dạng Masonry (So le)
     // Cột 1: index 0, 3, 6...

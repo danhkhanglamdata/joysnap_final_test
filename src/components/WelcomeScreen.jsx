@@ -1,6 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
 const WelcomeScreen = ({ onStart, onLogin }) => {
+    // Scroll to top khi component mount
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
     // Placeholder images for the collage
     const images = [
         "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?q=80&w=800&auto=format&fit=crop", // Movie 1

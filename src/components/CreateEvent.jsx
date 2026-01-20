@@ -79,6 +79,13 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
     // ============ EFFECTS ============
 
     /**
+     * Effect: Scroll to top khi component mount
+     */
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
+
+    /**
      * Effect: Đóng dropdown khi click bên ngoài
      * - Lắng nghe sự kiện mousedown trên toàn document
      * - Kiểm tra xem click có nằm ngoài dropdown không
@@ -421,6 +428,11 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
 
     // ============ DESCRIPTION EDITOR SCREEN ============
     if (showDescriptionEditor) {
+        // Scroll to top when editor opens
+        useEffect(() => {
+            window.scrollTo(0, 0);
+        }, []);
+
         return (
             <div className="min-h-screen bg-white flex flex-col">
                 {/* Header */}
