@@ -123,6 +123,15 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
         }
     }, [title, showDescriptionEditor]);
 
+    /**
+     * Effect: Scroll to top khi mở description editor
+     */
+    useEffect(() => {
+        if (showDescriptionEditor) {
+            window.scrollTo(0, 0);
+        }
+    }, [showDescriptionEditor]);
+
     // ============ DATA OPTIONS ============
 
     /**
@@ -428,11 +437,6 @@ const CreateEvent = ({ onBack, onHomeClick }) => {
 
     // ============ DESCRIPTION EDITOR SCREEN ============
     if (showDescriptionEditor) {
-        // Scroll to top when editor opens
-        useEffect(() => {
-            window.scrollTo(0, 0);
-        }, []);
-
         return (
             <div className="min-h-screen bg-white flex flex-col">
                 {/* Header */}
