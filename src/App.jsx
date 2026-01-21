@@ -24,6 +24,7 @@ import ThanksCardReveal from './components/ThanksCardReveal';
 import EventShareScreen from './components/EventShareScreen';
 import EventDetailCompleted from './components/EventDetailCompleted';
 import ScanQRScreen from './components/ScanQRScreen';
+import ProfileScreen from './components/ProfileScreen';
 
 // ============ PWA COMPONENTS ============
 import OfflineIndicator from './components/OfflineIndicator';
@@ -292,6 +293,23 @@ function App() {
                         }}
                         onHomeClick={() => navigate('/home')}
                         onCreateEvent={() => navigate('/event/create')}
+                      />
+                    }
+                  />
+
+                  {/* 
+                  PROFILE SCREEN - User profile
+                  Path: /profile
+                  Shows user info, avatar, and created events
+                */}
+                  <Route
+                    path="/profile"
+                    element={
+                      <ProfileScreen
+                        onBack={() => navigate(-1)}
+                        onHomeClick={() => navigate('/home')}
+                        onCreateEvent={() => navigate('/event/create')}
+                        onScanClick={() => navigate('/scan')}
                       />
                     }
                   />

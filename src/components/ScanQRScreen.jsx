@@ -260,8 +260,8 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
                             <button
                                 onClick={toggleTorch}
                                 className={`absolute bottom-6 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full flex items-center justify-center transition-all active:scale-95 ${isTorchOn
-                                        ? 'bg-[#ff5722] shadow-lg shadow-orange-500/50'
-                                        : 'bg-white/20 backdrop-blur-sm'
+                                    ? 'bg-[#ff5722] shadow-lg shadow-orange-500/50'
+                                    : 'bg-white/20 backdrop-blur-sm'
                                     }`}
                             >
                                 {isTorchOn ? (
@@ -354,6 +354,8 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
                 activeTab="scan"
                 onHomeClick={onHomeClick}
                 onCreateEvent={onCreateEvent}
+                onScanClick={() => { }}
+                onProfileClick={() => window.location.href = '/profile'}
             />
         </div>
     );

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Home, PlusCircle, ScanLine, Users } from 'lucide-react';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
 
-const TabBar = ({ onCreateEvent, onHomeClick, onScanClick, activeTab = 'home' }) => {
+const TabBar = ({ onCreateEvent, onHomeClick, onScanClick, onProfileClick, activeTab = 'home' }) => {
     const { scrollY } = useScroll();
     const [isScrollingDown, setIsScrollingDown] = useState(false);
 
@@ -68,9 +68,8 @@ const TabBar = ({ onCreateEvent, onHomeClick, onScanClick, activeTab = 'home' })
             {/* Icon Home */}
             <button
                 onClick={onHomeClick}
-                className={`flex flex-col items-center justify-center w-10 h-10 transition-colors ${
-                    activeTab === 'home' ? 'text-[#ff5722]' : 'text-gray-400 hover:text-gray-600'
-                }`}
+                className={`flex flex-col items-center justify-center w-10 h-10 transition-colors ${activeTab === 'home' ? 'text-[#ff5722]' : 'text-gray-400 hover:text-gray-600'
+                    }`}
             >
                 <Home
                     size={24}
@@ -88,9 +87,8 @@ const TabBar = ({ onCreateEvent, onHomeClick, onScanClick, activeTab = 'home' })
 
             <button
                 onClick={onCreateEvent}
-                className={`flex flex-col items-center justify-center w-10 h-10 transition-colors ${
-                    activeTab === 'create' ? 'text-[#ff5722]' : 'text-gray-400 hover:text-gray-600'
-                }`}
+                className={`flex flex-col items-center justify-center w-10 h-10 transition-colors ${activeTab === 'create' ? 'text-[#ff5722]' : 'text-gray-400 hover:text-gray-600'
+                    }`}
             >
                 <PlusCircle size={26} strokeWidth={1.5} />
                 {/* Dấu chấm chỉ báo đang active */}
@@ -104,9 +102,8 @@ const TabBar = ({ onCreateEvent, onHomeClick, onScanClick, activeTab = 'home' })
 
             <button
                 onClick={onScanClick}
-                className={`flex flex-col items-center justify-center w-10 h-10 transition-colors ${
-                    activeTab === 'scan' ? 'text-[#ff5722]' : 'text-gray-400 hover:text-gray-600'
-                }`}
+                className={`flex flex-col items-center justify-center w-10 h-10 transition-colors ${activeTab === 'scan' ? 'text-[#ff5722]' : 'text-gray-400 hover:text-gray-600'
+                    }`}
             >
                 <ScanLine size={26} strokeWidth={1.5} />
                 {/* Dấu chấm chỉ báo đang active */}
@@ -118,9 +115,24 @@ const TabBar = ({ onCreateEvent, onHomeClick, onScanClick, activeTab = 'home' })
                 )}
             </button>
 
-            <div className="flex flex-col items-center justify-center w-10 h-10 text-gray-400 hover:text-gray-600 transition-colors">
-                <Users size={26} strokeWidth={1.5} />
-            </div>
+            <button
+                onClick={onProfileClick}
+                className={`flex flex-col items-center justify-center w-10 h-10 transition-colors ${activeTab === 'profile' ? 'text-[#ff5722]' : 'text-gray-400 hover:text-gray-600'
+                    }`}
+            >
+                <Users
+                    size={26}
+                    strokeWidth={1.5}
+                    fill={activeTab === 'profile' ? 'currentColor' : 'none'}
+                />
+                {/* Dấu chấm chỉ báo đang active */}
+                {activeTab === 'profile' && !isScrollingDown && (
+                    <motion.span
+                        initial={{ scale: 0 }} animate={{ scale: 1 }}
+                        className="w-1 h-1 rounded-full bg-[#ff5722] mt-1 absolute bottom-2"
+                    />
+                )}
+            </button>
         </motion.div>
     );
 };
