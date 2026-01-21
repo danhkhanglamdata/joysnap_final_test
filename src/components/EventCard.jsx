@@ -1,11 +1,23 @@
-import React, { useRef } from 'react';
-import { motion } from 'framer-motion';
+import React from 'react';
 import { MessageCircle, MapPin, Globe, Users } from 'lucide-react';
 
+/**
+ * EventCard - Card hiển thị event trong timeline
+ * 
+ * UPDATED: Bỏ scroll-driven animations, hiển thị đầy đủ thông tin luôn
+ * - Image height: 160px (fixed)
+ * - Title: Always visible với scale 1.12
+ * - Meta info: Always visible
+ * - Footer: Always visible
+ */
 const EventCard = ({ event, onEventClick }) => {
+    // LOGIC BACKEND: Ưu tiên lấy ảnh đầu tiên trong mảng images
+    const displayImage = event.images && event.images.length > 0 ? event.images[0] : event.image;
+    const hasImage = !!displayImage;
+
     return (
         <div className="flex gap-3 sm:gap-4 relative pb-6 sm:pb-8" data-event-id={event.id}>
-            {/* Timeline Node */}
+            {/* ============ TIMELINE NODE ============ */}
             <div className="flex flex-col items-center min-w-[44px] sm:min-w-[50px] relative pt-0 justify-start">
                 {/*
                    LOGIC BACKEND (Dành cho Dev tích hợp):
@@ -13,7 +25,7 @@ const EventCard = ({ event, onEventClick }) => {
                    - `isNewMonth`: true nếu tháng khác với event trước.
                 */}
 
-                {/* Month Label: Absolute positioning to float above without affecting flow */}
+                {/* Month Label: Absolute positioning to float above */}
                 {event.isNewMonth && (
                     <div className="absolute -top-8 sm:-top-9 text-[#ff5722] font-bold text-xs sm:text-sm uppercase tracking-wider px-1 z-20">
                         {event.month}
@@ -23,120 +35,52 @@ const EventCard = ({ event, onEventClick }) => {
                 {/* Connecting Line */}
                 <div className="absolute top-0 bottom-0 w-[1.5px] sm:w-[2px] bg-gray-200/50 z-0 transform translate-x-[0.5px]"></div>
 
-                {/* Date Bubble: Static position at top 0 to align with Card */}
+                {/* Date Bubble */}
                 <div className={`
-                flex flex-col items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl z-10 shadow-sm relative shrink-0
-                ${event.active ? 'bg-[#ff5722]/10 text-[#ff5722]' : 'bg-white border border-gray-100 text-gray-400'}
-             `}>
+                    flex flex-col items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl z-10 shadow-sm relative shrink-0
+                    ${event.active ? 'bg-[#ff5722]/10 text-[#ff5722]' : 'bg-white border border-gray-100 text-gray-400'}
+                `}>
                     <span className="font-bold text-base sm:text-lg">{event.date}</span>
                 </div>
             </div>
 
-            {/* Card Content */}
-            <ScrollAwareCard event={event} onEventClick={onEventClick} />
-        </div>
-    );
-};
-
-import { useScroll, useTransform } from 'framer-motion';
-
-const ScrollAwareCard = ({ event, onEventClick }) => {
-    const ref = useRef(null);
-    // LOGIC BACKEND: Ưu tiên lấy ảnh đầu tiên trong mảng images, nếu không có thì fallback về biến image đơn
-    const displayImage = event.images && event.images.length > 0 ? event.images[0] : event.image;
-    const hasImage = !!displayImage;
-
-    // Track scroll progress of the card relative to the viewport
-    // 0 = entering from bottom, 0.5 = center, 1 = leaving top
-    const { scrollYProgress } = useScroll({
-        target: ref,
-        offset: ["start end", "end start"]
-    });
-
-    // Animate values based on scroll position (Peak at 0.5 - Center)
-    // Extended plateau in the middle [0.35, 0.65] so it stays fully expanded longer
-    // Slower transitions at edges [0.2, 0.35] and [0.65, 0.8]
-    const inputRange = [0.2, 0.35, 0.65, 0.8];
-
-    // Image Height: Small -> Large (hold longer) -> Small (responsive)
-    const imageHeight = useTransform(scrollYProgress, inputRange, [90, 160, 160, 90]);
-    const imageScale = useTransform(scrollYProgress, inputRange, [1.1, 1, 1, 1.1]);
-    const imageGrayscale = useTransform(scrollYProgress, inputRange, ["10%", "0%", "0%", "10%"]);
-
-    // Title Size - Hold expanded state longer
-    const containerPaddingY = useTransform(scrollYProgress, inputRange, [10, 14, 14, 10]);
-    const titleMarginBottom = useTransform(scrollYProgress, inputRange, [0, 14, 14, 0]);
-    const titleScale = useTransform(scrollYProgress, inputRange, [1, 1.12, 1.12, 1]);
-
-    // Extra Info (Meta + Footer) - Hold visible state longer
-    const infoOpacity = useTransform(scrollYProgress, inputRange, [0, 1, 1, 0]);
-    const infoHeight = useTransform(scrollYProgress, inputRange, [0, 75, 75, 0]);
-
-    return (
-        <motion.div
-            onClick={() => onEventClick && onEventClick(event)}
-            ref={ref}
-            className="flex-1 rounded-[1.25rem] sm:rounded-[1.5rem] overflow-hidden relative shadow-sm border border-gray-800 bg-[#1c1c1e] group cursor-pointer"
-            style={{
-                // Optional: Scale entire card slightly?
-                // scale: useTransform(scrollYProgress, inputRange, [0.95, 1, 0.95])
-            }}
-        >
-            {/* Image Section */}
-            {hasImage && (
-                <motion.div
-                    style={{ height: imageHeight }}
-                    className="relative w-full overflow-hidden will-change-[height]"
-                >
-                    {/* LOGIC BACKEND: Lấy ảnh đầu tiên trong mảng images (event.images[0]) */}
-                    <motion.img
-                        src={displayImage}
-                        alt={event.title}
-                        className="w-full h-full object-cover"
-                        style={{
-                            scale: imageScale,
-                            filter: useTransform(imageGrayscale, g => `grayscale(${g})`)
-                        }}
-                    />
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
-                </motion.div>
-            )}
-
-            {/* Info Section */}
-            <motion.div
-                className="px-4 sm:px-5"
-                style={{
-                    paddingTop: containerPaddingY,
-                    paddingBottom: containerPaddingY
-                }}
+            {/* ============ CARD CONTENT ============ */}
+            <div
+                onClick={() => onEventClick && onEventClick(event)}
+                className="flex-1 rounded-[1.25rem] sm:rounded-[1.5rem] overflow-hidden relative shadow-sm border border-gray-800 bg-[#1c1c1e] cursor-pointer hover:shadow-lg transition-shadow"
             >
-                {/*
-                   LOGIC BACKEND:
-                   - Title: string (max 2 dòng) -> use line-clamp-2
-                   - Author: event.creator.name
-                   - Privacy: event.visibility ('public' | 'private' | 'only_me')
-                   - Category: event.category_name (Du Lịch, Ăn Uống...)
-                */}
-                <motion.h3
-                    className="font-bold text-white text-base sm:text-lg leading-snug origin-left line-clamp-2 text-ellipsis overflow-hidden break-words pr-1"
-                    style={{
-                        scale: titleScale,
-                        marginBottom: titleMarginBottom
-                    }}
-                >
-                    {event.title}
-                </motion.h3>
+                {/* Image Section - Fixed height 160px */}
+                {hasImage && (
+                    <div className="relative w-full h-[160px] overflow-hidden">
+                        {/* LOGIC BACKEND: Lấy ảnh đầu tiên trong mảng images (event.images[0]) */}
+                        <img
+                            src={displayImage}
+                            alt={event.title}
+                            className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
+                    </div>
+                )}
 
-                {/* Details Wrapper (Meta + Footer) */}
-                <motion.div
-                    style={{
-                        height: infoHeight,
-                        opacity: infoOpacity,
-                    }}
-                    className="overflow-hidden"
-                >
-                    {/* Meta Info */}
+                {/* Info Section - Always visible */}
+                <div className="px-4 sm:px-5 py-3.5">
+                    {/*
+                       LOGIC BACKEND:
+                       - Title: string (max 2 dòng) -> use line-clamp-2
+                       - Author: event.creator.name
+                       - Privacy: event.visibility ('public' | 'private' | 'only_me')
+                       - Category: event.category_name (Du Lịch, Ăn Uống...)
+                    */}
+
+                    {/* Title - Always scaled to 1.12 */}
+                    <h3
+                        className="font-bold text-white text-base sm:text-lg leading-snug line-clamp-2 text-ellipsis overflow-hidden break-words pr-1 mb-3.5"
+                        style={{ transform: 'scale(1.12)', transformOrigin: 'left' }}
+                    >
+                        {event.title}
+                    </h3>
+
+                    {/* Meta Info - Always visible */}
                     <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs text-gray-200 mb-3 sm:mb-4 font-medium">
                         <span className="flex items-center gap-1 text-white">
                             <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> {event.author}
@@ -149,7 +93,8 @@ const ScrollAwareCard = ({ event, onEventClick }) => {
                         </span>
                     </div>
 
-                    {/* Footer - LOGIC BACKEND: Participants (List avatar), Comment Count */}
+                    {/* Footer - Always visible */}
+                    {/* LOGIC BACKEND: Participants (List avatar), Comment Count */}
                     <div className="flex items-center justify-between">
                         <div className="flex items-center">
                             <div className="text-[9px] sm:text-[10px] font-semibold text-gray-500">
@@ -163,10 +108,11 @@ const ScrollAwareCard = ({ event, onEventClick }) => {
                             </button>
                         </div>
                     </div>
-                </motion.div>
-            </motion.div>
-        </motion.div>
+                </div>
+            </div>
+        </div>
     );
 };
 
 export default EventCard;
+

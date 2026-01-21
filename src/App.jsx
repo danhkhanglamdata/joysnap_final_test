@@ -1,6 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Routes, Route, useNavigate, useLocation, useParams } from 'react-router-dom';
 
+// ============ CONTEXT PROVIDERS ============
+import { AuthProvider } from './contexts/AuthContext';
+import { EventProvider } from './contexts/EventContext';
+import { UIProvider } from './contexts/UIContext';
+
+// ============ ERROR BOUNDARY ============
+import { ErrorBoundary } from './components/ErrorBoundary';
+
 // ============ SCREEN COMPONENTS ============
 import HomeScreen from './components/HomeScreen';
 import WelcomeScreen from './components/WelcomeScreen';
@@ -83,218 +91,226 @@ function App() {
   }, [location.pathname]);
 
   return (
-    <div className="bg-[#09090b] min-h-screen text-white font-sans flex justify-center">
-      {/* Mobile Container - Max width 448px (md breakpoint) */}
-      <div className="w-full max-w-md bg-[#faf9f9] min-h-screen relative shadow-2xl overflow-hidden scroll-smooth">
+    <ErrorBoundary>
+      <AuthProvider>
+        <EventProvider>
+          <UIProvider>
+            <div className="bg-[#09090b] min-h-screen text-white font-sans flex justify-center">
+              {/* Mobile Container - Max width 448px (md breakpoint) */}
+              <div className="w-full max-w-md bg-[#faf9f9] min-h-screen relative shadow-2xl overflow-hidden scroll-smooth">
 
-        {/* ============ ROUTES DEFINITION ============ */}
-        <Routes>
-          {/* 
-            WELCOME SCREEN - Landing page
-            Path: /
-            No authentication required
-          */}
-          <Route
-            path="/"
-            element={
-              <WelcomeScreen
-                onStart={() => navigate('/register/1')}
-                onLogin={() => navigate('/home')}
-              />
-            }
-          />
-
-          {/* 
-            REGISTRATION FLOW - 4 steps
-            Path: /register/:step (1-4)
-            Uses URL params để track current step
-          */}
-          <Route
-            path="/register/:step"
-            element={<RegistrationRoute />}
-          />
-
-          {/* 
-            HOME SCREEN - Main timeline
-            Path: /home
-            Shows list of events
-          */}
-          <Route
-            path="/home"
-            element={
-              <HomeScreen
-                onEventClick={(event) => {
-                  // Save scroll position before navigating
-                  savedScrollPosition.current = window.scrollY;
-                  savedScrollPosition.eventId = event.id;
-
-                  // Navigate với event data qua state
-                  navigate(`/event/${event.id}`, { state: { event } });
-                }}
-                onCreateEvent={() => navigate('/event/create')}
-                onScanClick={() => navigate('/scan')}
-              />
-            }
-          />
-
-          {/* 
-            EVENT DETAIL - View single event
-            Path: /event/:eventId
-            Receives event data from location.state
-          */}
-          <Route
-            path="/event/:eventId"
-            element={
-              <EventDetailPage
-                event={location.state?.event}
-                onBack={() => navigate(-1)} // Browser back
-                onCreateEvent={() => navigate('/event/create')}
-                onScanClick={() => navigate('/scan')}
-                onHomeClick={() => navigate('/home')}
-              />
-            }
-          />
-
-          {/* 
-            CREATE EVENT - Form to create new event
-            Path: /event/create
-          */}
-          <Route
-            path="/event/create"
-            element={
-              <CreateEvent
-                onBack={() => navigate(-1)}
-                onHomeClick={() => navigate('/home')}
-                onEventCreated={(eventData) => {
-                  // After creating event, go to thanks card
-                  navigate('/event/thanks', { state: { eventData } });
-                }}
-                onScanClick={() => navigate('/scan')}
-              />
-            }
-          />
-
-          {/* 
-            THANKS CARD - Create thank you card after event creation
-            Path: /event/thanks
-          */}
-          <Route
-            path="/event/thanks"
-            element={
-              <ThanksCard
-                onSubmit={(cardData) => {
-                  // Show card reveal animation
-                  navigate('/event/thanks/reveal', {
-                    state: {
-                      cardData,
-                      eventData: location.state?.eventData
+                {/* ============ ROUTES DEFINITION ============ */}
+                <Routes>
+                  {/* 
+                  WELCOME SCREEN - Landing page
+                  Path: /
+                  No authentication required
+                */}
+                  <Route
+                    path="/"
+                    element={
+                      <WelcomeScreen
+                        onStart={() => navigate('/register/1')}
+                        onLogin={() => navigate('/home')}
+                      />
                     }
-                  });
-                }}
-                onSkip={() => {
-                  // Skip thanks card, go to share screen
-                  navigate('/event/share', {
-                    state: { eventData: location.state?.eventData }
-                  });
-                }}
-                onBack={() => navigate(-1)}
-                onHomeClick={() => navigate('/home')}
-                onCreateEvent={() => navigate('/event/create')}
-                onScanClick={() => navigate('/scan')}
-              />
-            }
-          />
+                  />
 
-          {/* 
-            THANKS CARD REVEAL - Flip animation for thanks card
-            Path: /event/thanks/reveal
-          */}
-          <Route
-            path="/event/thanks/reveal"
-            element={
-              <ThanksCardReveal
-                cardData={location.state?.cardData}
-                onClose={() => {
-                  // After viewing card, go to share screen
-                  navigate('/event/share', {
-                    state: { eventData: location.state?.eventData }
-                  });
-                }}
-              />
-            }
-          />
+                  {/* 
+                  REGISTRATION FLOW - 4 steps
+                  Path: /register/:step (1-4)
+                  Uses URL params để track current step
+                */}
+                  <Route
+                    path="/register/:step"
+                    element={<RegistrationRoute />}
+                  />
 
-          {/* 
-            EVENT SHARE - Share event via QR/Link
-            Path: /event/share
-          */}
-          <Route
-            path="/event/share"
-            element={
-              <EventShareScreen
-                eventData={location.state?.eventData}
-                onBack={() => navigate(-1)}
-                onComplete={() => navigate('/event/completed', {
-                  state: { eventData: location.state?.eventData }
-                })}
-                onHomeClick={() => navigate('/home')}
-                onCreateEvent={() => navigate('/event/create')}
-                onScanClick={() => navigate('/scan')}
-              />
-            }
-          />
+                  {/* 
+                  HOME SCREEN - Main timeline
+                  Path: /home
+                  Shows list of events
+                */}
+                  <Route
+                    path="/home"
+                    element={
+                      <HomeScreen
+                        onEventClick={(event) => {
+                          // Save scroll position before navigating
+                          savedScrollPosition.current = window.scrollY;
+                          savedScrollPosition.eventId = event.id;
 
-          {/* 
-            EVENT DETAIL COMPLETED - View event after creation
-            Path: /event/completed
-          */}
-          <Route
-            path="/event/completed"
-            element={
-              <EventDetailCompleted
-                event={location.state?.eventData}
-                onBack={() => navigate('/home')}
-                onShowQR={() => navigate('/event/share', {
-                  state: { eventData: location.state?.eventData }
-                })}
-                onHomeClick={() => navigate('/home')}
-                onCreateEvent={() => navigate('/event/create')}
-                onScanClick={() => navigate('/scan')}
-              />
-            }
-          />
+                          // Navigate với event data qua state
+                          navigate(`/event/${event.id}`, { state: { event } });
+                        }}
+                        onCreateEvent={() => navigate('/event/create')}
+                        onScanClick={() => navigate('/scan')}
+                      />
+                    }
+                  />
 
-          {/* 
-            SCAN QR - Scan QR code to join event
-            Path: /scan
-          */}
-          <Route
-            path="/scan"
-            element={
-              <ScanQRScreen
-                onBack={() => navigate(-1)}
-                onScanSuccess={(qrData) => {
-                  // TODO: Backend integration - Parse QR and navigate to event
-                  console.log('QR scanned:', qrData);
-                  navigate('/home');
-                }}
-                onHomeClick={() => navigate('/home')}
-                onCreateEvent={() => navigate('/event/create')}
-              />
-            }
-          />
-        </Routes>
+                  {/* 
+                  EVENT DETAIL - View single event
+                  Path: /event/:eventId
+                  Receives event data from location.state
+                */}
+                  <Route
+                    path="/event/:eventId"
+                    element={
+                      <EventDetailPage
+                        event={location.state?.event}
+                        onBack={() => navigate(-1)} // Browser back
+                        onCreateEvent={() => navigate('/event/create')}
+                        onScanClick={() => navigate('/scan')}
+                        onHomeClick={() => navigate('/home')}
+                      />
+                    }
+                  />
 
-        {/* ============ PWA COMPONENTS ============ */}
-        {/* 
-          These components are always rendered regardless of route
-          They handle PWA features like offline detection, install prompt, updates
-        */}
-        <OfflineIndicator />
-        <InstallBanner />
-        <UpdatePrompt />
-      </div>
-    </div>
+                  {/* 
+                  CREATE EVENT - Form to create new event
+                  Path: /event/create
+                */}
+                  <Route
+                    path="/event/create"
+                    element={
+                      <CreateEvent
+                        onBack={() => navigate(-1)}
+                        onHomeClick={() => navigate('/home')}
+                        onEventCreated={(eventData) => {
+                          // After creating event, go to thanks card
+                          navigate('/event/thanks', { state: { eventData } });
+                        }}
+                        onScanClick={() => navigate('/scan')}
+                      />
+                    }
+                  />
+
+                  {/* 
+                  THANKS CARD - Create thank you card after event creation
+                  Path: /event/thanks
+                */}
+                  <Route
+                    path="/event/thanks"
+                    element={
+                      <ThanksCard
+                        onSubmit={(cardData) => {
+                          // Show card reveal animation
+                          navigate('/event/thanks/reveal', {
+                            state: {
+                              cardData,
+                              eventData: location.state?.eventData
+                            }
+                          });
+                        }}
+                        onSkip={() => {
+                          // Skip thanks card, go to share screen
+                          navigate('/event/share', {
+                            state: { eventData: location.state?.eventData }
+                          });
+                        }}
+                        onBack={() => navigate(-1)}
+                        onHomeClick={() => navigate('/home')}
+                        onCreateEvent={() => navigate('/event/create')}
+                        onScanClick={() => navigate('/scan')}
+                      />
+                    }
+                  />
+
+                  {/* 
+                  THANKS CARD REVEAL - Flip animation for thanks card
+                  Path: /event/thanks/reveal
+                */}
+                  <Route
+                    path="/event/thanks/reveal"
+                    element={
+                      <ThanksCardReveal
+                        cardData={location.state?.cardData}
+                        onClose={() => {
+                          // After viewing card, go to share screen
+                          navigate('/event/share', {
+                            state: { eventData: location.state?.eventData }
+                          });
+                        }}
+                      />
+                    }
+                  />
+
+                  {/* 
+                  EVENT SHARE - Share event via QR/Link
+                  Path: /event/share
+                */}
+                  <Route
+                    path="/event/share"
+                    element={
+                      <EventShareScreen
+                        eventData={location.state?.eventData}
+                        onBack={() => navigate(-1)}
+                        onComplete={() => navigate('/event/completed', {
+                          state: { eventData: location.state?.eventData }
+                        })}
+                        onHomeClick={() => navigate('/home')}
+                        onCreateEvent={() => navigate('/event/create')}
+                        onScanClick={() => navigate('/scan')}
+                      />
+                    }
+                  />
+
+                  {/* 
+                  EVENT DETAIL COMPLETED - View event after creation
+                  Path: /event/completed
+                */}
+                  <Route
+                    path="/event/completed"
+                    element={
+                      <EventDetailCompleted
+                        event={location.state?.eventData}
+                        onBack={() => navigate('/home')}
+                        onShowQR={() => navigate('/event/share', {
+                          state: { eventData: location.state?.eventData }
+                        })}
+                        onHomeClick={() => navigate('/home')}
+                        onCreateEvent={() => navigate('/event/create')}
+                        onScanClick={() => navigate('/scan')}
+                      />
+                    }
+                  />
+
+                  {/* 
+                  SCAN QR - Scan QR code to join event
+                  Path: /scan
+                */}
+                  <Route
+                    path="/scan"
+                    element={
+                      <ScanQRScreen
+                        onBack={() => navigate(-1)}
+                        onScanSuccess={(qrData) => {
+                          // TODO: Backend integration - Parse QR and navigate to event
+                          console.log('QR scanned:', qrData);
+                          navigate('/home');
+                        }}
+                        onHomeClick={() => navigate('/home')}
+                        onCreateEvent={() => navigate('/event/create')}
+                      />
+                    }
+                  />
+                </Routes>
+
+                {/* ============ PWA COMPONENTS ============ */}
+                {/* 
+                These components are always rendered regardless of route
+                They handle PWA features like offline detection, install prompt, updates
+              */}
+                <OfflineIndicator />
+                <InstallBanner />
+                <UpdatePrompt />
+              </div>
+            </div>
+          </UIProvider>
+        </EventProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
 
