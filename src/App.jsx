@@ -25,6 +25,7 @@ import EventShareScreen from './components/EventShareScreen';
 import EventDetailCompleted from './components/EventDetailCompleted';
 import ScanQRScreen from './components/ScanQRScreen';
 import ProfileScreen from './components/ProfileScreen';
+import ShareCommentPage from './components/ShareCommentPage';
 
 // ============ PWA COMPONENTS ============
 import OfflineIndicator from './components/OfflineIndicator';
@@ -310,6 +311,20 @@ function App() {
                         onHomeClick={() => navigate('/home')}
                         onCreateEvent={() => navigate('/event/create')}
                         onScanClick={() => navigate('/scan')}
+                      />
+                    }
+                  />
+
+                  {/* 
+                  SHARE COMMENT - Guest comment/share page
+                  Path: /event/share-comment
+                  For guests to share emotions/comments about event
+                */}
+                  <Route
+                    path="/event/share-comment"
+                    element={
+                      <ShareCommentPage
+                        onBack={() => navigate(-1)}
                       />
                     }
                   />

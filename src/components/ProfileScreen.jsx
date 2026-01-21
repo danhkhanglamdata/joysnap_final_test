@@ -89,48 +89,53 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
 
             {/* ============ PROFILE HEADER ============ */}
             <div className="px-4 py-6">
-                {/* Avatar with upload button */}
-                <div className="relative w-20 h-20 mb-4">
-                    <img
-                        src={avatar}
-                        alt="Profile"
-                        className="w-full h-full rounded-full object-cover border-2 border-gray-200"
-                    />
-                    {/* Camera button overlay */}
-                    <button
-                        onClick={() => avatarInputRef.current?.click()}
-                        className="absolute bottom-0 right-0 w-8 h-8 bg-[#ff5722] rounded-full flex items-center justify-center shadow-lg hover:bg-[#f4511e] transition-colors"
-                    >
-                        <Camera className="w-4 h-4 text-white" />
-                    </button>
-                    {/* Hidden file input */}
-                    <input
-                        ref={avatarInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={handleAvatarChange}
-                        className="hidden"
-                    />
+                {/* Horizontal layout: Avatar on left, Info on right */}
+                <div className="flex items-start gap-4">
+                    {/* Avatar with upload button */}
+                    <div className="relative w-20 h-20 flex-shrink-0">
+                        <img
+                            src={avatar}
+                            alt="Profile"
+                            className="w-full h-full rounded-full object-cover border-2 border-gray-200"
+                        />
+                        {/* Camera button overlay */}
+                        <button
+                            onClick={() => avatarInputRef.current?.click()}
+                            className="absolute bottom-0 right-0 w-8 h-8 bg-[#ff5722] rounded-full flex items-center justify-center shadow-lg hover:bg-[#f4511e] transition-colors"
+                        >
+                            <Camera className="w-4 h-4 text-white" />
+                        </button>
+                        {/* Hidden file input */}
+                        <input
+                            ref={avatarInputRef}
+                            type="file"
+                            accept="image/*"
+                            onChange={handleAvatarChange}
+                            className="hidden"
+                        />
+                    </div>
+
+                    {/* User Info - Right side */}
+                    <div className="flex-1 flex flex-col justify-center">
+                        <h2 className="text-xl font-bold text-gray-900 mb-0.5">Danh Khang</h2>
+                        <p className="text-gray-500 text-sm mb-3">@khanghehe</p>
+
+                        {/* Edit Profile Button */}
+                        <button className="self-start px-5 py-2 border-2 border-[#ff5722] text-[#ff5722] rounded-full font-semibold text-sm hover:bg-[#ff5722] hover:text-white transition-all">
+                            Edit Profile
+                        </button>
+                    </div>
                 </div>
-
-                {/* User Info */}
-                <h2 className="text-xl font-bold text-gray-900 mb-1">Danh Khang</h2>
-                <p className="text-gray-500 mb-4">@khanghehe</p>
-
-                {/* Edit Profile Button */}
-                <button className="px-6 py-2.5 border-2 border-[#ff5722] text-[#ff5722] rounded-full font-semibold hover:bg-[#ff5722] hover:text-white transition-all">
-                    Edit Profile
-                </button>
             </div>
 
             {/* ============ USER EVENTS ============ */}
-            <div className="px-4 mt-6">
+            <div className="px-4 mt-2">
                 <h3 className="font-bold text-lg text-gray-900 mb-4">
                     Sự kiện của tôi ({userEvents.length})
                 </h3>
 
                 {/* Events Grid */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                     {userEvents.length > 0 ? (
                         userEvents.map(event => (
                             <UserEventCard
@@ -172,9 +177,9 @@ const UserEventCard = ({ event, onClick }) => {
             onClick={onClick}
             className="rounded-2xl overflow-hidden relative shadow-sm border border-gray-800 bg-[#1c1c1e] cursor-pointer hover:shadow-lg transition-shadow"
         >
-            {/* Image Section */}
+            {/* Image Section - Reduced from 160px to 100px */}
             {hasImage && (
-                <div className="relative w-full h-[160px] overflow-hidden">
+                <div className="relative w-full h-[100px] overflow-hidden">
                     <img
                         src={displayImage}
                         alt={event.title}
@@ -185,11 +190,11 @@ const UserEventCard = ({ event, onClick }) => {
             )}
 
             {/* Info Section */}
-            <div className="px-4 py-3.5">
+            <div className="px-4 py-3">
                 {/* Title */}
                 <h3
-                    className="font-bold text-white text-base leading-snug line-clamp-2 text-ellipsis overflow-hidden break-words pr-1 mb-3"
-                    style={{ transform: 'scale(1.12)', transformOrigin: 'left' }}
+                    className="font-bold text-white text-sm leading-snug line-clamp-1 text-ellipsis overflow-hidden break-words pr-1 mb-2"
+                    style={{ transform: 'scale(1.08)', transformOrigin: 'left' }}
                 >
                     {event.title}
                 </h3>
@@ -197,10 +202,10 @@ const UserEventCard = ({ event, onClick }) => {
                 {/* Footer - Stats */}
                 <div className="flex items-center justify-between">
                     {/* Participants */}
-                    <div className="flex items-center gap-4 text-white/70 text-sm">
+                    <div className="flex items-center gap-4 text-white/70 text-xs">
                         <div className="flex items-center gap-1.5">
-                            <UsersIcon className="w-4 h-4" strokeWidth={2} />
-                            <span className="font-medium">+{event.participants || 12} người tham gia</span>
+                            <UsersIcon className="w-3.5 h-3.5" strokeWidth={2} />
+                            <span className="font-medium">+{event.participants || 12} người</span>
                         </div>
                     </div>
 
@@ -210,9 +215,9 @@ const UserEventCard = ({ event, onClick }) => {
                             e.stopPropagation();
                             onClick();
                         }}
-                        className="w-10 h-10 bg-[#ff5722] hover:bg-[#f4511e] rounded-full flex items-center justify-center transition-colors shadow-lg shadow-orange-500/30"
+                        className="w-9 h-9 bg-[#ff5722] hover:bg-[#f4511e] rounded-full flex items-center justify-center transition-colors shadow-lg shadow-orange-500/30"
                     >
-                        <MessageCircle className="w-5 h-5 text-white" strokeWidth={2} />
+                        <MessageCircle className="w-4 h-4 text-white" strokeWidth={2} />
                     </button>
                 </div>
             </div>

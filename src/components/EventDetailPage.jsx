@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share, Image as ImageIcon, FileVideo } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from './TabBar';
 import EventComments from './EventComments';
 
 const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClick }) => {
+    const navigate = useNavigate();
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [[page, direction], setPage] = useState([0, 0]);
     const [isExpanded, setIsExpanded] = useState(false);
@@ -263,22 +265,22 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                 {/* Share Emotion Section */}
                 <div className="mt-5 sm:mt-6">
                     <button
-                        className="w-full flex items-center gap-3 bg-gray-100 rounded-xl sm:rounded-2xl px-4 py-3 cursor-text"
-                        onClick={() => setShowComments(true)}
+                        className="w-full flex items-center gap-3 bg-gray-100 hover:bg-gray-200 rounded-xl sm:rounded-2xl px-4 py-3 transition-colors"
+                        onClick={() => navigate('/event/share-comment', { state: { eventData: event } })}
                     >
                         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
                             <img src="https://i.pravatar.cc/150?img=8" alt="User" className="w-full h-full object-cover" />
                         </div>
-                        <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">
-                            Hãy gửi lời chia sẻ!
+                        <span className="flex-1 text-left text-sm sm:text-base text-gray-600 font-medium">
+                            Chia sẻ cảm xúc của bạn...
                         </span>
                         <div className="flex gap-0.5">
-                            <button className="text-[#ff5722] hover:bg-orange-50 p-1 sm:p-1.5 rounded-full transition-colors">
+                            <div className="text-[#ff5722] p-1 sm:p-1.5 rounded-full">
                                 <ImageIcon className="w-5 h-5 sm:w-5.5 sm:h-5.5" strokeWidth={2} />
-                            </button>
-                            <button className="text-[#ff5722] hover:bg-orange-50 p-1 sm:p-1.5 rounded-full transition-colors">
+                            </div>
+                            <div className="text-[#ff5722] p-1 sm:p-1.5 rounded-full">
                                 <FileVideo className="w-5 h-5 sm:w-5.5 sm:h-5.5" strokeWidth={2} />
-                            </button>
+                            </div>
                         </div>
                     </button>
                 </div>

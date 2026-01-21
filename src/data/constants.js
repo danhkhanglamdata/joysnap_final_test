@@ -9,7 +9,8 @@ export const APP_TAGLINE = 'Make Your Memory Become Memorable';
 export const APP_VERSION = '1.0.0';
 
 // API Configuration
-export const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000/api';
+// Note: Vite uses import.meta.env instead of process.env
+export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 export const API_TIMEOUT = 30000; // 30 seconds
 
 // Storage Keys
