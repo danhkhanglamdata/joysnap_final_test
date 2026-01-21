@@ -10,6 +10,7 @@ import EventDetailPage from './components/EventDetailPage';
 import CreateEvent from './components/CreateEvent';
 import ThanksCard from './components/ThanksCard';
 import ThanksCardReveal from './components/ThanksCardReveal';
+import EventShareScreen from './components/EventShareScreen';
 
 /**
  * App Component - Main application với navigation stack
@@ -94,9 +95,10 @@ function App() {
     navigateTo('createEvent');
   };
 
-  const handleCreateEventComplete = () => {
+  const handleCreateEventComplete = (eventData) => {
     // Sau khi tạo event xong, chuyển sang màn hình ThanksCard
-    navigateTo('thanksCard');
+    // Truyền eventData để dùng cho màn hình EventShareScreen sau này
+    navigateTo('thanksCard', { eventData });
   };
 
   const handleThanksCardSubmit = (data) => {
@@ -106,12 +108,19 @@ function App() {
   };
 
   const handleThanksCardSkip = () => {
-    // Bỏ qua, quay về home
-    setNavigationStack([{ screen: 'home', data: null }]);
+    // Bỏ qua thiệp cảm ơn, chuyển sang màn hình chia sẻ event
+    const eventData = currentRoute.data?.eventData;
+    navigateTo('eventShare', { eventData });
   };
 
   const handleThanksCardRevealClose = () => {
-    // Quay về home sau khi xem xong thiệp
+    // Sau khi xem xong thiệp, chuyển sang màn hình chia sẻ event
+    const eventData = currentRoute.data?.eventData;
+    navigateTo('eventShare', { eventData });
+  };
+
+  const handleEventShareComplete = () => {
+    // Hoàn tất chia sẻ, quay về home
     setNavigationStack([{ screen: 'home', data: null }]);
   };
 
@@ -207,6 +216,8 @@ function App() {
             onSubmit={handleThanksCardSubmit}
             onSkip={handleThanksCardSkip}
             onBack={navigateBack}
+            onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
+            onCreateEvent={handleCreateEvent}
           />
         );
 
@@ -215,6 +226,17 @@ function App() {
           <ThanksCardReveal
             cardData={currentRoute.data?.cardData}
             onClose={handleThanksCardRevealClose}
+          />
+        );
+
+      case 'eventShare':
+        return (
+          <EventShareScreen
+            eventData={currentRoute.data?.eventData}
+            onBack={navigateBack}
+            onComplete={handleEventShareComplete}
+            onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
+            onCreateEvent={handleCreateEvent}
           />
         );
 

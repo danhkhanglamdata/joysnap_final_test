@@ -5,7 +5,8 @@
       "Bash(npm run dev:*)",
       "Bash(git checkout:*)",
       "Bash(curl:*)",
-      "Bash(npm start)"
+      "Bash(npm start)",
+      "Bash(tree:*)"
     ]
   }
 }
