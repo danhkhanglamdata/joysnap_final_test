@@ -1,38 +1,79 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, Image as ImageIcon, AlertCircle } from 'lucide-react';
-import { Scanner } from '@yudiel/react-qr-scanner';
+import { Html5Qrcode } from 'html5-qrcode';
 import TabBar from './TabBar';
 
 /**
  * ScanQRScreen - Màn hình quét mã QR để tham gia event
  * Tính năng:
- * - Quét QR bằng camera (sử dụng @yudiel/react-qr-scanner)
+ * - Quét QR bằng camera (sử dụng html5-qrcode)
  * - Upload ảnh QR từ thư viện
  * - Hướng dẫn sử dụng
  */
 const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => {
     const [error, setError] = useState('');
     const [cameraError, setCameraError] = useState('');
+    const [isScanning, setIsScanning] = useState(false);
     const fileInputRef = useRef(null);
+    const html5QrCodeRef = useRef(null);
+    const qrCodeRegionId = "qr-reader";
 
-    // Xử lý kết quả scan từ camera
-    const handleScan = (result) => {
-        if (result && result.length > 0) {
-            const qrData = result[0].rawValue;
-            console.log('QR Code scanned:', qrData);
+    // Initialize camera scanner
+    useEffect(() => {
+        const initScanner = async () => {
+            try {
+                html5QrCodeRef.current = new Html5Qrcode(qrCodeRegionId);
 
-            // TODO: Backend integration - Validate QR code
-            if (onScanSuccess) {
-                onScanSuccess(qrData);
+                const config = {
+                    fps: 10,
+                    qrbox: { width: 250, height: 250 },
+                    aspectRatio: 1.0
+                };
+
+                await html5QrCodeRef.current.start(
+                    { facingMode: "environment" }, // Camera sau
+                    config,
+                    (decodedText) => {
+                        // Success callback - QR code scanned
+                        console.log('QR Code scanned:', decodedText);
+
+                        // Stop scanner
+                        if (html5QrCodeRef.current?.isScanning) {
+                            html5QrCodeRef.current.stop().then(() => {
+                                setIsScanning(false);
+                            });
+                        }
+
+                        // TODO: Backend integration - Validate QR code
+                        if (onScanSuccess) {
+                            onScanSuccess(decodedText);
+                        }
+                    },
+                    (errorMessage) => {
+                        // Error callback - usually just "QR code not found"
+                        // We don't show this to user as it's expected during scanning
+                    }
+                );
+
+                setIsScanning(true);
+                setCameraError('');
+            } catch (err) {
+                console.error('Camera initialization error:', err);
+                setCameraError('Không thể truy cập camera. Vui lòng cho phép quyền truy cập camera.');
             }
-        }
-    };
+        };
 
-    // Xử lý lỗi camera
-    const handleError = (error) => {
-        console.error('Camera error:', error);
-        setCameraError('Không thể truy cập camera. Vui lòng cho phép quyền truy cập camera.');
-    };
+        initScanner();
+
+        // Cleanup on unmount
+        return () => {
+            if (html5QrCodeRef.current?.isScanning) {
+                html5QrCodeRef.current.stop().catch(err => {
+                    console.error('Error stopping scanner:', err);
+                });
+            }
+        };
+    }, [onScanSuccess]);
 
     // Xử lý chọn ảnh từ thư viện
     const handleImageUpload = async (event) => {
@@ -46,10 +87,21 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
             return;
         }
 
-        // TODO: Backend integration - Decode QR từ ảnh
-        // Hiện tại chưa support scan từ ảnh, sẽ thêm sau
-        setError('Chức năng quét từ ảnh đang được phát triển. Vui lòng sử dụng camera.');
-        setTimeout(() => setError(''), 3000);
+        try {
+            if (html5QrCodeRef.current) {
+                const result = await html5QrCodeRef.current.scanFile(file, true);
+                console.log('QR Code from image:', result);
+
+                // TODO: Backend integration - Validate QR code
+                if (onScanSuccess) {
+                    onScanSuccess(result);
+                }
+            }
+        } catch (err) {
+            console.error('Error scanning image:', err);
+            setError('Không tìm thấy mã QR trong ảnh. Vui lòng thử ảnh khác.');
+            setTimeout(() => setError(''), 3000);
+        }
     };
 
     return (
@@ -85,37 +137,8 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
                     {/* Camera Scanner */}
                     <div className="relative w-full max-w-[280px] mb-6" style={{ aspectRatio: '1/1' }}>
                         {/* Scanner Component */}
-                        <div className="absolute inset-0 rounded-3xl overflow-hidden">
-                            <Scanner
-                                onScan={handleScan}
-                                onError={handleError}
-                                constraints={{
-                                    facingMode: 'environment' // Camera sau
-                                }}
-                                styles={{
-                                    container: {
-                                        width: '100%',
-                                        height: '100%',
-                                    },
-                                    video: {
-                                        width: '100%',
-                                        height: '100%',
-                                        objectFit: 'cover',
-                                    }
-                                }}
-                                components={{
-                                    audio: false,
-                                    torch: false
-                                }}
-                            />
-                        </div>
-
-                        {/* Scanning overlay frame */}
-                        <div className="absolute inset-4 border-4 border-[#ff5722] rounded-2xl pointer-events-none">
-                            {/* Animated scanning line */}
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                <div className="w-full h-0.5 bg-[#ff5722] shadow-lg shadow-orange-500/50 animate-pulse"></div>
-                            </div>
+                        <div className="absolute inset-0 rounded-3xl overflow-hidden bg-black">
+                            <div id={qrCodeRegionId} className="w-full h-full"></div>
                         </div>
 
                         {/* Corner decorations */}
@@ -126,7 +149,7 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
 
                         {/* Camera Error Overlay */}
                         {cameraError && (
-                            <div className="absolute inset-0 bg-black/80 rounded-3xl flex items-center justify-center p-4">
+                            <div className="absolute inset-0 bg-black/80 rounded-3xl flex items-center justify-center p-4 z-10">
                                 <div className="text-center">
                                     <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-2" />
                                     <p className="text-white text-sm">{cameraError}</p>

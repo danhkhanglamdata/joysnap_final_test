@@ -1,4 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Routes, Route, useNavigate, useLocation, useParams } from 'react-router-dom';
+
+// ============ SCREEN COMPONENTS ============
 import HomeScreen from './components/HomeScreen';
 import WelcomeScreen from './components/WelcomeScreen';
 import RegistrationLayout from './components/RegistrationLayout';
@@ -14,143 +17,53 @@ import EventShareScreen from './components/EventShareScreen';
 import EventDetailCompleted from './components/EventDetailCompleted';
 import ScanQRScreen from './components/ScanQRScreen';
 
+// ============ PWA COMPONENTS ============
+import OfflineIndicator from './components/OfflineIndicator';
+import InstallBanner from './components/InstallBanner';
+import UpdatePrompt from './components/UpdatePrompt';
+
 /**
- * App Component - Main application với navigation stack
- *
- * Navigation Stack Pattern:
- * - Sử dụng array để lưu lịch sử các màn hình
- * - Push: Thêm màn hình mới vào stack
- * - Pop: Quay lại màn hình trước đó
- * - Điều này cho phép back về đúng màn hình trước, không phải luôn về home
+ * App Component - Main application với React Router DOM
+ * 
+ * MIGRATION NOTES:
+ * - Đã migrate từ custom Navigation Stack sang React Router
+ * - Mỗi screen giờ có URL riêng (deep linking support)
+ * - Browser back/forward buttons hoạt động
+ * - Data được pass qua location.state thay vì navigation stack
+ * 
+ * ROUTE STRUCTURE:
+ * /                    → WelcomeScreen
+ * /register/:step      → RegistrationLayout (steps 1-4)
+ * /home                → HomeScreen
+ * /event/:eventId      → EventDetailPage
+ * /event/create        → CreateEvent
+ * /event/thanks        → ThanksCard
+ * /event/thanks/reveal → ThanksCardReveal
+ * /event/share         → EventShareScreen
+ * /event/completed     → EventDetailCompleted
+ * /scan                → ScanQRScreen
  */
 function App() {
-  // Navigation stack: Lưu lịch sử các màn hình
-  // Mỗi phần tử là object: { screen: 'screenName', data: {...} }
-  const [navigationStack, setNavigationStack] = useState([
-    { screen: 'welcome', data: null }
-  ]);
+  // ============ REACT ROUTER HOOKS ============
+  // useNavigate: Thay thế cho custom navigateTo function
+  // useLocation: Lấy current route và state data
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const [registrationStep, setRegistrationStep] = useState(1);
+  // ============ STATE MANAGEMENT ============
+  // Scroll position để restore khi quay lại home
   const savedScrollPosition = useRef(0);
 
-  // Lấy màn hình hiện tại (màn hình cuối cùng trong stack)
-  const currentRoute = navigationStack[navigationStack.length - 1];
-  const currentScreen = currentRoute.screen;
-
-  /**
-   * Push màn hình mới vào stack
-   * @param {string} screen - Tên màn hình
-   * @param {object} data - Dữ liệu đi kèm (event, params, etc.)
-   */
-  const navigateTo = (screen, data = null) => {
-    setNavigationStack(prev => [...prev, { screen, data }]);
-  };
-
-  /**
-   * Pop màn hình hiện tại, quay về màn hình trước
-   */
-  const navigateBack = () => {
-    if (navigationStack.length > 1) {
-      setNavigationStack(prev => prev.slice(0, -1));
-    }
-  };
-
-  // ============ HANDLERS ============
-
-  const startRegistration = () => {
-    navigateTo('register');
-    setRegistrationStep(1);
-  };
-
-  const handleLogin = () => {
-    navigateTo('home');
-  };
-
-  const handleNextStep = () => {
-    if (registrationStep < 4) {
-      setRegistrationStep(prev => prev + 1);
-    } else {
-      // Finished registration - Replace stack với home
-      setNavigationStack([{ screen: 'home', data: null }]);
-    }
-  };
-
-  const handleBackStep = () => {
-    if (registrationStep > 1) {
-      setRegistrationStep(prev => prev - 1);
-    } else {
-      navigateBack(); // Quay về welcome
-    }
-  };
-
-  const handleEventClick = (event) => {
-    // Save scroll position trước khi navigate
-    savedScrollPosition.current = window.scrollY;
-    savedScrollPosition.eventId = event.id;
-
-    // Navigate to event detail
-    navigateTo('eventDetail', { event });
-  };
-
-  const handleCreateEvent = () => {
-    // Navigate to create event (có thể từ home hoặc eventDetail)
-    navigateTo('createEvent');
-  };
-
-  const handleCreateEventComplete = (eventData) => {
-    // Sau khi tạo event xong, chuyển sang màn hình ThanksCard
-    // Truyền eventData để dùng cho màn hình EventShareScreen sau này
-    navigateTo('thanksCard', { eventData });
-  };
-
-  const handleThanksCardSubmit = (data) => {
-    console.log('Thanks card submitted:', data);
-    // Chuyển sang màn hình xem thiệp với hiệu ứng lật
-    navigateTo('thanksCardReveal', { cardData: data });
-  };
-
-  const handleThanksCardSkip = () => {
-    // Bỏ qua thiệp cảm ơn, chuyển sang màn hình chia sẻ event
-    const eventData = currentRoute.data?.eventData;
-    navigateTo('eventShare', { eventData });
-  };
-
-  const handleThanksCardRevealClose = () => {
-    // Sau khi xem xong thiệp, chuyển sang màn hình chia sẻ event
-    const eventData = currentRoute.data?.eventData;
-    navigateTo('eventShare', { eventData });
-  };
-
-  const handleEventShareComplete = () => {
-    // Hoàn tất chia sẻ, chuyển sang màn hình EventDetailCompleted
-    // TODO: Backend integration - Sẽ truyền eventData khi có backend
-    navigateTo('eventDetailCompleted');
-  };
-
-  const handleShowQRFromEventDetail = () => {
-    // Từ EventDetailCompleted quay lại EventShareScreen
-    // TODO: Backend integration - Sẽ truyền eventData khi có backend
-    navigateTo('eventShare');
-  };
-
-  const handleScanQR = () => {
-    // Navigate to scan QR screen
-    navigateTo('scanQR');
-  };
-
-  const handleScanSuccess = (qrData) => {
-    // TODO: Backend integration - Xử lý kết quả scan QR
-    console.log('QR scanned:', qrData);
-    // Tạm thời chuyển về home
-    setNavigationStack([{ screen: 'home', data: null }]);
-  };
-
   // ============ SCROLL RESTORATION ============
-
+  /**
+   * Restore scroll position khi quay lại home screen
+   * React Router không tự động restore scroll cho dynamic content
+   */
   useEffect(() => {
-    if (currentScreen === 'home' && savedScrollPosition.current > 0) {
+    if (location.pathname === '/home' && savedScrollPosition.current > 0) {
       requestAnimationFrame(() => {
         if (savedScrollPosition.eventId) {
+          // Scroll to specific event card
           const eventCard = document.querySelector(`[data-event-id="${savedScrollPosition.eventId}"]`);
           if (eventCard) {
             const cardRect = eventCard.getBoundingClientRect();
@@ -167,12 +80,279 @@ function App() {
         }
       });
     }
-  }, [currentScreen]);
+  }, [location.pathname]);
 
-  // ============ RENDER HELPERS ============
+  return (
+    <div className="bg-[#09090b] min-h-screen text-white font-sans flex justify-center">
+      {/* Mobile Container - Max width 448px (md breakpoint) */}
+      <div className="w-full max-w-md bg-[#faf9f9] min-h-screen relative shadow-2xl overflow-hidden scroll-smooth">
 
-  const renderRegistrationStep = () => {
-    switch (registrationStep) {
+        {/* ============ ROUTES DEFINITION ============ */}
+        <Routes>
+          {/* 
+            WELCOME SCREEN - Landing page
+            Path: /
+            No authentication required
+          */}
+          <Route
+            path="/"
+            element={
+              <WelcomeScreen
+                onStart={() => navigate('/register/1')}
+                onLogin={() => navigate('/home')}
+              />
+            }
+          />
+
+          {/* 
+            REGISTRATION FLOW - 4 steps
+            Path: /register/:step (1-4)
+            Uses URL params để track current step
+          */}
+          <Route
+            path="/register/:step"
+            element={<RegistrationRoute />}
+          />
+
+          {/* 
+            HOME SCREEN - Main timeline
+            Path: /home
+            Shows list of events
+          */}
+          <Route
+            path="/home"
+            element={
+              <HomeScreen
+                onEventClick={(event) => {
+                  // Save scroll position before navigating
+                  savedScrollPosition.current = window.scrollY;
+                  savedScrollPosition.eventId = event.id;
+
+                  // Navigate với event data qua state
+                  navigate(`/event/${event.id}`, { state: { event } });
+                }}
+                onCreateEvent={() => navigate('/event/create')}
+                onScanClick={() => navigate('/scan')}
+              />
+            }
+          />
+
+          {/* 
+            EVENT DETAIL - View single event
+            Path: /event/:eventId
+            Receives event data from location.state
+          */}
+          <Route
+            path="/event/:eventId"
+            element={
+              <EventDetailPage
+                event={location.state?.event}
+                onBack={() => navigate(-1)} // Browser back
+                onCreateEvent={() => navigate('/event/create')}
+                onScanClick={() => navigate('/scan')}
+                onHomeClick={() => navigate('/home')}
+              />
+            }
+          />
+
+          {/* 
+            CREATE EVENT - Form to create new event
+            Path: /event/create
+          */}
+          <Route
+            path="/event/create"
+            element={
+              <CreateEvent
+                onBack={() => navigate(-1)}
+                onHomeClick={() => navigate('/home')}
+                onEventCreated={(eventData) => {
+                  // After creating event, go to thanks card
+                  navigate('/event/thanks', { state: { eventData } });
+                }}
+                onScanClick={() => navigate('/scan')}
+              />
+            }
+          />
+
+          {/* 
+            THANKS CARD - Create thank you card after event creation
+            Path: /event/thanks
+          */}
+          <Route
+            path="/event/thanks"
+            element={
+              <ThanksCard
+                onSubmit={(cardData) => {
+                  // Show card reveal animation
+                  navigate('/event/thanks/reveal', {
+                    state: {
+                      cardData,
+                      eventData: location.state?.eventData
+                    }
+                  });
+                }}
+                onSkip={() => {
+                  // Skip thanks card, go to share screen
+                  navigate('/event/share', {
+                    state: { eventData: location.state?.eventData }
+                  });
+                }}
+                onBack={() => navigate(-1)}
+                onHomeClick={() => navigate('/home')}
+                onCreateEvent={() => navigate('/event/create')}
+                onScanClick={() => navigate('/scan')}
+              />
+            }
+          />
+
+          {/* 
+            THANKS CARD REVEAL - Flip animation for thanks card
+            Path: /event/thanks/reveal
+          */}
+          <Route
+            path="/event/thanks/reveal"
+            element={
+              <ThanksCardReveal
+                cardData={location.state?.cardData}
+                onClose={() => {
+                  // After viewing card, go to share screen
+                  navigate('/event/share', {
+                    state: { eventData: location.state?.eventData }
+                  });
+                }}
+              />
+            }
+          />
+
+          {/* 
+            EVENT SHARE - Share event via QR/Link
+            Path: /event/share
+          */}
+          <Route
+            path="/event/share"
+            element={
+              <EventShareScreen
+                eventData={location.state?.eventData}
+                onBack={() => navigate(-1)}
+                onComplete={() => navigate('/event/completed', {
+                  state: { eventData: location.state?.eventData }
+                })}
+                onHomeClick={() => navigate('/home')}
+                onCreateEvent={() => navigate('/event/create')}
+                onScanClick={() => navigate('/scan')}
+              />
+            }
+          />
+
+          {/* 
+            EVENT DETAIL COMPLETED - View event after creation
+            Path: /event/completed
+          */}
+          <Route
+            path="/event/completed"
+            element={
+              <EventDetailCompleted
+                event={location.state?.eventData}
+                onBack={() => navigate('/home')}
+                onShowQR={() => navigate('/event/share', {
+                  state: { eventData: location.state?.eventData }
+                })}
+                onHomeClick={() => navigate('/home')}
+                onCreateEvent={() => navigate('/event/create')}
+                onScanClick={() => navigate('/scan')}
+              />
+            }
+          />
+
+          {/* 
+            SCAN QR - Scan QR code to join event
+            Path: /scan
+          */}
+          <Route
+            path="/scan"
+            element={
+              <ScanQRScreen
+                onBack={() => navigate(-1)}
+                onScanSuccess={(qrData) => {
+                  // TODO: Backend integration - Parse QR and navigate to event
+                  console.log('QR scanned:', qrData);
+                  navigate('/home');
+                }}
+                onHomeClick={() => navigate('/home')}
+                onCreateEvent={() => navigate('/event/create')}
+              />
+            }
+          />
+        </Routes>
+
+        {/* ============ PWA COMPONENTS ============ */}
+        {/* 
+          These components are always rendered regardless of route
+          They handle PWA features like offline detection, install prompt, updates
+        */}
+        <OfflineIndicator />
+        <InstallBanner />
+        <UpdatePrompt />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * RegistrationRoute - Separate component for registration flow
+ * 
+ * WHY SEPARATE COMPONENT:
+ * - Registration has complex state (4 steps)
+ * - Easier to manage step navigation
+ * - Can use useParams hook to get step from URL
+ * 
+ * URL STRUCTURE:
+ * /register/1 → Email step
+ * /register/2 → Name step
+ * /register/3 → DOB step
+ * /register/4 → Password step
+ */
+function RegistrationRoute() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Get step number from URL params
+  // Example: /register/2 → step = "2"
+  const { step } = useParams();
+  const currentStep = parseInt(step) || 1;
+
+  /**
+   * Handle next step in registration
+   * - If not last step: Navigate to next step URL
+   * - If last step: Complete registration, go to home
+   */
+  const handleNextStep = () => {
+    if (currentStep < 4) {
+      navigate(`/register/${currentStep + 1}`);
+    } else {
+      // Registration complete
+      navigate('/home');
+    }
+  };
+
+  /**
+   * Handle back button in registration
+   * - If not first step: Go to previous step
+   * - If first step: Go back to welcome screen
+   */
+  const handleBackStep = () => {
+    if (currentStep > 1) {
+      navigate(`/register/${currentStep - 1}`);
+    } else {
+      navigate('/');
+    }
+  };
+
+  /**
+   * Render appropriate step component based on URL
+   */
+  const renderStep = () => {
+    switch (currentStep) {
       case 1:
         return <StepEmail onNext={handleNextStep} />;
       case 2:
@@ -186,120 +366,14 @@ function App() {
     }
   };
 
-  // ============ RENDER SCREEN ============
-
-  const renderScreen = () => {
-    switch (currentScreen) {
-      case 'welcome':
-        return <WelcomeScreen onStart={startRegistration} onLogin={handleLogin} />;
-
-      case 'register':
-        return (
-          <RegistrationLayout
-            step={registrationStep}
-            totalSteps={4}
-            onBack={handleBackStep}
-          >
-            {renderRegistrationStep()}
-          </RegistrationLayout>
-        );
-
-      case 'home':
-        return (
-          <HomeScreen
-            onEventClick={handleEventClick}
-            onCreateEvent={handleCreateEvent}
-            onScanClick={handleScanQR}
-          />
-        );
-
-      case 'eventDetail':
-        return (
-          <EventDetailPage
-            event={currentRoute.data?.event}
-            onBack={navigateBack}
-            onCreateEvent={handleCreateEvent}
-            onScanClick={handleScanQR}
-            onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
-          />
-        );
-
-      case 'createEvent':
-        return (
-          <CreateEvent
-            onBack={navigateBack}
-            onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
-            onEventCreated={handleCreateEventComplete}
-            onScanClick={handleScanQR}
-          />
-        );
-
-      case 'thanksCard':
-        return (
-          <ThanksCard
-            onSubmit={handleThanksCardSubmit}
-            onSkip={handleThanksCardSkip}
-            onBack={navigateBack}
-            onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
-            onCreateEvent={handleCreateEvent}
-            onScanClick={handleScanQR}
-          />
-        );
-
-      case 'thanksCardReveal':
-        return (
-          <ThanksCardReveal
-            cardData={currentRoute.data?.cardData}
-            onClose={handleThanksCardRevealClose}
-          />
-        );
-
-      case 'eventShare':
-        return (
-          <EventShareScreen
-            eventData={currentRoute.data?.eventData}
-            onBack={navigateBack}
-            onComplete={handleEventShareComplete}
-            onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
-            onCreateEvent={handleCreateEvent}
-            onScanClick={handleScanQR}
-          />
-        );
-
-      case 'eventDetailCompleted':
-        return (
-          <EventDetailCompleted
-            event={currentRoute.data?.eventData}
-            onBack={() => setNavigationStack([{ screen: 'home', data: null }])}
-            onShowQR={handleShowQRFromEventDetail}
-            onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
-            onCreateEvent={handleCreateEvent}
-            onScanClick={handleScanQR}
-          />
-        );
-
-      case 'scanQR':
-        return (
-          <ScanQRScreen
-            onBack={navigateBack}
-            onScanSuccess={handleScanSuccess}
-            onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
-            onCreateEvent={handleCreateEvent}
-          />
-        );
-
-      default:
-        return <WelcomeScreen onStart={startRegistration} onLogin={handleLogin} />;
-    }
-  };
-
   return (
-    <div className="bg-[#09090b] min-h-screen text-white font-sans flex justify-center">
-      {/* Mobile Container */}
-      <div className="w-full max-w-md bg-[#faf9f9] min-h-screen relative shadow-2xl overflow-hidden scroll-smooth">
-        {renderScreen()}
-      </div>
-    </div>
+    <RegistrationLayout
+      step={currentStep}
+      totalSteps={4}
+      onBack={handleBackStep}
+    >
+      {renderStep()}
+    </RegistrationLayout>
   );
 }
 
