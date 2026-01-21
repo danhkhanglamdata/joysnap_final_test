@@ -290,10 +290,11 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                 <EventComments onBack={() => setShowComments(false)} />
             )}
             <TabBar
-                activeTab="none"
+                activeTab="home"
                 onCreateEvent={onCreateEvent}
                 onScanClick={onScanClick}
                 onHomeClick={onHomeClick}
+                onProfileClick={() => navigate('/profile')}
             />
         </div>
     );
