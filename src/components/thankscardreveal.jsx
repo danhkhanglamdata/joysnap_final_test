@@ -63,18 +63,20 @@ const ThanksCardReveal = ({ cardData, onClose }) => {
                                 backgroundSize: 'cover'
                             }}
                         >
-                            <div className="absolute inset-0 flex flex-col items-center justify-start p-3 pt-6">
-                                {/* Ảnh user - cùng style với ThanksCard */}
-                                {cardData?.imagePreview && (
-                                    <div className="w-[80%] mb-2 flex items-center justify-center" style={{ height: '35%' }}>
+                            <div className="absolute inset-0 flex flex-col items-center justify-start p-3 pt-5">
+                                {/* Vùng ảnh - Luôn giữ nguyên chiều cao để text ở vị trí cố định */}
+                                <div className="w-[80%] flex items-center justify-center" style={{ height: '28%', marginTop: '2px', marginBottom: '8px' }}>
+                                    {cardData?.imagePreview ? (
                                         <div className="w-full h-full rounded-lg overflow-hidden shadow-md bg-white">
                                             <img src={cardData.imagePreview} alt="User" className="w-full h-full object-cover" />
                                         </div>
-                                    </div>
-                                )}
+                                    ) : (
+                                        <div className="w-full h-full"></div>
+                                    )}
+                                </div>
 
-                                {/* Lời nhắn - cùng style với ThanksCard */}
-                                <div className="w-[80%] flex flex-col">
+                                {/* Lời nhắn - Vị trí cố định */}
+                                <div className="w-[80%] flex flex-col flex-1">
                                     <div className="w-full bg-transparent border border-gray-400/50 rounded-lg px-2.5 py-2">
                                         <p className="text-gray-800 text-[11px] leading-relaxed break-words">
                                             {cardData?.message || 'Cảm ơn bạn!'}
