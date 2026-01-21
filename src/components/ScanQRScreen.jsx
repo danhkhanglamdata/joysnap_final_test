@@ -1,44 +1,41 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { ChevronLeft, Camera, Image as ImageIcon, AlertCircle } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { ChevronLeft, Image as ImageIcon, AlertCircle } from 'lucide-react';
+import { Scanner } from '@yudiel/react-qr-scanner';
 import TabBar from './TabBar';
 
 /**
  * ScanQRScreen - Màn hình quét mã QR để tham gia event
  * Tính năng:
- * - Quét QR bằng camera (placeholder - cần library như react-qr-reader)
+ * - Quét QR bằng camera (sử dụng @yudiel/react-qr-scanner)
  * - Upload ảnh QR từ thư viện
  * - Hướng dẫn sử dụng
  */
 const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => {
-    const [isScanning, setIsScanning] = useState(true); // Bật camera ngay từ đầu
     const [error, setError] = useState('');
+    const [cameraError, setCameraError] = useState('');
     const fileInputRef = useRef(null);
 
-    // TODO: Backend integration - Xử lý kết quả scan
-    const handleScanResult = (result) => {
-        console.log('QR Code scanned:', result);
-        // Giả lập xử lý thành công
-        if (onScanSuccess) {
-            onScanSuccess(result);
+    // Xử lý kết quả scan từ camera
+    const handleScan = (result) => {
+        if (result && result.length > 0) {
+            const qrData = result[0].rawValue;
+            console.log('QR Code scanned:', qrData);
+
+            // TODO: Backend integration - Validate QR code
+            if (onScanSuccess) {
+                onScanSuccess(qrData);
+            }
         }
     };
 
-    // Tự động bật camera khi component mount
-    useEffect(() => {
-        setIsScanning(true);
-        // TODO: Implement camera scanning với library như react-qr-reader
-        // Tạm thời giả lập sau 3s
-        const timer = setTimeout(() => {
-            const mockQRData = 'https://joysnap.app/join/abc123';
-            handleScanResult(mockQRData);
-            setIsScanning(false);
-        }, 3000);
-
-        return () => clearTimeout(timer);
-    }, []);
+    // Xử lý lỗi camera
+    const handleError = (error) => {
+        console.error('Camera error:', error);
+        setCameraError('Không thể truy cập camera. Vui lòng cho phép quyền truy cập camera.');
+    };
 
     // Xử lý chọn ảnh từ thư viện
-    const handleImageUpload = (event) => {
+    const handleImageUpload = async (event) => {
         const file = event.target.files[0];
         if (!file) return;
 
@@ -50,9 +47,9 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
         }
 
         // TODO: Backend integration - Decode QR từ ảnh
-        // Tạm thời giả lập thành công
-        const mockQRData = 'https://joysnap.app/join/abc123';
-        handleScanResult(mockQRData);
+        // Hiện tại chưa support scan từ ảnh, sẽ thêm sau
+        setError('Chức năng quét từ ảnh đang được phát triển. Vui lòng sử dụng camera.');
+        setTimeout(() => setError(''), 3000);
     };
 
     return (
@@ -79,42 +76,63 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
                 <div className="w-full max-w-sm flex flex-col items-center">
 
                     {/* Hướng dẫn */}
-                    <div className="text-center mb-6">
+                    <div className="text-center mb-4">
                         <p className="text-gray-600 text-sm leading-relaxed">
                             Quét mã QR để tham gia sự kiện và chia sẻ khoảnh khắc cùng mọi người
                         </p>
                     </div>
 
-                    {/* Camera Viewfinder - Khung quét QR */}
+                    {/* Camera Scanner */}
                     <div className="relative w-full max-w-[280px] mb-6" style={{ aspectRatio: '1/1' }}>
-                        {/* Background gradient */}
-                        <div className="absolute inset-0 bg-gradient-to-br from-orange-50 to-red-50 rounded-3xl"></div>
+                        {/* Scanner Component */}
+                        <div className="absolute inset-0 rounded-3xl overflow-hidden">
+                            <Scanner
+                                onScan={handleScan}
+                                onError={handleError}
+                                constraints={{
+                                    facingMode: 'environment' // Camera sau
+                                }}
+                                styles={{
+                                    container: {
+                                        width: '100%',
+                                        height: '100%',
+                                    },
+                                    video: {
+                                        width: '100%',
+                                        height: '100%',
+                                        objectFit: 'cover',
+                                    }
+                                }}
+                                components={{
+                                    audio: false,
+                                    torch: false
+                                }}
+                            />
+                        </div>
 
-                        {/* Scanning frame */}
-                        <div className="absolute inset-4 border-4 border-[#ff5722] rounded-2xl flex items-center justify-center">
-                            {isScanning ? (
-                                <div className="flex flex-col items-center gap-3">
-                                    <div className="w-16 h-16 border-4 border-[#ff5722] border-t-transparent rounded-full animate-spin"></div>
-                                    <p className="text-[#ff5722] text-sm font-medium">Đang quét...</p>
-                                </div>
-                            ) : (
-                                <button
-                                    onClick={handleStartCamera}
-                                    className="flex flex-col items-center gap-3 hover:scale-105 transition-transform active:scale-95"
-                                >
-                                    <div className="w-20 h-20 bg-[#ff5722] rounded-full flex items-center justify-center shadow-lg shadow-orange-500/30">
-                                        <Camera className="w-10 h-10 text-white" strokeWidth={2} />
-                                    </div>
-                                    <p className="text-gray-700 text-sm font-medium">Bấm để quét</p>
-                                </button>
-                            )}
+                        {/* Scanning overlay frame */}
+                        <div className="absolute inset-4 border-4 border-[#ff5722] rounded-2xl pointer-events-none">
+                            {/* Animated scanning line */}
+                            <div className="absolute inset-0 flex items-center justify-center">
+                                <div className="w-full h-0.5 bg-[#ff5722] shadow-lg shadow-orange-500/50 animate-pulse"></div>
+                            </div>
                         </div>
 
                         {/* Corner decorations */}
-                        <div className="absolute top-3 left-3 w-6 h-6 border-t-4 border-l-4 border-[#ff5722] rounded-tl-xl"></div>
-                        <div className="absolute top-3 right-3 w-6 h-6 border-t-4 border-r-4 border-[#ff5722] rounded-tr-xl"></div>
-                        <div className="absolute bottom-3 left-3 w-6 h-6 border-b-4 border-l-4 border-[#ff5722] rounded-bl-xl"></div>
-                        <div className="absolute bottom-3 right-3 w-6 h-6 border-b-4 border-r-4 border-[#ff5722] rounded-br-xl"></div>
+                        <div className="absolute top-3 left-3 w-6 h-6 border-t-4 border-l-4 border-[#ff5722] rounded-tl-xl pointer-events-none"></div>
+                        <div className="absolute top-3 right-3 w-6 h-6 border-t-4 border-r-4 border-[#ff5722] rounded-tr-xl pointer-events-none"></div>
+                        <div className="absolute bottom-3 left-3 w-6 h-6 border-b-4 border-l-4 border-[#ff5722] rounded-bl-xl pointer-events-none"></div>
+                        <div className="absolute bottom-3 right-3 w-6 h-6 border-b-4 border-r-4 border-[#ff5722] rounded-br-xl pointer-events-none"></div>
+
+                        {/* Camera Error Overlay */}
+                        {cameraError && (
+                            <div className="absolute inset-0 bg-black/80 rounded-3xl flex items-center justify-center p-4">
+                                <div className="text-center">
+                                    <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-2" />
+                                    <p className="text-white text-sm">{cameraError}</p>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     {/* Divider */}
