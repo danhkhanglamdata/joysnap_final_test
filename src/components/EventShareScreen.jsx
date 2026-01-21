@@ -13,7 +13,7 @@ import TabBar from './TabBar';
  * - Tất cả trên 1 màn hình không cần scroll
  */
 
-const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreateEvent }) => {
+const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreateEvent, onScanClick }) => {
     const [copied, setCopied] = useState(false);
     const [showInstructions, setShowInstructions] = useState(false);
     const qrRef = useRef(null);
@@ -190,6 +190,7 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
             <TabBar
                 onHomeClick={onHomeClick || onComplete}
                 onCreateEvent={onCreateEvent}
+                onScanClick={onScanClick}
                 activeTab="share"
             />
 

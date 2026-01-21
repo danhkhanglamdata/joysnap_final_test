@@ -17,7 +17,7 @@ import TabBar from './TabBar';
  * @param {Function} onHomeClick - Callback khi nhấn icon Home để về trang feed
  * @param {Function} onEventCreated - Callback khi tạo event thành công (điều hướng tới ThanksCard)
  */
-const CreateEvent = ({ onBack, onHomeClick, onEventCreated }) => {
+const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
     // ============ STATE MANAGEMENT ============
 
     // State lưu chế độ riêng tư: 'public' (công khai) hoặc 'private' (riêng tư)
@@ -424,9 +424,21 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated }) => {
             // Tạm thời: Giả lập API call thành công
             await new Promise(resolve => setTimeout(resolve, 1000)); // Delay 1s
 
+            // TODO: Backend integration - Comment để dùng sau khi có backend
+            // const eventData = {
+            //     title: title,
+            //     description: description,
+            //     date: date,
+            //     time: time,
+            //     privacy: privacy,
+            //     category: category,
+            //     images: selectedImages.length > 0 ? selectedImages.map(img => img.preview) : null,
+            //     shortCode: Math.random().toString(36).substring(2, 12),
+            // };
+
             // Điều hướng tới ThanksCard nếu có callback, nếu không thì quay về
             if (onEventCreated) {
-                onEventCreated();
+                onEventCreated(); // Hiện tại không truyền data, sẽ dùng sample data ở màn hình cuối
             } else {
                 alert('Đăng thành công!');
                 onBack();
@@ -775,6 +787,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated }) => {
                 <TabBar
                     activeTab="create"
                     onHomeClick={onHomeClick}
+                    onScanClick={onScanClick}
                 />
             )}
 

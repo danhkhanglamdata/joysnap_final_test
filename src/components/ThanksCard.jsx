@@ -36,7 +36,7 @@ const TEMPLATES = [
     }
 ];
 
-const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent }) => {
+const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onScanClick }) => {
     const [selectedImage, setSelectedImage] = useState(null);
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
@@ -259,6 +259,7 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent }) =>
                 <TabBar
                     onHomeClick={onHomeClick}
                     onCreateEvent={onCreateEvent}
+                    onScanClick={onScanClick}
                     activeTab="create"
                 />
             )}

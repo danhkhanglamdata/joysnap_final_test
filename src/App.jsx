@@ -11,6 +11,8 @@ import CreateEvent from './components/CreateEvent';
 import ThanksCard from './components/ThanksCard';
 import ThanksCardReveal from './components/ThanksCardReveal';
 import EventShareScreen from './components/EventShareScreen';
+import EventDetailCompleted from './components/EventDetailCompleted';
+import ScanQRScreen from './components/ScanQRScreen';
 
 /**
  * App Component - Main application với navigation stack
@@ -120,7 +122,26 @@ function App() {
   };
 
   const handleEventShareComplete = () => {
-    // Hoàn tất chia sẻ, quay về home
+    // Hoàn tất chia sẻ, chuyển sang màn hình EventDetailCompleted
+    // TODO: Backend integration - Sẽ truyền eventData khi có backend
+    navigateTo('eventDetailCompleted');
+  };
+
+  const handleShowQRFromEventDetail = () => {
+    // Từ EventDetailCompleted quay lại EventShareScreen
+    // TODO: Backend integration - Sẽ truyền eventData khi có backend
+    navigateTo('eventShare');
+  };
+
+  const handleScanQR = () => {
+    // Navigate to scan QR screen
+    navigateTo('scanQR');
+  };
+
+  const handleScanSuccess = (qrData) => {
+    // TODO: Backend integration - Xử lý kết quả scan QR
+    console.log('QR scanned:', qrData);
+    // Tạm thời chuyển về home
     setNavigationStack([{ screen: 'home', data: null }]);
   };
 
@@ -188,6 +209,7 @@ function App() {
           <HomeScreen
             onEventClick={handleEventClick}
             onCreateEvent={handleCreateEvent}
+            onScanClick={handleScanQR}
           />
         );
 
@@ -197,6 +219,7 @@ function App() {
             event={currentRoute.data?.event}
             onBack={navigateBack}
             onCreateEvent={handleCreateEvent}
+            onScanClick={handleScanQR}
             onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
           />
         );
@@ -207,6 +230,7 @@ function App() {
             onBack={navigateBack}
             onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
             onEventCreated={handleCreateEventComplete}
+            onScanClick={handleScanQR}
           />
         );
 
@@ -218,6 +242,7 @@ function App() {
             onBack={navigateBack}
             onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
             onCreateEvent={handleCreateEvent}
+            onScanClick={handleScanQR}
           />
         );
 
@@ -235,6 +260,29 @@ function App() {
             eventData={currentRoute.data?.eventData}
             onBack={navigateBack}
             onComplete={handleEventShareComplete}
+            onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
+            onCreateEvent={handleCreateEvent}
+            onScanClick={handleScanQR}
+          />
+        );
+
+      case 'eventDetailCompleted':
+        return (
+          <EventDetailCompleted
+            event={currentRoute.data?.eventData}
+            onBack={() => setNavigationStack([{ screen: 'home', data: null }])}
+            onShowQR={handleShowQRFromEventDetail}
+            onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
+            onCreateEvent={handleCreateEvent}
+            onScanClick={handleScanQR}
+          />
+        );
+
+      case 'scanQR':
+        return (
+          <ScanQRScreen
+            onBack={navigateBack}
+            onScanSuccess={handleScanSuccess}
             onHomeClick={() => setNavigationStack([{ screen: 'home', data: null }])}
             onCreateEvent={handleCreateEvent}
           />

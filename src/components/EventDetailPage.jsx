@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from './TabBar';
 import EventComments from './EventComments';
 
-const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick }) => {
+const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClick }) => {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [[page, direction], setPage] = useState([0, 0]);
     const [isExpanded, setIsExpanded] = useState(false);
@@ -290,6 +290,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick }) => {
             <TabBar
                 activeTab="none"
                 onCreateEvent={onCreateEvent}
+                onScanClick={onScanClick}
                 onHomeClick={onHomeClick}
             />
         </div>

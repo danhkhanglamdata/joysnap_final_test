@@ -3,7 +3,7 @@ import TabBar from './TabBar';
 import EventCard from './EventCard';
 import { Bell, Image as ImageIcon, FileVideo } from 'lucide-react';
 
-const HomeScreen = ({ onEventClick, onCreateEvent }) => {
+const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
     // Mock Data with various image sizes
     const events = [
         {
@@ -300,6 +300,7 @@ const HomeScreen = ({ onEventClick, onCreateEvent }) => {
             <TabBar
                 activeTab="home"
                 onCreateEvent={onCreateEvent}
+                onScanClick={onScanClick}
                 onHomeClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             />
         </div>
