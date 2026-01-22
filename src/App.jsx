@@ -26,6 +26,7 @@ import EventDetailCompleted from './components/EventDetailCompleted';
 import ScanQRScreen from './components/ScanQRScreen';
 import ProfileScreen from './components/ProfileScreen';
 import ShareCommentPage from './components/ShareCommentPage';
+import SettingsScreen from './components/SettingsScreen';
 
 // ============ PWA COMPONENTS ============
 import OfflineIndicator from './components/OfflineIndicator';
@@ -315,7 +316,7 @@ function App() {
                     }
                   />
 
-                  {/* 
+                  {/*
                   SHARE COMMENT - Guest comment/share page
                   Path: /event/share-comment
                   For guests to share emotions/comments about event
@@ -327,6 +328,16 @@ function App() {
                         onBack={() => navigate(-1)}
                       />
                     }
+                  />
+
+                  {/*
+                  SETTINGS SCREEN - App settings
+                  Path: /settings
+                  User settings, language, terms, logout
+                */}
+                  <Route
+                    path="/settings"
+                    element={<SettingsScreen />}
                   />
                 </Routes>
 

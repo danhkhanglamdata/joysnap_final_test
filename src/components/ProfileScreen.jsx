@@ -81,7 +81,10 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
                         <ChevronLeft className="w-6 h-6 text-gray-900" />
                     </button>
                     <h1 className="text-base font-bold text-gray-900">Trang Cá Nhân</h1>
-                    <button className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-all">
+                    <button
+                        onClick={() => navigate('/settings')}
+                        className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-all"
+                    >
                         <Settings className="w-5 h-5 text-gray-900" />
                     </button>
                 </div>
