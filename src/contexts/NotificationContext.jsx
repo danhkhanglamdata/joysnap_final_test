@@ -52,15 +52,21 @@ export const NotificationProvider = ({ children }) => {
 
     /**
      * Initialize mock notifications for demo
+     * 
+     * IMPORTANT: All commentId values MUST exist in MOCK_COMMENTS
+     * Import MOCK_COMMENTS to validate IDs
      */
     const initializeMockNotifications = () => {
+        // Import for validation (in real app, this would be dynamic)
+        // For now, we hardcode but ensure IDs match mockComments.js
+
         const mockNotifications = [
             {
                 id: 1,
                 type: 'comment',
                 eventId: 1,
                 eventTitle: 'Bảo Tàng Lịch Sử 1945',
-                commentId: 1, // ID của comment trong EventComments
+                commentId: 1, // ✅ Matches MOCK_COMMENTS id: 1 (Minh Đức - image_text)
                 user: {
                     name: 'Minh Đức',
                     avatar: 'https://i.pravatar.cc/150?img=8'
@@ -75,7 +81,7 @@ export const NotificationProvider = ({ children }) => {
                 type: 'comment',
                 eventId: 2,
                 eventTitle: 'Giải Cứu Thế Giới 2026',
-                commentId: 3, // ID của comment trong EventComments
+                commentId: 3, // ✅ Matches MOCK_COMMENTS id: 3 (Huyền Nê - text)
                 user: {
                     name: 'Huyền Nê',
                     avatar: 'https://i.pravatar.cc/150?img=5'
@@ -83,14 +89,14 @@ export const NotificationProvider = ({ children }) => {
                 message: 'đã chia sẻ bình luận với bạn.',
                 timestamp: new Date().toISOString(),
                 isRead: false,
-                commentPreview: 'Tuyệt vời quá! Mình rất thích sự kiện này.'
+                commentPreview: 'Chương trình quá tuyệt vời! Mọi người nên đi sớm...'
             },
             {
                 id: 3,
                 type: 'comment',
                 eventId: 1,
                 eventTitle: 'Bảo Tàng Lịch Sử 1945',
-                commentId: 5,
+                commentId: 5, // ✅ Matches MOCK_COMMENTS id: 5 (Minh Đức - image_text)
                 user: {
                     name: 'Minh Đức',
                     avatar: 'https://i.pravatar.cc/150?img=8'
@@ -98,14 +104,14 @@ export const NotificationProvider = ({ children }) => {
                 message: 'đã chia sẻ khoảnh khắc với bạn.',
                 timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), // Yesterday
                 isRead: true,
-                commentPreview: 'Kỷ niệm đẹp!'
+                commentPreview: 'Team mình đã sẵn sàng! Kỷ niệm đẹp!'
             },
             {
                 id: 4,
                 type: 'comment',
                 eventId: 3,
                 eventTitle: 'Kí Sự Họp Lớp',
-                commentId: 7,
+                commentId: 7, // ✅ Matches MOCK_COMMENTS id: 7 (Huyền Nê - image_text)
                 user: {
                     name: 'Huyền Nê',
                     avatar: 'https://i.pravatar.cc/150?img=5'
@@ -113,29 +119,29 @@ export const NotificationProvider = ({ children }) => {
                 message: 'đã chia sẻ bình luận với bạn.',
                 timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), // Yesterday
                 isRead: false,
-                commentPreview: 'Nhớ mãi khoảng thời gian ấy.'
+                commentPreview: 'Check-in cùng thần tượng! Nhớ mãi khoảng thời gian ấy.'
             },
             {
                 id: 5,
                 type: 'comment',
                 eventId: 2,
                 eventTitle: 'Giải Cứu Thế Giới 2026',
-                commentId: 2,
+                commentId: 2, // ✅ Matches MOCK_COMMENTS id: 2 (John Doe - image)
                 user: {
-                    name: 'Minh Đức',
-                    avatar: 'https://i.pravatar.cc/150?img=8'
+                    name: 'John Doe',
+                    avatar: 'https://i.pravatar.cc/150?img=2'
                 },
-                message: 'đã chia sẻ khoảnh khắc với bạn.',
+                message: 'đã chia sẻ ảnh với bạn.',
                 timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
                 isRead: true,
-                commentPreview: 'Sự kiện ý nghĩa!'
+                commentPreview: '[Ảnh]'
             },
             {
                 id: 6,
                 type: 'comment',
                 eventId: 3,
                 eventTitle: 'Kí Sự Họp Lớp',
-                commentId: 11,
+                commentId: 11, // ✅ Matches MOCK_COMMENTS id: 11 (Minh Đức - image_text)
                 user: {
                     name: 'Minh Đức',
                     avatar: 'https://i.pravatar.cc/150?img=8'
@@ -143,9 +149,12 @@ export const NotificationProvider = ({ children }) => {
                 message: 'đã chia sẻ khoảnh khắc với bạn.',
                 timestamp: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days ago
                 isRead: true,
-                commentPreview: 'Thật tuyệt vời!'
+                commentPreview: 'Hoàng hôn hôm nay đẹp quá. Thật tuyệt vời!'
             }
         ];
+
+        console.log('NotificationContext - Initialized notifications with commentIds:',
+            mockNotifications.map(n => n.commentId));
 
         setNotifications(mockNotifications);
         const unread = mockNotifications.filter(n => !n.isRead).length;

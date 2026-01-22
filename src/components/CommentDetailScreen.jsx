@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import CommentDetailView from './CommentDetailView';
+import { MOCK_COMMENTS } from '../data/mockComments';
 
 /**
  * CommentDetailScreen - Standalone screen for viewing comment detail
@@ -8,98 +9,13 @@ import CommentDetailView from './CommentDetailView';
  * Route: /comment/:commentId
  *
  * Features:
- * - Loads comment by ID from MOCK_COMMENTS
+ * - Loads comment by ID from centralized MOCK_COMMENTS
  * - Displays CommentDetailView full screen
  * - Navigate between comments with swipe
  * - Back button returns to notification or previous screen
+ * 
+ * DATA SOURCE: src/data/mockComments.js (centralized)
  */
-
-// Import MOCK_COMMENTS from EventComments (we'll need to export it)
-const MOCK_COMMENTS = [
-    {
-        id: 1,
-        type: 'image_text',
-        content: 'Rất đẹp, tôi rất thích! very good. Tôi sẽ tham gia.',
-        mediaUrl: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?q=80&w=600&auto=format&fit=crop',
-        user: { name: 'Misapprehend...', avatar: 'https://i.pravatar.cc/150?img=1' }
-    },
-    {
-        id: 2,
-        type: 'image',
-        content: null,
-        mediaUrl: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=600&auto=format&fit=crop',
-        user: { name: 'John Doe', avatar: 'https://i.pravatar.cc/150?img=2' }
-    },
-    {
-        id: 3,
-        type: 'text',
-        content: 'Chương trình quá tuyệt vời! Mọi người nên đi sớm để check-in nhé, đông lắm đó. Hẹn gặp mọi người ở cổng chính nhé! ❤️',
-        user: { name: 'Alice Nguyen', avatar: 'https://i.pravatar.cc/150?img=3' }
-    },
-    {
-        id: 4,
-        type: 'video_text',
-        content: 'Không khí sôi động quá nè các bác ơi! 🎵',
-        mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-cheering-crowd-at-a-concert-4573-large.mp4',
-        thumbnailUrl: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?q=80&w=600&auto=format&fit=crop',
-        user: { name: 'Music Lover', avatar: 'https://i.pravatar.cc/150?img=4' }
-    },
-    {
-        id: 5,
-        type: 'image_text',
-        content: 'Team mình đã sẵn sàng! 🏃‍♂️',
-        mediaUrl: 'https://images.unsplash.com/photo-1480099225005-2513f8946dc6?q=80&w=600&auto=format&fit=crop',
-        user: { name: 'Runner Group', avatar: 'https://i.pravatar.cc/150?img=5' }
-    },
-    {
-        id: 6,
-        type: 'text',
-        content: 'Vé mua ở đâu vậy mọi người? Có ai pass lại không?',
-        user: { name: 'Hỏi Dạo', avatar: 'https://i.pravatar.cc/150?img=6' }
-    },
-    {
-        id: 7,
-        type: 'image_text',
-        content: 'Check-in cùng thần tượng! 😍',
-        mediaUrl: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?q=80&w=600&auto=format&fit=crop',
-        user: { name: 'Fan Girl', avatar: 'https://i.pravatar.cc/150?img=7' }
-    },
-    {
-        id: 8,
-        type: 'image',
-        content: null,
-        mediaUrl: 'https://images.unsplash.com/photo-1514525253440-b393452e8d03?q=80&w=600&auto=format&fit=crop',
-        user: { name: 'Photographer', avatar: 'https://i.pravatar.cc/150?img=8' }
-    },
-    {
-        id: 9,
-        type: 'text',
-        content: 'Tuyệt vời!!!',
-        user: { name: 'Shorty', avatar: 'https://i.pravatar.cc/150?img=9' }
-    },
-    {
-        id: 10,
-        type: 'video',
-        content: null,
-        mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-people-dancing-at-a-party-4231-large.mp4',
-        thumbnailUrl: 'https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?q=80&w=600&auto=format&fit=crop',
-        user: { name: 'Party Boy', avatar: 'https://i.pravatar.cc/150?img=10' }
-    },
-    {
-        id: 11,
-        type: 'image_text',
-        content: 'Hoàng hôn hôm nay đẹp quá.',
-        mediaUrl: 'https://images.unsplash.com/photo-1616036740257-9449ea1f6605?q=80&w=600&auto=format&fit=crop',
-        user: { name: 'Sunset Hunter', avatar: 'https://i.pravatar.cc/150?img=11' }
-    },
-    {
-        id: 12,
-        type: 'gif_text',
-        content: 'Hóng quá đi mất!!',
-        mediaUrl: 'https://media.giphy.com/media/oF5oUYTOhvFnO/giphy.gif',
-        user: { name: 'Gif Master', avatar: 'https://i.pravatar.cc/150?img=12' }
-    }
-];
 
 const CommentDetailScreen = () => {
     const { commentId } = useParams();
@@ -133,16 +49,22 @@ const CommentDetailScreen = () => {
     }, [commentId, navigate]);
 
     /**
-     * Handle close - go back to notifications screen
+     * Handle close - go back to previous screen
+     * 
+     * IMPORTANT: Use navigate(-1) instead of navigate('/notifications')
+     * to avoid creating duplicate history entries.
+     * 
+     * This ensures proper back button behavior:
+     * Home → Notifications → Comment → Back → Notifications → Back → Home ✅
      */
     const handleClose = () => {
         console.log('CommentDetailScreen - handleClose called');
         console.log('CommentDetailScreen - Current location:', window.location.pathname);
-        console.log('CommentDetailScreen - Navigating to /notifications');
+        console.log('CommentDetailScreen - Navigating back with navigate(-1)');
 
-        // Navigate back to notifications
-        // Use replace: false to add to history
-        navigate('/notifications', { replace: false });
+        // Use browser back to return to previous screen
+        // This maintains proper history stack
+        navigate(-1);
     };
 
     /**
