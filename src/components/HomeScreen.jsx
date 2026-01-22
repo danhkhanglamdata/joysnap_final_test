@@ -1,9 +1,13 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import TabBar from './TabBar';
 import EventCard from './EventCard';
 import { Bell, Image as ImageIcon, FileVideo } from 'lucide-react';
+import { useNotifications } from '../hooks/useNotifications';
 
 const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
+    const navigate = useNavigate();
+    const { unreadCount } = useNotifications();
     // Mock Data with various image sizes
     const events = [
         {
@@ -236,8 +240,19 @@ const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
                 <div className="flex justify-between items-center mb-4 sm:mb-6">
                     <img src="/logo.png" alt="joySnap" className="h-10 sm:h-12 object-contain" />
                     <div className="flex items-center gap-2 sm:gap-3">
-                        <button className="p-1.5 sm:p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors">
+                        <button
+                            onClick={() => navigate('/notifications')}
+                            className="relative p-1.5 sm:p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors"
+                        >
                             <Bell className="w-5 h-5 sm:w-5 sm:h-5 text-gray-600" />
+                            {/* Unread Badge */}
+                            {unreadCount > 0 && (
+                                <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#ff5722] rounded-full flex items-center justify-center">
+                                    <span className="text-[9px] font-bold text-white">
+                                        {unreadCount > 9 ? '9+' : unreadCount}
+                                    </span>
+                                </span>
+                            )}
                         </button>
                     </div>
                 </div>

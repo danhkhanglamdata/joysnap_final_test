@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ChevronLeft, Image as ImageIcon, FileVideo, Play, MessageCircle, Heart, MoreHorizontal } from 'lucide-react';
 import { motion } from 'framer-motion';
 import CommentDetailView from './CommentDetailView';
@@ -359,8 +360,35 @@ const MasonryCard = ({ item, onClick }) => {
 };
 
 const EventComments = ({ onBack }) => {
+    const location = useLocation();
+
     // State cho comment được chọn để xem chi tiết
     const [selectedComment, setSelectedComment] = useState(null);
+
+    // Auto-open comment detail view if commentId provided from notification
+    useEffect(() => {
+        const { commentId, fromNotification } = location.state || {};
+
+        console.log('EventComments - location.state:', location.state);
+        console.log('EventComments - fromNotification:', fromNotification);
+        console.log('EventComments - commentId:', commentId);
+
+        if (fromNotification && commentId) {
+            // Find comment by ID
+            const comment = MOCK_COMMENTS.find(c => c.id === commentId);
+            console.log('EventComments - Found comment:', comment);
+
+            if (comment) {
+                // Delay to ensure UI is ready
+                setTimeout(() => {
+                    console.log('EventComments - Opening CommentDetailView');
+                    setSelectedComment(comment);
+                }, 300); // Increased delay to 300ms
+            } else {
+                console.error('EventComments - Comment not found with ID:', commentId);
+            }
+        }
+    }, [location]);
 
     // Scroll to top khi component mount
     useEffect(() => {

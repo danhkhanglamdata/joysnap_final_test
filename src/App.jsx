@@ -5,6 +5,7 @@ import { Routes, Route, useNavigate, useLocation, useParams } from 'react-router
 import { AuthProvider } from './contexts/AuthContext';
 import { EventProvider } from './contexts/EventContext';
 import { UIProvider } from './contexts/UIContext';
+import { NotificationProvider } from './contexts/NotificationContext';
 
 // ============ ERROR BOUNDARY ============
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -27,6 +28,9 @@ import ScanQRScreen from './components/ScanQRScreen';
 import ProfileScreen from './components/ProfileScreen';
 import ShareCommentPage from './components/ShareCommentPage';
 import SettingsScreen from './components/SettingsScreen';
+import NotificationScreen from './components/NotificationScreen';
+import EventComments from './components/EventComments';
+import CommentDetailScreen from './components/CommentDetailScreen';
 
 // ============ PWA COMPONENTS ============
 import OfflineIndicator from './components/OfflineIndicator';
@@ -98,7 +102,8 @@ function App() {
       <AuthProvider>
         <EventProvider>
           <UIProvider>
-            <div className="bg-[#09090b] min-h-screen text-white font-sans flex justify-center">
+            <NotificationProvider>
+              <div className="bg-[#09090b] min-h-screen text-white font-sans flex justify-center">
               {/* Mobile Container - Max width 448px (md breakpoint) */}
               <div className="w-full max-w-md bg-[#faf9f9] min-h-screen relative shadow-2xl overflow-hidden scroll-smooth">
 
@@ -339,6 +344,48 @@ function App() {
                     path="/settings"
                     element={<SettingsScreen />}
                   />
+
+                  {/*
+                  NOTIFICATION SCREEN - Notifications list
+                  Path: /notifications
+                  Shows all notifications grouped by time
+                */}
+                  <Route
+                    path="/notifications"
+                    element={
+                      <NotificationScreen
+                        onHomeClick={() => navigate('/home')}
+                        onCreateEvent={() => navigate('/event/create')}
+                        onScanClick={() => navigate('/scan')}
+                      />
+                    }
+                  />
+
+                  {/*
+                  EVENT COMMENTS - Comments list for an event
+                  Path: /event/comments
+                  Displays all comments in masonry layout
+                  Can open specific comment detail if commentId provided
+                */}
+                  <Route
+                    path="/event/comments"
+                    element={
+                      <EventComments
+                        onBack={() => navigate(-1)}
+                      />
+                    }
+                  />
+
+                  {/*
+                  COMMENT DETAIL - Single comment detail view
+                  Path: /comment/:commentId
+                  Displays CommentDetailView full screen
+                  Direct access from notifications
+                */}
+                  <Route
+                    path="/comment/:commentId"
+                    element={<CommentDetailScreen />}
+                  />
                 </Routes>
 
                 {/* ============ PWA COMPONENTS ============ */}
@@ -351,6 +398,7 @@ function App() {
                 <UpdatePrompt />
               </div>
             </div>
+          </NotificationProvider>
           </UIProvider>
         </EventProvider>
       </AuthProvider>
