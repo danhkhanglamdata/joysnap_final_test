@@ -10,38 +10,41 @@ import { NotificationProvider } from './contexts/NotificationContext';
 // ============ ERROR BOUNDARY ============
 import { ErrorBoundary } from './components/ErrorBoundary';
 
-// ============ SCREEN COMPONENTS ============
-import HomeScreen from './components/HomeScreen';
-import WelcomeScreen from './components/WelcomeScreen';
-import RegistrationLayout from './components/RegistrationLayout';
-import StepEmail from './components/StepEmail';
-import StepName from './components/StepName';
-import StepDOB from './components/StepDOB';
-import StepPassword from './components/StepPassword';
-import EventDetailPage from './components/EventDetailPage';
-import CreateEvent from './components/CreateEvent';
-import ThanksCard from './components/ThanksCard';
-import ThanksCardReveal from './components/ThanksCardReveal';
-import EventShareScreen from './components/EventShareScreen';
-import EventDetailCompleted from './components/EventDetailCompleted';
-import ScanQRScreen from './components/ScanQRScreen';
-import ProfileScreen from './components/ProfileScreen';
-import ShareCommentPage from './components/ShareCommentPage';
-import SettingsScreen from './components/SettingsScreen';
-import NotificationScreen from './components/NotificationScreen';
-import EventComments from './components/EventComments';
-import CommentDetailScreen from './components/CommentDetailScreen';
+// ============ SCREEN COMPONENTS (Lazy Load) ============
+const HomeScreen = React.lazy(() => import('./components/HomeScreen'));
+const WelcomeScreen = React.lazy(() => import('./components/WelcomeScreen'));
+const RegistrationLayout = React.lazy(() => import('./components/RegistrationLayout'));
+const StepEmail = React.lazy(() => import('./components/StepEmail'));
+const StepName = React.lazy(() => import('./components/StepName'));
+const StepDOB = React.lazy(() => import('./components/StepDOB'));
+const StepPassword = React.lazy(() => import('./components/StepPassword'));
+const EventDetailPage = React.lazy(() => import('./components/EventDetailPage'));
+const CreateEvent = React.lazy(() => import('./components/CreateEvent'));
+const ThanksCard = React.lazy(() => import('./components/ThanksCard'));
+const ThanksCardReveal = React.lazy(() => import('./components/ThanksCardReveal'));
+const EventShareScreen = React.lazy(() => import('./components/EventShareScreen'));
+const EventDetailCompleted = React.lazy(() => import('./components/EventDetailCompleted'));
+const ScanQRScreen = React.lazy(() => import('./components/ScanQRScreen'));
+const ProfileScreen = React.lazy(() => import('./components/ProfileScreen'));
+const ShareCommentPage = React.lazy(() => import('./components/ShareCommentPage'));
+const SettingsScreen = React.lazy(() => import('./components/SettingsScreen'));
+const NotificationScreen = React.lazy(() => import('./components/NotificationScreen'));
+const EventComments = React.lazy(() => import('./components/EventComments'));
+const CommentDetailScreen = React.lazy(() => import('./components/CommentDetailScreen'));
+
+// ============ LOADING COMPONENT ============
+import LoadingScreen from './components/LoadingScreen';
 
 // ============ PWA COMPONENTS ============
 import OfflineIndicator from './components/OfflineIndicator';
 import InstallBanner from './components/InstallBanner';
 import UpdatePrompt from './components/UpdatePrompt';
 
-// ============ GUEST COMPONENTS ============
-import JoinEventScreen from './components/Guest/JoinEventScreen';
-import GuestEventDetail from './components/Guest/GuestEventDetail';
-import GuestSharePage from './components/Guest/GuestSharePage';
-import GuestHomeScreen from './components/Guest/GuestHomeScreen'; // NEW
+// ============ GUEST COMPONENTS (Lazy Load) ============
+const JoinEventScreen = React.lazy(() => import('./components/Guest/JoinEventScreen'));
+const GuestEventDetail = React.lazy(() => import('./components/Guest/GuestEventDetail'));
+const GuestSharePage = React.lazy(() => import('./components/Guest/GuestSharePage'));
+const GuestHomeScreen = React.lazy(() => import('./components/Guest/GuestHomeScreen'));
 
 /**
  * App Component - Main application với React Router DOM
@@ -123,292 +126,294 @@ function App() {
                 <div className="w-full max-w-md bg-[#faf9f9] min-h-screen relative shadow-2xl overflow-hidden scroll-smooth">
 
                   {/* ============ ROUTES DEFINITION ============ */}
-                  <Routes>
-                    {/* 
+                  <React.Suspense fallback={<LoadingScreen />}>
+                    <Routes>
+                      {/* 
                   WELCOME SCREEN - Landing page
                   Path: /
                   No authentication required
                 */}
-                    <Route
-                      path="/"
-                      element={
-                        <WelcomeScreen
-                          onStart={() => navigate('/register/1')}
-                          onLogin={() => navigate('/home')}
-                          onGuest={handleGuestEntry}
-                        />
-                      }
-                    />
+                      <Route
+                        path="/"
+                        element={
+                          <WelcomeScreen
+                            onStart={() => navigate('/register/1')}
+                            onLogin={() => navigate('/home')}
+                            onGuest={handleGuestEntry}
+                          />
+                        }
+                      />
 
-                    {/* 
+                      {/* 
                   REGISTRATION FLOW - 4 steps
                   Path: /register/:step (1-4)
                   Uses URL params để track current step
                 */}
-                    <Route
-                      path="/register/:step"
-                      element={<RegistrationRoute />}
-                    />
+                      <Route
+                        path="/register/:step"
+                        element={<RegistrationRoute />}
+                      />
 
-                    {/* 
+                      {/* 
                   HOME SCREEN - Main timeline
                   Path: /home
                   Shows list of events
                 */}
-                    <Route
-                      path="/home"
-                      element={
-                        <HomeScreen
-                          onEventClick={(event) => {
-                            // Save scroll position before navigating
-                            savedScrollPosition.current = window.scrollY;
-                            savedScrollPosition.eventId = event.id;
+                      <Route
+                        path="/home"
+                        element={
+                          <HomeScreen
+                            onEventClick={(event) => {
+                              // Save scroll position before navigating
+                              savedScrollPosition.current = window.scrollY;
+                              savedScrollPosition.eventId = event.id;
 
-                            // Navigate với event data qua state
-                            navigate(`/event/${event.id}`, { state: { event } });
-                          }}
-                          onCreateEvent={() => navigate('/event/create')}
-                          onScanClick={() => navigate('/scan')}
-                        />
-                      }
-                    />
+                              // Navigate với event data qua state
+                              navigate(`/event/${event.id}`, { state: { event } });
+                            }}
+                            onCreateEvent={() => navigate('/event/create')}
+                            onScanClick={() => navigate('/scan')}
+                          />
+                        }
+                      />
 
-                    {/* 
+                      {/* 
                   EVENT DETAIL - View single event
                   Path: /event/:eventId
                   Receives event data from location.state
                 */}
-                    <Route
-                      path="/event/:eventId"
-                      element={
-                        <EventDetailPage
-                          event={location.state?.event}
-                          onBack={() => navigate(-1)} // Browser back
-                          onCreateEvent={() => navigate('/event/create')}
-                          onScanClick={() => navigate('/scan')}
-                          onHomeClick={() => navigate('/home')}
-                        />
-                      }
-                    />
+                      <Route
+                        path="/event/:eventId"
+                        element={
+                          <EventDetailPage
+                            event={location.state?.event}
+                            onBack={() => navigate(-1)} // Browser back
+                            onCreateEvent={() => navigate('/event/create')}
+                            onScanClick={() => navigate('/scan')}
+                            onHomeClick={() => navigate('/home')}
+                          />
+                        }
+                      />
 
-                    {/* 
+                      {/* 
                   CREATE EVENT - Form to create new event
                   Path: /event/create
                 */}
-                    <Route
-                      path="/event/create"
-                      element={
-                        <CreateEvent
-                          onBack={() => navigate(-1)}
-                          onHomeClick={() => navigate('/home')}
-                          onEventCreated={(eventData) => {
-                            // After creating event, go to thanks card
-                            navigate('/event/thanks', { state: { eventData } });
-                          }}
-                          onScanClick={() => navigate('/scan')}
-                        />
-                      }
-                    />
+                      <Route
+                        path="/event/create"
+                        element={
+                          <CreateEvent
+                            onBack={() => navigate(-1)}
+                            onHomeClick={() => navigate('/home')}
+                            onEventCreated={(eventData) => {
+                              // After creating event, go to thanks card
+                              navigate('/event/thanks', { state: { eventData } });
+                            }}
+                            onScanClick={() => navigate('/scan')}
+                          />
+                        }
+                      />
 
-                    {/* 
+                      {/* 
                   THANKS CARD - Create thank you card after event creation
                   Path: /event/thanks
                 */}
-                    <Route
-                      path="/event/thanks"
-                      element={
-                        <ThanksCard
-                          onSubmit={(cardData) => {
-                            // Show card reveal animation
-                            navigate('/event/thanks/reveal', {
-                              state: {
-                                cardData,
-                                eventData: location.state?.eventData
-                              }
-                            });
-                          }}
-                          onSkip={() => {
-                            // Skip thanks card, go to share screen
-                            navigate('/event/share', {
-                              state: { eventData: location.state?.eventData }
-                            });
-                          }}
-                          onBack={() => navigate(-1)}
-                          onHomeClick={() => navigate('/home')}
-                          onCreateEvent={() => navigate('/event/create')}
-                          onScanClick={() => navigate('/scan')}
-                        />
-                      }
-                    />
+                      <Route
+                        path="/event/thanks"
+                        element={
+                          <ThanksCard
+                            onSubmit={(cardData) => {
+                              // Show card reveal animation
+                              navigate('/event/thanks/reveal', {
+                                state: {
+                                  cardData,
+                                  eventData: location.state?.eventData
+                                }
+                              });
+                            }}
+                            onSkip={() => {
+                              // Skip thanks card, go to share screen
+                              navigate('/event/share', {
+                                state: { eventData: location.state?.eventData }
+                              });
+                            }}
+                            onBack={() => navigate(-1)}
+                            onHomeClick={() => navigate('/home')}
+                            onCreateEvent={() => navigate('/event/create')}
+                            onScanClick={() => navigate('/scan')}
+                          />
+                        }
+                      />
 
-                    {/* 
+                      {/* 
                   THANKS CARD REVEAL - Flip animation for thanks card
                   Path: /event/thanks/reveal
                 */}
-                    <Route
-                      path="/event/thanks/reveal"
-                      element={
-                        <ThanksCardReveal
-                          cardData={location.state?.cardData}
-                          onClose={() => {
-                            // After viewing card, go to share screen
-                            navigate('/event/share', {
-                              state: { eventData: location.state?.eventData }
-                            });
-                          }}
-                        />
-                      }
-                    />
+                      <Route
+                        path="/event/thanks/reveal"
+                        element={
+                          <ThanksCardReveal
+                            cardData={location.state?.cardData}
+                            onClose={() => {
+                              // After viewing card, go to share screen
+                              navigate('/event/share', {
+                                state: { eventData: location.state?.eventData }
+                              });
+                            }}
+                          />
+                        }
+                      />
 
-                    {/* 
+                      {/* 
                   EVENT SHARE - Share event via QR/Link
                   Path: /event/share
                 */}
-                    <Route
-                      path="/event/share"
-                      element={
-                        <EventShareScreen
-                          eventData={location.state?.eventData}
-                          onBack={() => navigate(-1)}
-                          onComplete={() => navigate('/event/completed', {
-                            state: { eventData: location.state?.eventData }
-                          })}
-                          onHomeClick={() => navigate('/home')}
-                          onCreateEvent={() => navigate('/event/create')}
-                          onScanClick={() => navigate('/scan')}
-                        />
-                      }
-                    />
+                      <Route
+                        path="/event/share"
+                        element={
+                          <EventShareScreen
+                            eventData={location.state?.eventData}
+                            onBack={() => navigate(-1)}
+                            onComplete={() => navigate('/event/completed', {
+                              state: { eventData: location.state?.eventData }
+                            })}
+                            onHomeClick={() => navigate('/home')}
+                            onCreateEvent={() => navigate('/event/create')}
+                            onScanClick={() => navigate('/scan')}
+                          />
+                        }
+                      />
 
-                    {/* 
+                      {/* 
                   EVENT DETAIL COMPLETED - View event after creation
                   Path: /event/completed
                 */}
-                    <Route
-                      path="/event/completed"
-                      element={
-                        <EventDetailCompleted
-                          event={location.state?.eventData}
-                          onBack={() => navigate('/home')}
-                          onShowQR={() => navigate('/event/share', {
-                            state: { eventData: location.state?.eventData }
-                          })}
-                          onHomeClick={() => navigate('/home')}
-                          onCreateEvent={() => navigate('/event/create')}
-                          onScanClick={() => navigate('/scan')}
-                        />
-                      }
-                    />
+                      <Route
+                        path="/event/completed"
+                        element={
+                          <EventDetailCompleted
+                            event={location.state?.eventData}
+                            onBack={() => navigate('/home')}
+                            onShowQR={() => navigate('/event/share', {
+                              state: { eventData: location.state?.eventData }
+                            })}
+                            onHomeClick={() => navigate('/home')}
+                            onCreateEvent={() => navigate('/event/create')}
+                            onScanClick={() => navigate('/scan')}
+                          />
+                        }
+                      />
 
-                    {/* 
+                      {/* 
                   SCAN QR - Scan QR code to join event
                   Path: /scan
                 */}
-                    <Route
-                      path="/scan"
-                      element={
-                        <ScanQRScreen
-                          onBack={() => navigate(-1)}
-                          onScanSuccess={(qrData) => {
-                            // TODO: Backend integration - Parse QR and navigate to event
-                            console.log('QR scanned:', qrData);
-                            navigate('/home');
-                          }}
-                          onHomeClick={() => navigate('/home')}
-                          onCreateEvent={() => navigate('/event/create')}
-                        />
-                      }
-                    />
+                      <Route
+                        path="/scan"
+                        element={
+                          <ScanQRScreen
+                            onBack={() => navigate(-1)}
+                            onScanSuccess={(qrData) => {
+                              // TODO: Backend integration - Parse QR and navigate to event
+                              console.log('QR scanned:', qrData);
+                              navigate('/home');
+                            }}
+                            onHomeClick={() => navigate('/home')}
+                            onCreateEvent={() => navigate('/event/create')}
+                          />
+                        }
+                      />
 
-                    {/* 
+                      {/* 
                   PROFILE SCREEN - User profile
                   Path: /profile
                   Shows user info, avatar, and created events
                 */}
-                    <Route
-                      path="/profile"
-                      element={
-                        <ProfileScreen
-                          onBack={() => navigate(-1)}
-                          onHomeClick={() => navigate('/home')}
-                          onCreateEvent={() => navigate('/event/create')}
-                          onScanClick={() => navigate('/scan')}
-                        />
-                      }
-                    />
+                      <Route
+                        path="/profile"
+                        element={
+                          <ProfileScreen
+                            onBack={() => navigate(-1)}
+                            onHomeClick={() => navigate('/home')}
+                            onCreateEvent={() => navigate('/event/create')}
+                            onScanClick={() => navigate('/scan')}
+                          />
+                        }
+                      />
 
-                    {/*
+                      {/*
                   SHARE COMMENT - Guest comment/share page
                   Path: /event/share-comment
                   For guests to share emotions/comments about event
                 */}
-                    <Route
-                      path="/event/share-comment"
-                      element={
-                        <ShareCommentPage
-                          onBack={() => navigate(-1)}
-                        />
-                      }
-                    />
+                      <Route
+                        path="/event/share-comment"
+                        element={
+                          <ShareCommentPage
+                            onBack={() => navigate(-1)}
+                          />
+                        }
+                      />
 
-                    {/*
+                      {/*
                   SETTINGS SCREEN - App settings
                   Path: /settings
                   User settings, language, terms, logout
                 */}
-                    <Route
-                      path="/settings"
-                      element={<SettingsScreen />}
-                    />
+                      <Route
+                        path="/settings"
+                        element={<SettingsScreen />}
+                      />
 
-                    {/*
+                      {/*
                   NOTIFICATION SCREEN - Notifications list
                   Path: /notifications
                   Shows all notifications grouped by time
                 */}
-                    <Route
-                      path="/notifications"
-                      element={
-                        <NotificationScreen
-                          onHomeClick={() => navigate('/home')}
-                          onCreateEvent={() => navigate('/event/create')}
-                          onScanClick={() => navigate('/scan')}
-                        />
-                      }
-                    />
+                      <Route
+                        path="/notifications"
+                        element={
+                          <NotificationScreen
+                            onHomeClick={() => navigate('/home')}
+                            onCreateEvent={() => navigate('/event/create')}
+                            onScanClick={() => navigate('/scan')}
+                          />
+                        }
+                      />
 
-                    {/*
+                      {/*
                   EVENT COMMENTS - Comments list for an event
                   Path: /event/comments
                   Displays all comments in masonry layout
                   Can open specific comment detail if commentId provided
                 */}
-                    <Route
-                      path="/event/comments"
-                      element={
-                        <EventComments
-                          onBack={() => navigate(-1)}
-                        />
-                      }
-                    />
+                      <Route
+                        path="/event/comments"
+                        element={
+                          <EventComments
+                            onBack={() => navigate(-1)}
+                          />
+                        }
+                      />
 
-                    {/*
+                      {/*
                   COMMENT DETAIL - Single comment detail view
                   Path: /comment/:commentId
                   Displays CommentDetailView full screen
                   Direct access from notifications
                 */}
-                    <Route
-                      path="/comment/:commentId"
-                      element={<CommentDetailScreen />}
-                    />
+                      <Route
+                        path="/comment/:commentId"
+                        element={<CommentDetailScreen />}
+                      />
 
-                    {/* ============ GUEST ROUTES ============ */}
-                    <Route path="/guest/home" element={<GuestHomeScreen />} />
-                    <Route path="/join/:shortCode" element={<JoinEventScreen />} />
-                    <Route path="/guest/event/:eventId" element={<GuestEventDetail />} />
-                    <Route path="/guest/share-comment" element={<GuestSharePage />} />
-                  </Routes>
+                      {/* ============ GUEST ROUTES ============ */}
+                      <Route path="/guest/home" element={<GuestHomeScreen />} />
+                      <Route path="/join/:shortCode" element={<JoinEventScreen />} />
+                      <Route path="/guest/event/:eventId" element={<GuestEventDetail />} />
+                      <Route path="/guest/share-comment" element={<GuestSharePage />} />
+                    </Routes>
+                  </React.Suspense>
 
                   {/* ============ PWA COMPONENTS ============ */}
                   {/* 
