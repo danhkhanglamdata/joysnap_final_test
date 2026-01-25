@@ -1,39 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share, Image as ImageIcon, FileVideo } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from './TabBar';
 import EventComments from './EventComments';
-import { mockEvents } from '../data/mockEvents';
 
-const EventDetailPage = ({ event: propEvent, onBack, onCreateEvent, onHomeClick, onScanClick }) => {
+const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClick }) => {
     const navigate = useNavigate();
-    const { eventId } = useParams();
-    const [event, setEvent] = useState(propEvent || null);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [[page, direction], setPage] = useState([0, 0]);
     const [isExpanded, setIsExpanded] = useState(false);
     const [isTitleExpanded, setIsTitleExpanded] = useState(false);
     const [showComments, setShowComments] = useState(false);
-    const [loading, setLoading] = useState(!propEvent);
-
-    // Fetch event if not provided by props (for direct URL/QR access)
-    useEffect(() => {
-        if (!propEvent && eventId) {
-            setLoading(true);
-            // Giả lập tìm kiếm event từ bộ dữ liệu mẫu
-            // Trong thực tế sẽ gọi API: GET /api/events/:eventId
-            setTimeout(() => {
-                // Thử tìm trong mockEvents (xóa prefix 'evt_' nếu có để map với demo)
-                const searchId = eventId.startsWith('evt_') ? eventId : eventId;
-                const foundEvent = mockEvents.find(e => e.id.toString() === searchId.replace('evt_', ''));
-
-                // Demo: Nếu không tìm thấy, lấy event đầu tiên làm mẫu cho QR flow
-                setEvent(foundEvent || mockEvents[0]);
-                setLoading(false);
-            }, 800);
-        }
-    }, [propEvent, eventId]);
 
 
 
@@ -46,28 +24,10 @@ const EventDetailPage = ({ event: propEvent, onBack, onCreateEvent, onHomeClick,
         window.scrollTo(0, 0);
     }, []);
 
-    if (loading) {
-        return (
-            <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center">
-                <div className="w-12 h-12 border-4 border-[#ff5722] border-t-transparent rounded-full animate-spin mb-4"></div>
-                <p className="text-gray-500 font-medium tracking-wide">Đang tải dữ liệu sự kiện...</p>
-            </div>
-        );
-    }
-
     if (!event) {
         return (
-            <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6">
-                <div className="mb-4 text-gray-300">
-                    <Calendar className="w-16 h-16" />
-                </div>
-                <p className="text-gray-500 font-bold mb-6">Không tìm thấy sự kiện</p>
-                <button
-                    onClick={() => navigate('/home')}
-                    className="px-6 py-2 bg-gray-100 text-gray-900 rounded-full font-bold shadow-sm"
-                >
-                    Về Trang Chủ
-                </button>
+            <div className="min-h-screen bg-white flex items-center justify-center">
+                <p className="text-gray-500">Event not found</p>
             </div>
         );
     }

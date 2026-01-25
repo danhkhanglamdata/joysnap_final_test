@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 
-const WelcomeScreen = ({ onStart, onLogin, onSkip }) => {
+const WelcomeScreen = ({ onStart, onLogin, onGuest }) => {
     // Scroll to top khi component mount
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -42,26 +42,24 @@ const WelcomeScreen = ({ onStart, onLogin, onSkip }) => {
 
                 <button
                     onClick={onStart}
-                    className="w-full py-3.5 sm:py-4 bg-[#ff5722] hover:bg-[#f4511e] active:scale-[0.98] transition-all rounded-full text-white font-bold text-base sm:text-lg mb-4 shadow-lg shadow-orange-900/20"
+                    className="w-full py-3.5 sm:py-4 bg-[#ff5722] hover:bg-[#f4511e] active:scale-[0.98] transition-all rounded-full text-white font-bold text-base sm:text-lg mb-5 sm:mb-6 shadow-lg shadow-orange-900/20"
                 >
                     Tạo một tài khoản
                 </button>
 
-                <div className="flex flex-col gap-2">
-                    <button
-                        onClick={onLogin}
-                        className="w-full py-2 text-center text-gray-400 hover:text-white transition-colors font-medium text-sm sm:text-base"
-                    >
-                        Đăng nhập
-                    </button>
+                <button
+                    onClick={onLogin}
+                    className="w-full py-2 text-center text-gray-400 hover:text-white transition-colors font-medium text-sm sm:text-base mb-2"
+                >
+                    Đăng nhập
+                </button>
 
-                    <button
-                        onClick={onSkip}
-                        className="w-full py-2 text-center text-gray-500 hover:text-gray-300 transition-colors font-medium text-sm sm:text-base"
-                    >
-                        Bỏ qua
-                    </button>
-                </div>
+                <button
+                    onClick={onGuest}
+                    className="w-full py-2 text-center text-gray-500 hover:text-gray-300 transition-colors text-xs sm:text-sm"
+                >
+                    Bỏ qua (Xem với tư cách khách)
+                </button>
             </div>
         </div>
     );

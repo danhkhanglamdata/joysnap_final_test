@@ -31,13 +31,17 @@ import SettingsScreen from './components/SettingsScreen';
 import NotificationScreen from './components/NotificationScreen';
 import EventComments from './components/EventComments';
 import CommentDetailScreen from './components/CommentDetailScreen';
-import GuestAuthGuard from './components/GuestAuthGuard';
-import { useAuth } from './hooks/useAuth';
 
 // ============ PWA COMPONENTS ============
 import OfflineIndicator from './components/OfflineIndicator';
 import InstallBanner from './components/InstallBanner';
 import UpdatePrompt from './components/UpdatePrompt';
+
+// ============ GUEST COMPONENTS ============
+import JoinEventScreen from './components/Guest/JoinEventScreen';
+import GuestEventDetail from './components/Guest/GuestEventDetail';
+import GuestSharePage from './components/Guest/GuestSharePage';
+import GuestHomeScreen from './components/Guest/GuestHomeScreen'; // NEW
 
 /**
  * App Component - Main application với React Router DOM
@@ -59,7 +63,11 @@ import UpdatePrompt from './components/UpdatePrompt';
  * /event/share         → EventShareScreen
  * /event/completed     → EventDetailCompleted
  * /scan                → ScanQRScreen
- * /join/:shortCode     → JoinRedirect (Mới)
+ * 
+ * --- GUEST ROUTES ---
+ * /join/:shortCode     → JoinEventScreen (QR Entry)
+ * /guest/event/:id     → GuestEventDetail
+ * /guest/share-comment → GuestSharePage
  */
 function App() {
   // ============ REACT ROUTER HOOKS ============
@@ -67,7 +75,10 @@ function App() {
   // useLocation: Lấy current route và state data
   const navigate = useNavigate();
   const location = useLocation();
-  const { loginAsGuest } = useAuth();
+
+  const handleGuestEntry = () => {
+    navigate('/guest/home');
+  };
 
   // ============ STATE MANAGEMENT ============
   // Scroll position để restore khi quay lại home
@@ -124,10 +135,7 @@ function App() {
                         <WelcomeScreen
                           onStart={() => navigate('/register/1')}
                           onLogin={() => navigate('/home')}
-                          onSkip={() => {
-                            loginAsGuest();
-                            navigate('/home');
-                          }}
+                          onGuest={handleGuestEntry}
                         />
                       }
                     />
@@ -150,20 +158,18 @@ function App() {
                     <Route
                       path="/home"
                       element={
-                        <GuestAuthGuard active onSecondaryAction={() => navigate('/')}>
-                          <HomeScreen
-                            onEventClick={(event) => {
-                              // Save scroll position before navigating
-                              savedScrollPosition.current = window.scrollY;
-                              savedScrollPosition.eventId = event.id;
+                        <HomeScreen
+                          onEventClick={(event) => {
+                            // Save scroll position before navigating
+                            savedScrollPosition.current = window.scrollY;
+                            savedScrollPosition.eventId = event.id;
 
-                              // Navigate với event data qua state
-                              navigate(`/event/${event.id}`, { state: { event } });
-                            }}
-                            onCreateEvent={() => navigate('/event/create')}
-                            onScanClick={() => navigate('/scan')}
-                          />
-                        </GuestAuthGuard>
+                            // Navigate với event data qua state
+                            navigate(`/event/${event.id}`, { state: { event } });
+                          }}
+                          onCreateEvent={() => navigate('/event/create')}
+                          onScanClick={() => navigate('/scan')}
+                        />
                       }
                     />
 
@@ -192,17 +198,15 @@ function App() {
                     <Route
                       path="/event/create"
                       element={
-                        <GuestAuthGuard active onSecondaryAction={() => navigate(-1)}>
-                          <CreateEvent
-                            onBack={() => navigate(-1)}
-                            onHomeClick={() => navigate('/home')}
-                            onEventCreated={(eventData) => {
-                              // After creating event, go to thanks card
-                              navigate('/event/thanks', { state: { eventData } });
-                            }}
-                            onScanClick={() => navigate('/scan')}
-                          />
-                        </GuestAuthGuard>
+                        <CreateEvent
+                          onBack={() => navigate(-1)}
+                          onHomeClick={() => navigate('/home')}
+                          onEventCreated={(eventData) => {
+                            // After creating event, go to thanks card
+                            navigate('/event/thanks', { state: { eventData } });
+                          }}
+                          onScanClick={() => navigate('/scan')}
+                        />
                       }
                     />
 
@@ -306,28 +310,14 @@ function App() {
                         <ScanQRScreen
                           onBack={() => navigate(-1)}
                           onScanSuccess={(qrData) => {
-                            // Xử lý quét mã QR (Có thể là URL join trực tiếp)
-                            if (qrData.includes('/join/')) {
-                              const shortCode = qrData.split('/join/')[1];
-                              navigate(`/join/${shortCode}`);
-                            } else {
-                              console.log('QR scanned:', qrData);
-                              navigate('/home');
-                            }
+                            // TODO: Backend integration - Parse QR and navigate to event
+                            console.log('QR scanned:', qrData);
+                            navigate('/home');
                           }}
                           onHomeClick={() => navigate('/home')}
                           onCreateEvent={() => navigate('/event/create')}
                         />
                       }
-                    />
-
-                    {/* 
-                  JOIN ROUTE - Redirect from shortCode to event
-                  Path: /join/:shortCode
-                */}
-                    <Route
-                      path="/join/:shortCode"
-                      element={<JoinRedirect />}
                     />
 
                     {/* 
@@ -338,14 +328,12 @@ function App() {
                     <Route
                       path="/profile"
                       element={
-                        <GuestAuthGuard active onSecondaryAction={() => navigate(-1)}>
-                          <ProfileScreen
-                            onBack={() => navigate(-1)}
-                            onHomeClick={() => navigate('/home')}
-                            onCreateEvent={() => navigate('/event/create')}
-                            onScanClick={() => navigate('/scan')}
-                          />
-                        </GuestAuthGuard>
+                        <ProfileScreen
+                          onBack={() => navigate(-1)}
+                          onHomeClick={() => navigate('/home')}
+                          onCreateEvent={() => navigate('/event/create')}
+                          onScanClick={() => navigate('/scan')}
+                        />
                       }
                     />
 
@@ -414,6 +402,12 @@ function App() {
                       path="/comment/:commentId"
                       element={<CommentDetailScreen />}
                     />
+
+                    {/* ============ GUEST ROUTES ============ */}
+                    <Route path="/guest/home" element={<GuestHomeScreen />} />
+                    <Route path="/join/:shortCode" element={<JoinEventScreen />} />
+                    <Route path="/guest/event/:eventId" element={<GuestEventDetail />} />
+                    <Route path="/guest/share-comment" element={<GuestSharePage />} />
                   </Routes>
 
                   {/* ============ PWA COMPONENTS ============ */}
@@ -510,47 +504,6 @@ function RegistrationRoute() {
     >
       {renderStep()}
     </RegistrationLayout>
-  );
-}
-
-/**
- * JoinRedirect - Component trung gian để xử lý link QR
- * Tìm kiếm eventId từ shortCode và điều hướng
- */
-function JoinRedirect() {
-  const { shortCode } = useParams();
-  const navigate = useNavigate();
-  const { loginAsGuest, isAuthenticated, isGuest } = useAuth();
-
-  useEffect(() => {
-    // Nếu chưa đăng nhập và chưa là khách, tự động set thành khách
-    if (!isAuthenticated && !isGuest) {
-      loginAsGuest();
-    }
-
-    // Giả lập tìm kiếm eventId từ shortCode
-    // Trong thực tế sẽ gọi API: GET /api/events/by-shortcode/:shortCode
-    setTimeout(() => {
-      // Demo: map shortCode sang id (Giả định ID dựa trên shortCode)
-      const eventId = `evt_${shortCode}`;
-
-      // Navigate tới trang chi tiết event
-      // Lưu ý: Màn hình EventDetailPage cần xử lý được việc fetch data từ Id
-      navigate(`/event/${eventId}`, {
-        state: {
-          fromQR: true,
-          shortCode: shortCode
-        }
-      });
-    }, 500);
-  }, [shortCode]);
-
-  return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center">
-      <div className="w-16 h-16 border-4 border-[#ff5722] border-t-transparent rounded-full animate-spin mb-6"></div>
-      <h2 className="text-xl font-bold text-gray-900 mb-2">Đang kết nối sự kiện...</h2>
-      <p className="text-gray-500 text-sm">Vui lòng chờ trong giây lát</p>
-    </div>
   );
 }
 
