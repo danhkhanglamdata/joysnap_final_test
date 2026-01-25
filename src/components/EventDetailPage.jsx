@@ -252,7 +252,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                     {/* Right Side - Comment Button */}
                     <button
                         className="rounded-xl sm:rounded-2xl bg-[#ff5722] text-white px-3 sm:px-4 py-2 sm:py-2.5 flex items-center gap-2 sm:gap-3 shadow-lg shadow-orange-500/30 hover:bg-[#f4511e] transition-all flex-shrink-0"
-                        onClick={() => setShowComments(true)}
+                        onClick={() => navigate('/event/comments', { state: { event } })}
                     >
                         <MessageCircle className="w-7 h-7 sm:w-8 sm:h-8" fill="currentColor" />
                         <div className="flex flex-col items-start justify-center">
@@ -286,9 +286,8 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                 </div>
             </div>
 
-            {showComments && (
-                <EventComments onBack={() => setShowComments(false)} />
-            )}
+            {/* Comments Section replaced by separate route */}
+
             <TabBar
                 activeTab="home"
                 onCreateEvent={onCreateEvent}

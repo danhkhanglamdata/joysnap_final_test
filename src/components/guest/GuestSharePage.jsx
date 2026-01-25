@@ -60,7 +60,7 @@ const GuestSharePage = () => {
 
         setIsSubmitting(true);
         // Simulate API
-        await new Promise(r => setTimeout(r, 1500));
+        // await new Promise(r => setTimeout(r, 1500)); // Removed delay
 
         console.log('--- GUEST SUBMISSION ---');
         console.log('Event:', event.title);
@@ -68,9 +68,34 @@ const GuestSharePage = () => {
         console.log('Message:', message);
         console.log('Media:', mediaFile);
 
+        // Construct new comment object
+        const newComment = {
+            id: Date.now(),
+            content: message,
+            type: mediaFile ? (mediaFile.type === 'video' ? 'video' : 'image') : 'text', // Simplification
+            mediaUrl: mediaFile ? mediaFile.preview : null,
+            user: {
+                name: guestName || 'Khách',
+                avatar: 'https://i.pravatar.cc/150?img=0' // Guest avatar placeholder
+            },
+            visibility: 'public', // Default for guest for now, or add toggle later
+            isMine: true,
+            timestamp: new Date().toISOString()
+        };
+
         alert('Cảm ơn bạn! Khoảnh khắc đã được chia sẻ thành công.');
         setIsSubmitting(false);
-        navigate(-1); // Back to Guest Detail
+
+        // Navigate to Comment List to see the result
+        // Using replace: true so back button goes to Event Detail, not back to Share form
+        navigate('/event/comments', {
+            state: {
+                newComment,
+                fromGuest: true,
+                event // KEEP EVENT CONTEXT
+            },
+            replace: true
+        });
     };
 
     return (

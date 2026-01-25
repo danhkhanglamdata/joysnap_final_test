@@ -132,25 +132,43 @@ const GuestEventDetail = () => {
                     </p>
                 </div>
 
-                {/* Info Row */}
-                <div className="flex items-center gap-2.5 sm:gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-full bg-gray-200 overflow-hidden">
-                        <img src="https://i.pravatar.cc/150?img=12" alt="Host" className="w-full h-full object-cover" />
-                    </div>
-                    <div>
-                        <p className="text-xs text-gray-500 font-medium">Host</p>
-                        <p className="text-sm font-bold text-gray-900">{event.author || "Người tổ chức"}</p>
-                    </div>
-                </div>
+                {/* Event Info Row with Button */}
+                <div className="flex items-stretch justify-between gap-3 sm:gap-4 mb-4">
+                    {/* Left Side - Event Info */}
+                    <div className="flex-1 space-y-2 sm:space-y-2.5">
+                        {/* Time */}
+                        <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+                            <Calendar className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
+                            <span className="text-gray-900 font-medium">09/01/2026 • 16:00 PM</span>
+                        </div>
 
-                {/* Metadata Chips */}
-                <div className="flex flex-wrap gap-2 mb-6">
-                    <span className="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 rounded-full text-xs font-medium text-gray-600">
-                        <Calendar className="w-3.5 h-3.5" /> {event.date}/{event.month}
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 rounded-full text-xs font-medium text-gray-600">
-                        <MapPin className="w-3.5 h-3.5" /> Check-in
-                    </span>
+                        {/* Participants */}
+                        <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+                            <Users className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
+                            <span className="text-gray-900 font-medium">+12 người tham gia</span>
+                        </div>
+
+                        {/* Privacy & Category */}
+                        <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+                            <Globe className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
+                            <span className="text-gray-900 font-medium">Public</span>
+                            <span className="text-gray-300">•</span>
+                            <MapPin className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
+                            <span className="text-gray-900 font-medium">Du lịch</span>
+                        </div>
+                    </div>
+
+                    {/* Right Side - Comment Button */}
+                    <button
+                        className="rounded-xl sm:rounded-2xl bg-[#ff5722] text-white px-3 sm:px-4 py-2 sm:py-2.5 flex items-center gap-2 sm:gap-3 shadow-lg shadow-orange-500/30 hover:bg-[#f4511e] transition-all flex-shrink-0"
+                        onClick={() => navigate('/event/comments', { state: { event } })}
+                    >
+                        <MessageCircle className="w-7 h-7 sm:w-8 sm:h-8" fill="currentColor" />
+                        <div className="flex flex-col items-start justify-center">
+                            <span className="text-lg sm:text-xl font-bold leading-tight">+12</span>
+                            <span className="text-[10px] sm:text-[11px] font-medium leading-tight whitespace-nowrap">Bấm Để Xem</span>
+                        </div>
+                    </button>
                 </div>
 
                 {/* CTA - Share Emotion */}
@@ -175,10 +193,6 @@ const GuestEventDetail = () => {
                     </p>
                 </div>
             </div>
-
-            {/* Comments Section (Reuse Component) */}
-            {/* Note: In full implementation, we might want a Read-Only version or filtered view */}
-            {/* For now, keep it hidden or use a simplified list */}
         </div>
     );
 };

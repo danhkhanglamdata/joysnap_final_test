@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import { ChevronLeft, Image as ImageIcon, FileVideo, Play, MessageCircle, Heart, MoreHorizontal } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { ChevronLeft, Image as ImageIcon, FileVideo, Play, MessageCircle, Heart, MoreHorizontal, Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import CommentDetailView from './CommentDetailView';
 /**
@@ -291,6 +291,24 @@ const MOCK_COMMENTS = [
         content: 'Góc này chụp đẹp lắm nè mọi người! Ai muốn có ảnh đẹp thì qua khu vực bên trái sân khấu, có backdrop cực xịn luôn. Mình đã chụp được mấy tấm ưng ý lắm, share cho mọi người xem thử! 📸🌟',
         mediaUrl: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=400&auto=format&fit=crop',
         user: { name: 'Photo Spot Hunter', avatar: 'https://i.pravatar.cc/150?img=42' }
+    },
+    // === MOCK HOST-ONLY COMMENTS (Testing UI) ===
+    {
+        id: 991,
+        type: 'image_text',
+        content: 'Feedback riêng cho Host: Món ăn hôm nay hơi nguội xíu nha.',
+        mediaUrl: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=400&auto=format&fit=crop',
+        user: { name: 'Silent Guest', avatar: 'https://i.pravatar.cc/150?img=43' },
+        visibility: 'host-only',
+        isMine: false // Simulate someone else's private comment
+    },
+    {
+        id: 992,
+        type: 'text',
+        content: 'Chỉ Host mới đọc được tin này thôi nhé 🤫',
+        user: { name: 'Mystery Man', avatar: 'https://i.pravatar.cc/150?img=44' },
+        visibility: 'host-only',
+        isMine: false
     }
 ];
 
@@ -303,10 +321,36 @@ const MOCK_COMMENTS = [
  * - Text -> Hiển thị bên dưới media hoặc chỉ hiện text nếu không có media.
  * - Line-clamp -> Cắt chữ nếu quá dài 4 dòng.
  */
-const MasonryCard = ({ item, onClick }) => {
-    // BACKEND: Xử lý click play video hoặc zoom ảnh ở đây
-    const hasMedia = item.type.includes('image') || item.type.includes('video') || item.type.includes('gif');
-    const isVideo = item.type.includes('video');
+const MasonryCard = ({ item, onClick, isHost, currentUserId }) => {
+    // Logic check visibility
+    // 1. If public -> Show
+    // 2. If host-only -> Show only if (isHost OR isAuthor)
+    // For Mock: 'isAuthor' is determined by item.isMine (frontend mock) or checking ID if we had auth.
+    // We used 'isMine' flag for new comments. For old mock comments, we assume they are public or not ours.
+
+    // Simplification for Mock:
+    // If visibility === 'host-only' AND !isMine AND !isHost -> HIDE CONTENT
+
+    const isPrivate = item.visibility === 'host-only';
+    const isMine = item.isMine;
+    const isVisible = !isPrivate || isMine || isHost;
+
+    if (!isVisible) {
+        return (
+            <div className="mb-2 break-inside-avoid">
+                <div className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 p-4 flex items-center justify-center min-h-[100px] cursor-not-allowed bg-gray-50/50">
+                    <div className="text-center opacity-50">
+                        <Lock className="w-6 h-6 mx-auto mb-2 text-gray-400" />
+                        <p className="text-xs text-gray-500 font-medium">Chỉ Host mới thấy</p>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    // Normal Render
+    const hasMedia = item.type?.includes('image') || item.type?.includes('video') || item.type?.includes('gif');
+    const isVideo = item.type?.includes('video');
 
     return (
         <div className="mb-2 break-inside-avoid">
@@ -349,8 +393,9 @@ const MasonryCard = ({ item, onClick }) => {
                             {item.content}
                         </p>
                     )}
-                    <span className="text-[11px] text-gray-400 font-medium block truncate">
+                    <span className="text-[11px] text-gray-400 font-medium block truncate flex items-center gap-1">
                         {item.user.name}
+                        {isPrivate && <Lock className="w-3 h-3 text-[#ff5722]" />}
                     </span>
                 </div>
 
@@ -361,34 +406,56 @@ const MasonryCard = ({ item, onClick }) => {
 
 const EventComments = ({ onBack }) => {
     const location = useLocation();
+    const navigate = useNavigate();
+
+    // Check if user is Guest Logic
+    // Priority: If user exists -> Logged in user (NOT Guest UI)
+    // If no user AND guest flag -> Guest UI
+    const isRealUser = localStorage.getItem('joysnap_user');
+    const isGuestSession = localStorage.getItem('joysnap_is_guest') === 'true';
+    const isGuest = isGuestSession && !isRealUser;
 
     // State cho comment được chọn để xem chi tiết
     const [selectedComment, setSelectedComment] = useState(null);
+
+    // State for comments list (starting with MOCK)
+    const [comments, setComments] = useState(MOCK_COMMENTS);
+
+    // Effect to add new comment from navigation state
+    useEffect(() => {
+        if (location.state?.newComment) {
+            const newComment = {
+                ...location.state.newComment,
+                // Ensure ID is passed or safely fallback, though logic above guarantees ID
+                user: location.state.newComment.user || { name: 'You', avatar: 'https://i.pravatar.cc/150?img=99' }
+            };
+
+            setComments(prev => {
+                // Check if comment with this ID already exists to prevent duplicates
+                if (prev.some(c => c.id === newComment.id)) {
+                    return prev;
+                }
+                return [newComment, ...prev];
+            });
+        }
+    }, [location.state]);
 
     // Auto-open comment detail view if commentId provided from notification
     useEffect(() => {
         const { commentId, fromNotification } = location.state || {};
 
-        console.log('EventComments - location.state:', location.state);
-        console.log('EventComments - fromNotification:', fromNotification);
-        console.log('EventComments - commentId:', commentId);
-
         if (fromNotification && commentId) {
             // Find comment by ID
-            const comment = MOCK_COMMENTS.find(c => c.id === commentId);
-            console.log('EventComments - Found comment:', comment);
+            const comment = comments.find(c => c.id === commentId);
 
             if (comment) {
                 // Delay to ensure UI is ready
                 setTimeout(() => {
-                    console.log('EventComments - Opening CommentDetailView');
                     setSelectedComment(comment);
-                }, 300); // Increased delay to 300ms
-            } else {
-                console.error('EventComments - Comment not found with ID:', commentId);
+                }, 300);
             }
         }
-    }, [location]);
+    }, [location.state, comments]); // Add comments to dependency
 
     // Scroll to top khi component mount
     useEffect(() => {
@@ -396,21 +463,31 @@ const EventComments = ({ onBack }) => {
     }, []);
 
     // LOGIC: Chia mảng comments thành 3 cột để hiển thị dạng Masonry (So le)
-    // Cột 1: index 0, 3, 6...
-    // Cột 2: index 1, 4, 7...
-    // Cột 3: index 2, 5, 8...
     const columns = useMemo(() => {
         const cols = [[], [], []];
-        MOCK_COMMENTS.forEach((comment, i) => {
+        comments.forEach((comment, i) => {
             cols[i % 3].push(comment);
         });
         return cols;
-    }, []);
+    }, [comments]); // Re-calc when comments change
+
+    // Get event data from location state (passed from Detail Page)
+    const event = location.state?.event || {};
 
     // Handler khi click vào 1 comment
     const handleCommentClick = (comment) => {
         setSelectedComment(comment);
     };
+
+    // Handle Share Input Click
+    const handleShareClick = () => {
+        if (isGuest) {
+            navigate('/guest/share-comment', { state: { event } });
+        } else {
+            navigate('/event/share-comment', { state: { eventData: event } }); // User flow expects eventData
+        }
+    };
+
 
     return (
         <div className="fixed inset-0 z-[60] bg-[#faf9f9] flex flex-col">
@@ -452,7 +529,7 @@ const EventComments = ({ onBack }) => {
             <div className="fixed bottom-4 left-0 right-0 z-50 px-4">
                 <button
                     className="w-full flex items-center gap-3 bg-white/70 backdrop-blur-md rounded-xl sm:rounded-2xl px-4 py-3 cursor-text shadow-lg border border-white/50"
-                    onClick={() => console.log('Open comment input')}
+                    onClick={handleShareClick}
                 >
                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
                         <img src="https://i.pravatar.cc/150?img=8" alt="User" className="w-full h-full object-cover" />
@@ -466,6 +543,9 @@ const EventComments = ({ onBack }) => {
                         </div>
                         <div className="text-[#ff5722]">
                             <FileVideo size={24} strokeWidth={2} />
+                        </div>
+                        <div className="text-[#ff5722] font-bold text-xs border border-[#ff5722] rounded px-0.5">
+                            GIF
                         </div>
                     </div>
                 </button>
