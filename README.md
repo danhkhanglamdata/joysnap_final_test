@@ -106,11 +106,12 @@ joysnap-ui/
 │   │   ├── useUI.js
 │   │   ├── useNotifications.js
 │   │   └── useInstallPrompt.js
-│   ├── data/                      # Mock data
-│   │   ├── mockEvents.js
-│   │   ├── categories.js
-│   │   ├── constants.js
-│   │   └── index.js
+│   ├── data/                      # Mock data (centralized)
+│   │   ├── mockEvents.js          # Event mock data
+│   │   ├── mockComments.js        # Comment mock data (NEW - centralized)
+│   │   ├── categories.js          # Event categories
+│   │   ├── constants.js           # App constants
+│   │   └── index.js               # Data exports
 │   ├── App.jsx                    # Main app + React Router
 │   ├── main.jsx                   # Entry point
 │   └── index.css                  # Global styles
@@ -249,6 +250,20 @@ navigate('/event/create', { state: { eventData } })
 - Auto mark as read
 - Empty state with illustration
 - NotificationContext with localStorage
+- **Verified ID mapping** - All notification commentIds map to actual comments
+
+### ✅ Centralized Mock Data 🆕
+- **mockComments.js** - Single source of truth for comment data
+- 15 pre-defined comments with consistent IDs
+- Helper functions: `getCommentById()`, `getCommentsByEventId()`, `getCommentIndex()`
+- Used across: CommentDetailScreen, EventComments, NotificationContext
+- Eliminates duplicate data and ID inconsistencies
+
+### ✅ Fixed Navigation Issues 🆕
+- **Browser history navigation** - Proper back button behavior
+- Home → Notifications → Comment → Back → Notifications → Back → Home ✅
+- Uses `navigate(-1)` instead of creating duplicate history entries
+- Maintains clean navigation stack
 
 ### ✅ Settings Screen 🆕
 - User profile section
