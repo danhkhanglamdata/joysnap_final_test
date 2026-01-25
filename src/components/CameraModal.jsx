@@ -7,6 +7,8 @@ const CameraModal = ({ isOpen, onClose, onCapture }) => {
     const [facingMode, setFacingMode] = useState('user'); // 'user' (front) or 'environment' (back)
     const [imgSrc, setImgSrc] = useState(null);
 
+    const [isMockMode, setIsMockMode] = useState(false);
+
     // Toggle Front/Back Camera
     const toggleCamera = () => {
         setFacingMode(prev => (prev === 'user' ? 'environment' : 'user'));
@@ -14,9 +16,14 @@ const CameraModal = ({ isOpen, onClose, onCapture }) => {
 
     // Capture Photo
     const capture = useCallback(() => {
-        const imageSrc = webcamRef.current.getScreenshot();
-        setImgSrc(imageSrc);
-    }, [webcamRef]);
+        if (isMockMode) {
+            // Mock capture: use the placeholder image
+            setImgSrc('https://images.unsplash.com/photo-1595431026909-786d5252b47e?w=800&q=80');
+        } else if (webcamRef.current) {
+            const imageSrc = webcamRef.current.getScreenshot();
+            setImgSrc(imageSrc);
+        }
+    }, [webcamRef, isMockMode]);
 
     // Retake Photo
     const retake = () => {
@@ -27,7 +34,7 @@ const CameraModal = ({ isOpen, onClose, onCapture }) => {
     const confirmPhoto = async () => {
         if (!imgSrc) return;
 
-        // Convert Base64 to File
+        // Convert Base64/URL to File
         try {
             const res = await fetch(imgSrc);
             const blob = await res.blob();
@@ -39,6 +46,12 @@ const CameraModal = ({ isOpen, onClose, onCapture }) => {
         }
     };
 
+    // Handle Camera Error (No device found)
+    const handleCameraError = useCallback((error) => {
+        console.warn("Camera error:", error);
+        setIsMockMode(true); // Auto-switch to mock mode on error
+    }, []);
+
     if (!isOpen) return null;
 
     return (
@@ -48,24 +61,47 @@ const CameraModal = ({ isOpen, onClose, onCapture }) => {
                 <button onClick={onClose} className="p-2 bg-black/40 rounded-full text-white backdrop-blur-sm">
                     <X className="w-6 h-6" />
                 </button>
-                <button onClick={toggleCamera} className="p-2 bg-black/40 rounded-full text-white backdrop-blur-sm">
-                    <SwitchCamera className="w-6 h-6" />
-                </button>
+                {/* Mock Mode Toggle (Hidden feature: Double click switch camera? Or just nice toggle) */}
+                <div className="flex gap-2">
+                    <button
+                        onClick={() => setIsMockMode(!isMockMode)}
+                        className={`px-3 py-1 rounded-full text-xs font-bold backdrop-blur-sm ${isMockMode ? 'bg-[#ff5722] text-white' : 'bg-black/40 text-gray-300'}`}
+                    >
+                        {isMockMode ? 'MOCK ON' : 'DEV'}
+                    </button>
+                    <button onClick={toggleCamera} className="p-2 bg-black/40 rounded-full text-white backdrop-blur-sm">
+                        <SwitchCamera className="w-6 h-6" />
+                    </button>
+                </div>
             </div>
 
             {/* Camera View / Preview */}
             <div className="flex-1 relative bg-black flex items-center justify-center overflow-hidden">
                 {!imgSrc ? (
-                    <Webcam
-                        audio={false}
-                        ref={webcamRef}
-                        screenshotFormat="image/jpeg"
-                        videoConstraints={{
-                            facingMode: facingMode
-                        }}
-                        mirrored={facingMode === 'user'} // Auto-mirror if front camera
-                        className="w-full h-full object-cover"
-                    />
+                    isMockMode ? (
+                        <div className="w-full h-full relative">
+                            <img
+                                src="https://images.unsplash.com/photo-1595431026909-786d5252b47e?w=800&q=80"
+                                alt="Mock Camera"
+                                className="w-full h-full object-cover opacity-80"
+                            />
+                            <div className="absolute inset-0 flex items-center justify-center">
+                                <p className="text-white/50 font-bold text-xl uppercase tracking-widest">Mock Camera Mode</p>
+                            </div>
+                        </div>
+                    ) : (
+                        <Webcam
+                            audio={false}
+                            ref={webcamRef}
+                            screenshotFormat="image/jpeg"
+                            videoConstraints={{
+                                facingMode: facingMode
+                            }}
+                            mirrored={facingMode === 'user'} // Auto-mirror if front camera
+                            className="w-full h-full object-cover"
+                            onUserMediaError={handleCameraError} // Handle no camera
+                        />
+                    )
                 ) : (
                     <img src={imgSrc} alt="Preview" className="w-full h-full object-contain" />
                 )}

@@ -150,7 +150,7 @@ const GuestSharePage = () => {
                         onChange={(e) => setMessage(e.target.value)}
                         placeholder={`Gửi lời chúc đến ${event.title || 'mọi người'}...`}
                         rows={4}
-                        className="block w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-[#ff5722] focus:border-[#ff5722] outline-none resize-none"
+                        className="block w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 focus:ring-[#ff5722] focus:border-[#ff5722] outline-none resize-none"
                     />
                 </div>
 

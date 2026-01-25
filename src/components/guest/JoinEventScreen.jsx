@@ -94,7 +94,7 @@ const JoinEventScreen = () => {
                                 setError('');
                             }}
                             placeholder="Nhập mã truy cập (VD: A3B7)"
-                            className="w-full px-4 py-3 text-center text-lg font-mono font-bold tracking-widest border border-gray-300 rounded-xl focus:border-[#ff5722] focus:ring-2 focus:ring-orange-100 outline-none uppercase"
+                            className="w-full px-4 py-3 text-center text-lg font-mono font-bold tracking-widest border border-gray-300 rounded-xl text-gray-900 focus:border-[#ff5722] focus:ring-2 focus:ring-orange-100 outline-none uppercase"
                             maxLength={4}
                         />
                         {error && (

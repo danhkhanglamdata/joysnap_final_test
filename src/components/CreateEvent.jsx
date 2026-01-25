@@ -136,7 +136,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                     <div className="relative" ref={privacyRef}>
                         <button
                             onClick={() => { setShowPrivacyDropdown(!showPrivacyDropdown); setShowCategoryDropdown(false); }}
-                            className="flex items-center gap-2 px-4 py-2.5 bg-gray-50 rounded-lg border border-gray-200"
+                            className="flex items-center gap-2 px-4 py-2.5 bg-gray-50 rounded-lg border border-gray-200 text-gray-900"
                         >
                             <PrivacyIcon className="w-4 h-4 text-gray-700" />
                             <span className="text-sm font-semibold">{selectedPrivacy.label}</span>
@@ -147,7 +147,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                                     <button
                                         key={opt.value}
                                         onClick={() => { setPrivacy(opt.value); setShowPrivacyDropdown(false); }}
-                                        className={`w-full flex items-center gap-2 px-4 py-3 hover:bg-gray-50 ${privacy === opt.value ? 'bg-orange-50' : ''}`}
+                                        className={`w-full flex items-center gap-2 px-4 py-3 hover:bg-gray-50 text-gray-900 ${privacy === opt.value ? 'bg-orange-50' : ''}`}
                                     >
                                         <opt.icon className="w-4 h-4 text-gray-700" />
                                         <span className="text-sm font-medium">{opt.label}</span>
@@ -161,7 +161,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                     <div className="relative" ref={categoryRef}>
                         <button
                             onClick={() => { setShowCategoryDropdown(!showCategoryDropdown); setShowPrivacyDropdown(false); }}
-                            className="flex items-center gap-2 px-4 py-2.5 bg-gray-50 rounded-lg border border-gray-200"
+                            className="flex items-center gap-2 px-4 py-2.5 bg-gray-50 rounded-lg border border-gray-200 text-gray-900"
                         >
                             <Tag className="w-4 h-4 text-gray-700" />
                             <span className="text-sm font-semibold">
@@ -174,7 +174,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                                     <button
                                         key={opt.value}
                                         onClick={() => { setCategory(opt.value); setShowCategoryDropdown(false); }}
-                                        className={`w-full flex items-center gap-2 px-4 py-3 hover:bg-gray-50 ${category === opt.value ? 'bg-orange-50' : ''}`}
+                                        className={`w-full flex items-center gap-2 px-4 py-3 hover:bg-gray-50 text-gray-900 ${category === opt.value ? 'bg-orange-50' : ''}`}
                                     >
                                         <span className="text-sm font-medium">{opt.label}</span>
                                     </button>
@@ -233,7 +233,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                         }}
                         placeholder="Nhập tiêu đề"
                         rows={1}
-                        className={`w-full px-4 py-3 bg-gray-50 border ${titleError ? 'border-red-500' : 'border-gray-200'} rounded-xl text-base outline-none focus:border-[#ff5722] resize-none overflow-hidden`}
+                        className={`w-full px-4 py-3 bg-gray-50 border ${titleError ? 'border-red-500' : 'border-gray-200'} rounded-xl text-base text-gray-900 outline-none focus:border-[#ff5722] resize-none overflow-hidden`}
                     />
                     {titleError && <p className="text-red-500 text-sm mt-1">{titleError}</p>}
                 </div>
