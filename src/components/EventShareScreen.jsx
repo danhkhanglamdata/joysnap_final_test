@@ -15,12 +15,20 @@ import TabBar from './TabBar';
 
 const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreateEvent, onScanClick }) => {
     const [copied, setCopied] = useState(false);
+    const [codeCopied, setCodeCopied] = useState(false); // NEW: State for access code copy
     const [showInstructions, setShowInstructions] = useState(false);
     const qrRef = useRef(null);
 
+    // Check if event is private
+    const isPrivate = eventData?.privacy === 'private';
+    const accessCode = eventData?.accessCode;
+
     // Generate join URL
+    // Ưu tiên sử dụng qrUrl do backend cung cấp, nếu không có sẽ tự tạo từ shortCode
     const getJoinUrl = () => {
-        const shortCode = eventData?.shortCode || 'ghashajds';
+        if (eventData?.qrUrl) return eventData.qrUrl;
+
+        const shortCode = eventData?.shortCode || 'NEW_EVENT';
         const baseUrl = window.location.origin;
         return `${baseUrl}/join/${shortCode}`;
     };
@@ -87,6 +95,37 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
         }
     };
 
+    /**
+     * Copy access code to clipboard
+     * Only available for private events
+     */
+    const handleCopyCode = async () => {
+        if (!accessCode) return;
+
+        try {
+            await navigator.clipboard.writeText(accessCode);
+            setCodeCopied(true);
+            setTimeout(() => setCodeCopied(false), 2000);
+        } catch (err) {
+            console.error('Failed to copy code:', err);
+            // Fallback for older browsers
+            const textArea = document.createElement('textarea');
+            textArea.value = accessCode;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                setCodeCopied(true);
+                setTimeout(() => setCodeCopied(false), 2000);
+            } catch (err) {
+                console.error('Fallback copy failed:', err);
+            }
+            document.body.removeChild(textArea);
+        }
+    };
+
     return (
         <div className="min-h-screen bg-white flex flex-col">
             {/* HEADER */}
@@ -110,21 +149,21 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
             <div className="flex-1 px-6 flex flex-col items-center justify-center pb-24">
                 <div className="w-full max-w-sm flex flex-col items-center">
 
-                    {/* Description */}
-                    <div className="text-center mb-4">
-                        <p className="text-gray-600 text-sm leading-relaxed">
+                    {/* Description - More compact */}
+                    <div className="text-center mb-3">
+                        <p className="text-gray-600 text-xs leading-relaxed">
                             Mời mọi người tham gia chia sẻ khoảnh khắc cùng bạn bằng mã QR hoặc link dưới đây
                         </p>
                     </div>
 
-                    {/* QR CODE - Responsive size */}
+                    {/* QR CODE - Smaller size for mobile */}
                     <div
                         ref={qrRef}
-                        className="mb-4 p-3 bg-white"
+                        className="mb-3 p-2 bg-white"
                     >
                         <QRCodeSVG
                             value={joinUrl}
-                            size={180}
+                            size={140}
                             level="H"
                             includeMargin={false}
                             bgColor="#ffffff"
@@ -133,18 +172,17 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
                     </div>
 
                     {/* Link Display - Compact */}
-                    <div className="w-full mb-3 px-3 py-2.5 border border-gray-200 rounded-xl">
+                    <div className="w-full mb-2 px-3 py-2 border border-gray-200 rounded-xl">
                         <p className="text-[#ff5722] text-xs font-medium text-center break-all leading-tight">
                             {displayLink}
                         </p>
                     </div>
 
                     {/* Action Buttons - Compact */}
-                    <div className="flex gap-2.5 w-full mb-3">
+                    <div className="flex gap-2.5 w-full mb-2">
                         <button
                             onClick={handleCopyLink}
-                            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 rounded-xl transition-all active:scale-95"
-                        >
+                            className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 rounded-xl transition-all active:scale-95">
                             {copied ? (
                                 <>
                                     <Check className="w-4 h-4 text-green-600" />
@@ -160,17 +198,58 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
 
                         <button
                             onClick={handleDownloadQR}
-                            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 rounded-xl transition-all active:scale-95"
+                            className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 rounded-xl transition-all active:scale-95"
                         >
                             <Download className="w-3.5 h-3.5 text-gray-700" />
                             <span className="text-xs font-medium text-gray-700">Tải mã</span>
                         </button>
                     </div>
 
+                    {/* ACCESS CODE SECTION - Simple white design matching app theme */}
+                    {isPrivate && accessCode && (
+                        <div className="w-full mb-2">
+                            {/* Simple white card matching link display style */}
+                            <div className="border border-gray-200 bg-white rounded-xl p-3">
+                                {/* Title */}
+                                <p className="text-gray-600 text-[10px] font-semibold mb-2 text-center uppercase tracking-wide">
+                                    Mã Truy Cập
+                                </p>
+
+                                {/* Code display with copy button */}
+                                <div className="flex items-center justify-between gap-2">
+                                    {/* Access code */}
+                                    <span
+                                        className="text-lg font-bold text-gray-900 tracking-[0.2em] select-all flex-1 text-center"
+                                        style={{ fontFamily: 'monospace' }}
+                                    >
+                                        {accessCode}
+                                    </span>
+
+                                    {/* Copy button - orange theme */}
+                                    <button
+                                        onClick={handleCopyCode}
+                                        className="px-2 py-1 bg-orange-100 hover:bg-orange-200 active:scale-95 rounded-md transition-all flex items-center gap-1"
+                                    >
+                                        {codeCopied ? (
+                                            <Check className="w-3 h-3 text-orange-600" />
+                                        ) : (
+                                            <Copy className="w-3 h-3 text-orange-600" />
+                                        )}
+                                    </button>
+                                </div>
+
+                                {/* Info text */}
+                                <p className="text-gray-500 text-[9px] text-center mt-2 leading-tight">
+                                    Người tham gia cần nhập mã này để xem event riêng tư
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
                     {/* Hướng dẫn button - Compact */}
                     <button
                         onClick={() => setShowInstructions(true)}
-                        className="flex items-center gap-1 text-gray-500 hover:text-gray-700 text-xs mb-4 transition-colors"
+                        className="flex items-center gap-1 text-gray-500 hover:text-gray-700 text-xs mb-3 transition-colors"
                     >
                         <HelpCircle className="w-3.5 h-3.5" />
                         <span>Hướng dẫn sử dụng</span>

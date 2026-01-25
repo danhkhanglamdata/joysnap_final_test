@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, Globe, Lock, Tag, ImageIcon, FileVideo, Camera, X, Play } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from './TabBar';
+import { generateAccessCode } from '../utils/generateAccessCode';
+import { generateShortCode } from '../utils/generateShortCode';
 
 /**
  * Component CreateEvent - Màn hình tạo event/khoảnh khắc mới
@@ -402,43 +404,57 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
         console.log('Files:', selectedFiles);
 
         try {
-            // TODO: Gọi API thực tế
-            // const response = await fetch('https://api.joysnap.com/events/create', {
-            //     method: 'POST',
-            //     headers: {
-            //         'Authorization': `Bearer ${localStorage.getItem('authToken')}`
-            //         // Không set Content-Type, để browser tự set cho FormData
-            //     },
-            //     body: formData
-            // });
-            //
-            // const result = await response.json();
-            //
-            // if (result.success) {
-            //     alert('Đăng thành công!');
-            //     onBack(); // Quay về trang trước
-            // } else {
-            //     alert('Lỗi: ' + result.message);
-            // }
+            /**
+             * MÔ PHỎNG GỌI API BACKEND:
+             * 1. Gửi FormData (title, description, privacy, category, media[])
+             * 2. Backend xử lý: Lưu DB, Lưu Media, Sinh mã ShortCode, Sinh mã AccessCode
+             * 3. Backend trả về: data { eventId, shortCode, accessCode, qrUrl }
+             */
+            console.log('--- Đang gửi dữ liệu lên Backend... ---');
 
-            // Tạm thời: Giả lập API call thành công
-            await new Promise(resolve => setTimeout(resolve, 1000)); // Delay 1s
+            // Giả lập API call với delay 1s
+            await new Promise(resolve => setTimeout(resolve, 1000));
 
-            // TODO: Backend integration - Comment để dùng sau khi có backend
-            // const eventData = {
-            //     title: title,
-            //     description: description,
-            //     date: date,
-            //     time: time,
-            //     privacy: privacy,
-            //     category: category,
-            //     images: selectedImages.length > 0 ? selectedImages.map(img => img.preview) : null,
-            //     shortCode: Math.random().toString(36).substring(2, 12),
-            // };
+            // GIẢ LẬP PHẢN HỒI TỪ BACKEND (Response Receipt)
+            // Trong thực tế, các mã này sẽ do Backend cấp để đảm bảo tính duy nhất
+            const backendResponse = {
+                success: true,
+                data: {
+                    eventId: 'evt_' + Math.random().toString(36).substr(2, 9),
+                    shortCode: generateShortCode(), // Mã duy nhất cho QR/URL
+                    accessCode: privacy === 'private' ? generateAccessCode() : null, // Mã 2 chữ 2 số
+                    qrUrl: `${window.location.origin}/join/${generateShortCode()}` // Backend có thể trả về sẵn URL
+                }
+            };
 
-            // Điều hướng tới ThanksCard nếu có callback, nếu không thì quay về
+            const { data } = backendResponse;
+
+            console.log('=== ĐÃ NHẬN DỮ LIỆU TỪ BACKEND ===');
+            console.log('Short Code:', data.shortCode);
+            console.log('Access Code:', data.accessCode);
+            console.log('Event ID:', data.eventId);
+
+            /**
+             * Chuẩn bị dữ liệu sự kiện để truyền sang màn hình chia sẻ
+             * Dữ liệu này giờ đây lấy hoàn toàn từ "phản hồi của Backend"
+             */
+            const eventData = {
+                title: title,
+                description: description,
+                privacy: privacy,
+                category: category,
+                eventId: data.eventId,
+                shortCode: data.shortCode,
+                accessCode: data.accessCode,
+                qrUrl: data.qrUrl,
+                images: selectedFiles.filter(f => f.type === 'image').map(f => f.preview),
+                videos: selectedFiles.filter(f => f.type === 'video').map(f => f.videoUrl),
+                createdAt: new Date().toISOString()
+            };
+
+            // Điều hướng tới ThanksCard/EventShareScreen với eventData
             if (onEventCreated) {
-                onEventCreated(); // Hiện tại không truyền data, sẽ dùng sample data ở màn hình cuối
+                onEventCreated(eventData); // Pass eventData to next screen
             } else {
                 alert('Đăng thành công!');
                 onBack();
@@ -773,8 +789,8 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                 <button
                     onClick={handleSubmit}
                     className={`w-full py-3 sm:py-4 text-white font-bold text-base sm:text-lg rounded-xl sm:rounded-2xl shadow-lg transition-all ${title.trim()
-                            ? 'bg-[#ff5722] hover:bg-[#f4511e] shadow-orange-500/30 cursor-pointer'
-                            : 'bg-gray-300 shadow-gray-300/30 cursor-pointer'
+                        ? 'bg-[#ff5722] hover:bg-[#f4511e] shadow-orange-500/30 cursor-pointer'
+                        : 'bg-gray-300 shadow-gray-300/30 cursor-pointer'
                         }`}
                 >
                     Đăng

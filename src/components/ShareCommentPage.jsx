@@ -25,7 +25,10 @@ const ShareCommentPage = ({ onBack }) => {
     const [mode, setMode] = useState('profile'); // 'profile' | 'anonymous'
     const [visibility, setVisibility] = useState('host-only'); // 'host-only' | 'public'
     const [message, setMessage] = useState('');
+    const [guestName, setGuestName] = useState(''); // New state for guest name
     const [mediaFile, setMediaFile] = useState(null); // { file, type, preview }
+
+    const { isGuest } = useAuth(); // Import useAuth hook
 
     /**
      * Handle media file selection
@@ -86,7 +89,8 @@ const ShareCommentPage = ({ onBack }) => {
         // Prepare data
         const formData = new FormData();
         formData.append('eventId', eventData.id);
-        formData.append('mode', mode);
+        formData.append('mode', isGuest ? (guestName.trim() ? 'guest' : 'anonymous') : mode);
+        formData.append('guestName', guestName.trim() || 'Ẩn danh');
         formData.append('visibility', visibility);
         formData.append('message', message);
 
@@ -95,12 +99,9 @@ const ShareCommentPage = ({ onBack }) => {
         }
 
         // TODO: API call
-        // const response = await fetch('/api/comments', {
-        //   method: 'POST',
-        //   body: formData
-        // });
-
         console.log('=== COMMENT DATA ===');
+        console.log('Is Guest:', isGuest);
+        console.log('Display Name:', isGuest ? (guestName.trim() || 'Ẩn danh') : 'User Profile');
         console.log('Mode:', mode);
         console.log('Visibility:', visibility);
         console.log('Message:', message);
@@ -144,34 +145,55 @@ const ShareCommentPage = ({ onBack }) => {
             {/* ============ CONTENT ============ */}
             <div className="flex-1 overflow-y-auto pb-6">
 
-                {/* Mode Toggle */}
-                <div className="px-4 pt-4 pb-3">
-                    <label className="block text-sm font-semibold text-gray-900 mb-2">
-                        Chế độ hiển thị
-                    </label>
-                    <div className="flex gap-2 p-1 bg-gray-100 rounded-full">
-                        <button
-                            onClick={() => setMode('profile')}
-                            className={`flex-1 py-2.5 rounded-full text-sm font-medium transition-all ${mode === 'profile'
-                                    ? 'bg-white shadow-sm text-gray-900'
-                                    : 'text-gray-600'
-                                }`}
-                        >
-                            <User className="w-4 h-4 inline mr-1.5" />
-                            Dùng profile
-                        </button>
-                        <button
-                            onClick={() => setMode('anonymous')}
-                            className={`flex-1 py-2.5 rounded-full text-sm font-medium transition-all ${mode === 'anonymous'
-                                    ? 'bg-white shadow-sm text-gray-900'
-                                    : 'text-gray-600'
-                                }`}
-                        >
-                            <UserX className="w-4 h-4 inline mr-1.5" />
-                            Ẩn danh
-                        </button>
+                {/* Guest Name Input - Only for Guests */}
+                {isGuest && (
+                    <div className="px-4 pt-4 pb-2">
+                        <label className="block text-sm font-semibold text-gray-900 mb-2">
+                            Bạn tên là gì? (Tùy chọn)
+                        </label>
+                        <input
+                            type="text"
+                            value={guestName}
+                            onChange={(e) => setGuestName(e.target.value)}
+                            placeholder="Nhập tên để mọi người biết bạn là ai..."
+                            className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-[#ff5722] focus:ring-2 focus:ring-orange-100 transition-all font-medium"
+                        />
+                        <p className="text-[10px] text-gray-500 mt-2 italic leading-tight">
+                            * Nếu bạn không nhập tên, hệ thống sẽ tự động hiển thị bạn là <strong>"Ẩn danh"</strong>.
+                        </p>
                     </div>
-                </div>
+                )}
+
+                {/* Mode Toggle - Hide or disable for guest since they use Name input */}
+                {!isGuest && (
+                    <div className="px-4 pt-4 pb-3">
+                        <label className="block text-sm font-semibold text-gray-900 mb-2">
+                            Chế độ hiển thị
+                        </label>
+                        <div className="flex gap-2 p-1 bg-gray-100 rounded-full">
+                            <button
+                                onClick={() => setMode('profile')}
+                                className={`flex-1 py-2.5 rounded-full text-sm font-medium transition-all ${mode === 'profile'
+                                    ? 'bg-white shadow-sm text-gray-900'
+                                    : 'text-gray-600'
+                                    }`}
+                            >
+                                <User className="w-4 h-4 inline mr-1.5" />
+                                Dùng profile
+                            </button>
+                            <button
+                                onClick={() => setMode('anonymous')}
+                                className={`flex-1 py-2.5 rounded-full text-sm font-medium transition-all ${mode === 'anonymous'
+                                    ? 'bg-white shadow-sm text-gray-900'
+                                    : 'text-gray-600'
+                                    }`}
+                            >
+                                <UserX className="w-4 h-4 inline mr-1.5" />
+                                Ẩn danh
+                            </button>
+                        </div>
+                    </div>
+                )}
 
                 {/* Visibility Toggle */}
                 <div className="px-4 pb-4">
@@ -182,8 +204,8 @@ const ShareCommentPage = ({ onBack }) => {
                         <button
                             onClick={() => setVisibility('host-only')}
                             className={`flex-1 py-2.5 rounded-full text-sm font-medium transition-all ${visibility === 'host-only'
-                                    ? 'bg-white shadow-sm text-gray-900'
-                                    : 'text-gray-600'
+                                ? 'bg-white shadow-sm text-gray-900'
+                                : 'text-gray-600'
                                 }`}
                         >
                             <Lock className="w-4 h-4 inline mr-1.5" />
@@ -192,8 +214,8 @@ const ShareCommentPage = ({ onBack }) => {
                         <button
                             onClick={() => setVisibility('public')}
                             className={`flex-1 py-2.5 rounded-full text-sm font-medium transition-all ${visibility === 'public'
-                                    ? 'bg-white shadow-sm text-gray-900'
-                                    : 'text-gray-600'
+                                ? 'bg-white shadow-sm text-gray-900'
+                                : 'text-gray-600'
                                 }`}
                         >
                             <Globe className="w-4 h-4 inline mr-1.5" />
@@ -280,12 +302,14 @@ const ShareCommentPage = ({ onBack }) => {
 
                 {/* Info Note */}
                 <div className="px-4 pt-4">
-                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-3">
-                        <p className="text-xs text-blue-800">
+                    <div className={`${isGuest ? 'bg-orange-50 border-orange-200' : 'bg-blue-50 border-blue-200'} border rounded-xl p-3`}>
+                        <p className={`text-xs ${isGuest ? 'text-orange-800' : 'text-blue-800'}`}>
                             💡 <strong>Lưu ý:</strong> {
-                                visibility === 'host-only'
-                                    ? 'Chỉ người tạo sự kiện mới thấy được chia sẻ của bạn.'
-                                    : 'Tất cả mọi người tham gia sự kiện đều có thể xem chia sẻ của bạn.'
+                                isGuest
+                                    ? 'Bạn đang chia sẻ dưới tư cách Khách. Hãy đăng ký tài khoản để quản lý các kỷ niệm của bạn tốt hơn!'
+                                    : (visibility === 'host-only'
+                                        ? 'Chỉ người tạo sự kiện mới thấy được chia sẻ của bạn.'
+                                        : 'Tất cả mọi người tham gia sự kiện đều có thể xem chia sẻ của bạn.')
                             }
                         </p>
                     </div>

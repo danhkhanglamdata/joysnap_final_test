@@ -16,20 +16,27 @@ export const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [isGuest, setIsGuest] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
 
     // Load user from localStorage on mount
     useEffect(() => {
         const savedUser = localStorage.getItem('joysnap_user');
+        const guestStatus = localStorage.getItem('joysnap_is_guest') === 'true';
+
         if (savedUser) {
             try {
                 const userData = JSON.parse(savedUser);
                 setUser(userData);
                 setIsAuthenticated(true);
+                setIsGuest(false);
             } catch (error) {
                 console.error('Error parsing saved user:', error);
                 localStorage.removeItem('joysnap_user');
             }
+        } else if (guestStatus) {
+            setIsGuest(true);
+            setIsAuthenticated(false);
         }
         setIsLoading(false);
     }, []);
@@ -42,14 +49,6 @@ export const AuthProvider = ({ children }) => {
      */
     const login = async (email, password) => {
         try {
-            // TODO: Backend API call
-            // const response = await fetch('/api/auth/login', {
-            //   method: 'POST',
-            //   headers: { 'Content-Type': 'application/json' },
-            //   body: JSON.stringify({ email, password })
-            // });
-            // const userData = await response.json();
-
             // Mock user data for now
             const userData = {
                 id: 1,
@@ -61,7 +60,9 @@ export const AuthProvider = ({ children }) => {
 
             setUser(userData);
             setIsAuthenticated(true);
+            setIsGuest(false);
             localStorage.setItem('joysnap_user', JSON.stringify(userData));
+            localStorage.removeItem('joysnap_is_guest');
 
             return true;
         } catch (error) {
@@ -71,12 +72,25 @@ export const AuthProvider = ({ children }) => {
     };
 
     /**
+     * Continue as guest
+     */
+    const loginAsGuest = () => {
+        setIsGuest(true);
+        setIsAuthenticated(false);
+        setUser(null);
+        localStorage.setItem('joysnap_is_guest', 'true');
+        localStorage.removeItem('joysnap_user');
+    };
+
+    /**
      * Logout user
      */
     const logout = () => {
         setUser(null);
         setIsAuthenticated(false);
+        setIsGuest(false);
         localStorage.removeItem('joysnap_user');
+        localStorage.removeItem('joysnap_is_guest');
     };
 
     /**
@@ -86,14 +100,6 @@ export const AuthProvider = ({ children }) => {
      */
     const register = async (userData) => {
         try {
-            // TODO: Backend API call
-            // const response = await fetch('/api/auth/register', {
-            //   method: 'POST',
-            //   headers: { 'Content-Type': 'application/json' },
-            //   body: JSON.stringify(userData)
-            // });
-            // const newUser = await response.json();
-
             // Mock user creation
             const newUser = {
                 id: Date.now(),
@@ -103,7 +109,9 @@ export const AuthProvider = ({ children }) => {
 
             setUser(newUser);
             setIsAuthenticated(true);
+            setIsGuest(false);
             localStorage.setItem('joysnap_user', JSON.stringify(newUser));
+            localStorage.removeItem('joysnap_is_guest');
 
             return true;
         } catch (error) {
@@ -115,8 +123,10 @@ export const AuthProvider = ({ children }) => {
     const value = {
         user,
         isAuthenticated,
+        isGuest,
         isLoading,
         login,
+        loginAsGuest,
         logout,
         register
     };
