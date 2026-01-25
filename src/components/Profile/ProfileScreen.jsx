@@ -1,9 +1,9 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Settings, Camera, MessageCircle, Users as UsersIcon } from 'lucide-react';
-import { useAuth } from '../hooks/useAuth';
-import { mockEvents } from '../data';
-import TabBar from './TabBar';
+import { useAuth } from '../../hooks/useAuth';
+import { mockEvents } from '../../data';
+import TabBar from '../Common/TabBar';
 
 /**
  * ProfileScreen - Màn hình profile cá nhân

@@ -27,7 +27,7 @@ export const NotificationProvider = ({ children }) => {
                 const needsMigration = notificationsData.some(n => !n.commentId);
 
                 if (needsMigration) {
-                    console.log('NotificationContext - Migrating old notification data...');
+                    // console.log('NotificationContext - Migrating old notification data...');
                     // Clear old data and reinitialize
                     localStorage.removeItem('joysnap_notifications');
                     initializeMockNotifications();

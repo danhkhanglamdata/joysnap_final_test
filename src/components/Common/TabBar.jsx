@@ -1,23 +1,45 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Home, PlusCircle, ScanLine, Users } from 'lucide-react';
-import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 const TabBar = ({ onCreateEvent, onHomeClick, onScanClick, onProfileClick, activeTab = 'home' }) => {
-    const { scrollY } = useScroll();
     const [isScrollingDown, setIsScrollingDown] = useState(false);
+    const lastScrollY = useRef(0);
 
-    // Lắng nghe sự kiện cuộn để xác định hướng (Lên hay Xuống)
-    useMotionValueEvent(scrollY, "change", (latest) => {
-        const previous = scrollY.getPrevious();
-        // Nếu vị trí mới > cũ => Đang cuộn xuống (Scrolling Down)
-        // Nếu vị trí mới < cũ => Đang cuộn lên (Scrolling Up)
-        // Thêm điều kiện latest > 50 để tránh kích hoạt khi vừa vào trang
-        if (latest > previous && latest > 50) {
-            setIsScrollingDown(true);
-        } else {
-            setIsScrollingDown(false);
-        }
-    });
+    // Native scroll listener with RAF throttling for better performance
+    useEffect(() => {
+        let ticking = false;
+
+        const handleScroll = () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    const currentScrollY = window.scrollY;
+                    const prevScrollY = lastScrollY.current;
+
+                    // Only update state if significant scroll and not at top
+                    if (currentScrollY > 50) {
+                        if (currentScrollY > prevScrollY) {
+                            setIsScrollingDown(true);
+                        } else {
+                            setIsScrollingDown(false);
+                        }
+                    } else {
+                        setIsScrollingDown(false);
+                    }
+
+                    lastScrollY.current = currentScrollY;
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        };
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+        };
+    }, []);
 
     return (
         <motion.div

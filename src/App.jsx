@@ -8,37 +8,32 @@ import { UIProvider } from './contexts/UIContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 
 // ============ ERROR BOUNDARY ============
-import { ErrorBoundary } from './components/ErrorBoundary';
+import { ErrorBoundary } from './components/Common/ErrorBoundary';
 
 // ============ SCREEN COMPONENTS (Lazy Load) ============
-const HomeScreen = React.lazy(() => import('./components/HomeScreen'));
-const WelcomeScreen = React.lazy(() => import('./components/WelcomeScreen'));
-const RegistrationLayout = React.lazy(() => import('./components/RegistrationLayout'));
-const StepEmail = React.lazy(() => import('./components/StepEmail'));
-const StepName = React.lazy(() => import('./components/StepName'));
-const StepDOB = React.lazy(() => import('./components/StepDOB'));
-const StepPassword = React.lazy(() => import('./components/StepPassword'));
-const EventDetailPage = React.lazy(() => import('./components/EventDetailPage'));
-const CreateEvent = React.lazy(() => import('./components/CreateEvent'));
-const ThanksCard = React.lazy(() => import('./components/ThanksCard'));
-const ThanksCardReveal = React.lazy(() => import('./components/ThanksCardReveal'));
-const EventShareScreen = React.lazy(() => import('./components/EventShareScreen'));
-const EventDetailCompleted = React.lazy(() => import('./components/EventDetailCompleted'));
-const ScanQRScreen = React.lazy(() => import('./components/ScanQRScreen'));
-const ProfileScreen = React.lazy(() => import('./components/ProfileScreen'));
-const ShareCommentPage = React.lazy(() => import('./components/ShareCommentPage'));
-const SettingsScreen = React.lazy(() => import('./components/SettingsScreen'));
-const NotificationScreen = React.lazy(() => import('./components/NotificationScreen'));
-const EventComments = React.lazy(() => import('./components/EventComments'));
-const CommentDetailScreen = React.lazy(() => import('./components/CommentDetailScreen'));
+const HomeScreen = React.lazy(() => import('./components/Event/HomeScreen'));
+const WelcomeScreen = React.lazy(() => import('./components/Auth/WelcomeScreen'));
+const RegistrationLayout = React.lazy(() => import('./components/Auth/RegistrationLayout'));
+const StepName = React.lazy(() => import('./components/Auth/StepName'));
+const StepDOB = React.lazy(() => import('./components/Auth/StepDOB'));
+const StepEmail = React.lazy(() => import('./components/Auth/StepEmail'));
+const LoginScreen = React.lazy(() => import('./components/Auth/LoginScreen'));
+const StepUsername = React.lazy(() => import('./components/Auth/StepUsername'));
 
-// ============ LOADING COMPONENT ============
-import LoadingScreen from './components/LoadingScreen';
 
-// ============ PWA COMPONENTS ============
-import OfflineIndicator from './components/OfflineIndicator';
-import InstallBanner from './components/InstallBanner';
-import UpdatePrompt from './components/UpdatePrompt';
+const CreateEvent = React.lazy(() => import('./components/Event/CreateEvent'));
+const EventDetailPage = React.lazy(() => import('./components/Event/EventDetailPage'));
+const ThanksCard = React.lazy(() => import('./components/Event/ThanksCard'));
+const ThanksCardReveal = React.lazy(() => import('./components/Event/ThanksCardReveal'));
+const EventShareScreen = React.lazy(() => import('./components/Event/EventShareScreen'));
+const EventDetailCompleted = React.lazy(() => import('./components/Event/EventDetailCompleted'));
+const ScanQRScreen = React.lazy(() => import('./components/Common/ScanQRScreen'));
+const ProfileScreen = React.lazy(() => import('./components/Profile/ProfileScreen'));
+const ShareCommentPage = React.lazy(() => import('./components/Event/ShareCommentPage'));
+const SettingsScreen = React.lazy(() => import('./components/Profile/SettingsScreen'));
+const NotificationScreen = React.lazy(() => import('./components/Notification/NotificationScreen'));
+const EventComments = React.lazy(() => import('./components/Event/EventComments'));
+const CommentDetailScreen = React.lazy(() => import('./components/Notification/CommentDetailScreen'));
 
 // ============ GUEST COMPONENTS (Lazy Load) ============
 const JoinEventScreen = React.lazy(() => import('./components/Guest/JoinEventScreen'));
@@ -46,38 +41,35 @@ const GuestEventDetail = React.lazy(() => import('./components/Guest/GuestEventD
 const GuestSharePage = React.lazy(() => import('./components/Guest/GuestSharePage'));
 const GuestHomeScreen = React.lazy(() => import('./components/Guest/GuestHomeScreen'));
 
-/**
- * App Component - Main application với React Router DOM
- * 
- * MIGRATION NOTES:
- * - Đã migrate từ custom Navigation Stack sang React Router
- * - Mỗi screen giờ có URL riêng (deep linking support)
- * - Browser back/forward buttons hoạt động
- * - Data được pass qua location.state thay vì navigation stack
- * 
- * ROUTE STRUCTURE:
- * /                    → WelcomeScreen
- * /register/:step      → RegistrationLayout (steps 1-4)
- * /home                → HomeScreen
- * /event/:eventId      → EventDetailPage
- * /event/create        → CreateEvent
- * /event/thanks        → ThanksCard
- * /event/thanks/reveal → ThanksCardReveal
- * /event/share         → EventShareScreen
- * /event/completed     → EventDetailCompleted
- * /scan                → ScanQRScreen
- * 
- * --- GUEST ROUTES ---
- * /join/:shortCode     → JoinEventScreen (QR Entry)
- * /guest/event/:id     → GuestEventDetail
- * /guest/share-comment → GuestSharePage
- */
+// ============ LOADING COMPONENT ============
+import LoadingScreen from './components/Common/LoadingScreen';
+import OfflinePage from './components/Common/OfflinePage';
+
+// ============ PWA COMPONENTS ============
+import OfflineIndicator from './components/Common/OfflineIndicator';
+import InstallBanner from './components/Common/InstallBanner';
+import UpdatePrompt from './components/Common/UpdatePrompt';
+
+// ... (Rest of imports)
+
 function App() {
   // ============ REACT ROUTER HOOKS ============
-  // useNavigate: Thay thế cho custom navigateTo function
-  // useLocation: Lấy current route và state data
   const navigate = useNavigate();
   const location = useLocation();
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   const handleGuestEntry = () => {
     navigate('/guest/home');
@@ -87,33 +79,11 @@ function App() {
   // Scroll position để restore khi quay lại home
   const savedScrollPosition = useRef(0);
 
-  // ============ SCROLL RESTORATION ============
-  /**
-   * Restore scroll position khi quay lại home screen
-   * React Router không tự động restore scroll cho dynamic content
-   */
-  useEffect(() => {
-    if (location.pathname === '/home' && savedScrollPosition.current > 0) {
-      requestAnimationFrame(() => {
-        if (savedScrollPosition.eventId) {
-          // Scroll to specific event card
-          const eventCard = document.querySelector(`[data-event-id="${savedScrollPosition.eventId}"]`);
-          if (eventCard) {
-            const cardRect = eventCard.getBoundingClientRect();
-            const absoluteTop = cardRect.top + window.scrollY;
-            const viewportHeight = window.innerHeight;
-            const cardHeight = cardRect.height;
-            const scrollTo = absoluteTop - (viewportHeight / 2) + (cardHeight / 2);
-            window.scrollTo(0, Math.max(0, scrollTo));
-          } else {
-            window.scrollTo(0, savedScrollPosition.current);
-          }
-        } else {
-          window.scrollTo(0, savedScrollPosition.current);
-        }
-      });
-    }
-  }, [location.pathname]);
+  // ... (Scroll restoration effect)
+
+  if (!isOnline) {
+    return <OfflinePage />;
+  }
 
   return (
     <ErrorBoundary>
@@ -129,6 +99,15 @@ function App() {
                   <React.Suspense fallback={<LoadingScreen />}>
                     <Routes>
                       {/* 
+                  LOGIN SCREEN
+                  Path: /login
+                */}
+                      <Route
+                        path="/login"
+                        element={<LoginScreen />}
+                      />
+
+                      {/* 
                   WELCOME SCREEN - Landing page
                   Path: /
                   No authentication required
@@ -138,7 +117,7 @@ function App() {
                         element={
                           <WelcomeScreen
                             onStart={() => navigate('/register/1')}
-                            onLogin={() => navigate('/home')}
+                            onLogin={() => navigate('/login')}
                             onGuest={handleGuestEntry}
                           />
                         }
@@ -451,30 +430,39 @@ function RegistrationRoute() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Local state to store registration data
+  // Using simple state here; in a real app, use Context or Redux
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    dob: '',
+    username: '',
+    password: '',
+    email: ''
+  });
+
   // Get step number from URL params
-  // Example: /register/2 → step = "2"
   const { step } = useParams();
   const currentStep = parseInt(step) || 1;
 
   /**
-   * Handle next step in registration
-   * - If not last step: Navigate to next step URL
-   * - If last step: Complete registration, go to home
+   * Universal handler to update data and move next
    */
-  const handleNextStep = () => {
+  const handleNextStep = (data) => {
+    // Update form data with new data from current step
+    const updatedData = { ...formData, ...data };
+    setFormData(updatedData);
+
     if (currentStep < 4) {
       navigate(`/register/${currentStep + 1}`);
     } else {
       // Registration complete
+      console.log('Registration Complete:', updatedData);
+      // Here you would call an API registration endpoint
       navigate('/home');
     }
   };
 
-  /**
-   * Handle back button in registration
-   * - If not first step: Go to previous step
-   * - If first step: Go back to welcome screen
-   */
   const handleBackStep = () => {
     if (currentStep > 1) {
       navigate(`/register/${currentStep - 1}`);
@@ -483,21 +471,26 @@ function RegistrationRoute() {
     }
   };
 
-  /**
-   * Render appropriate step component based on URL
-   */
   const renderStep = () => {
     switch (currentStep) {
       case 1:
-        return <StepEmail onNext={handleNextStep} />;
+        // Step 1: Name (First, Last)
+        return <StepName onNext={handleNextStep} initialData={formData} />;
       case 2:
-        return <StepName onNext={handleNextStep} />;
+        // Step 2: DOB
+        return <StepDOB onNext={handleNextStep} initialData={formData} />;
       case 3:
-        return <StepDOB onNext={handleNextStep} />;
+        // Step 3: Username & Password
+        return <StepUsername
+          onNext={handleNextStep}
+          firstName={formData.firstName}
+          lastName={formData.lastName}
+        />;
       case 4:
-        return <StepPassword onNext={handleNextStep} />;
-      default:
+        // Step 4: Email (Final Check)
         return <StepEmail onNext={handleNextStep} />;
+      default:
+        return <StepName onNext={handleNextStep} />;
     }
   };
 

@@ -112,7 +112,7 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
 
                         {/* MEDIA SECTION - Centered, pushed down */}
                         {hasMedia && (
-                            <div className="flex-shrink-0 flex items-center justify-center min-h-[40vh] max-h-[60vh] px-10 pt-16">
+                            <div className="flex-shrink-0 flex items-center justify-center min-h-[40vh] max-h-[60vh] w-full pt-32">
                                 {isVideo ? (
                                     <video
                                         src={item.mediaUrl}

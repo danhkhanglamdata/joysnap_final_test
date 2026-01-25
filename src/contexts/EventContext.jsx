@@ -33,7 +33,7 @@ export const EventProvider = ({ children }) => {
             // setEvents(data);
 
             // For now, return empty (will use mock data in components)
-            console.log('Fetching events with filters:', filters);
+            // console.log('Fetching events with filters:', filters);
 
             return true;
         } catch (error) {

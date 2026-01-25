@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share as ShareIcon, Image as ImageIcon, FileVideo } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import EventComments from '../EventComments';
+import EventComments from '../Event/EventComments';
 
 /**
  * GuestEventDetail
@@ -186,6 +186,11 @@ const GuestEventDetail = () => {
                         <span className="flex-1 text-left text-sm sm:text-base text-gray-800 font-bold">
                             Chia sẻ ảnh & Cảm xúc của bạn
                         </span>
+                        <div className="flex gap-2 mr-2">
+                            <div className="text-[#ff5722] font-bold text-[10px] sm:text-xs border border-[#ff5722] rounded px-0.5 flex items-center justify-center h-5 sm:h-5.5">
+                                GIF
+                            </div>
+                        </div>
                         <ChevronRight className="w-5 h-5 text-gray-400" />
                     </button>
                     <p className="text-center text-xs text-gray-400 mt-2">

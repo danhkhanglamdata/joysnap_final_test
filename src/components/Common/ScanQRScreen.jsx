@@ -90,7 +90,7 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
                     config,
                     (decodedText) => {
                         // ============ SUCCESS CALLBACK ============
-                        console.log('QR Code scanned:', decodedText);
+                        // console.log('QR Code scanned:', decodedText);
 
                         // Show success animation
                         setScanSuccess(true);

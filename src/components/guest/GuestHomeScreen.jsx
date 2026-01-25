@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, Image as ImageIcon, FileVideo } from 'lucide-react';
-import TabBar from '../TabBar';
-import AuthRequiredModal from '../AuthRequiredModal';
+import TabBar from '../Common/TabBar';
+import AuthRequiredModal from '../Auth/AuthRequiredModal';
 
 /**
  * GuestHomeScreen

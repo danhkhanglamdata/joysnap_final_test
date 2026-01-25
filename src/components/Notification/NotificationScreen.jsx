@@ -1,8 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
-import { useNotifications } from '../hooks/useNotifications';
-import TabBar from './TabBar';
+import { useNotifications } from '../../hooks/useNotifications';
+import TabBar from '../Common/TabBar';
 
 /**
  * NotificationScreen - Màn hình thông báo
@@ -20,7 +20,7 @@ const NotificationScreen = ({ onHomeClick, onCreateEvent, onScanClick }) => {
     const navigate = useNavigate();
     const { notifications, markAsRead } = useNotifications();
 
-    console.log('NotificationScreen - Rendered');
+    // console.log('NotificationScreen - Rendered');
 
     /**
      * Handle back navigation
@@ -35,7 +35,7 @@ const NotificationScreen = ({ onHomeClick, onCreateEvent, onScanClick }) => {
      * - Navigate directly to CommentDetailView via /comment/:commentId route
      */
     const handleNotificationClick = (notification) => {
-        console.log('NotificationScreen - Notification clicked:', notification);
+        // console.log('NotificationScreen - Notification clicked:', notification);
 
         // Mark as read
         if (!notification.isRead) {
@@ -43,7 +43,7 @@ const NotificationScreen = ({ onHomeClick, onCreateEvent, onScanClick }) => {
         }
 
         // Navigate directly to comment detail screen
-        console.log('NotificationScreen - Navigating to /comment/' + notification.commentId);
+        // console.log('NotificationScreen - Navigating to /comment/' + notification.commentId);
         navigate(`/comment/${notification.commentId}`);
     };
 

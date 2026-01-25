@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share, Image as ImageIcon, FileVideo } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import TabBar from './TabBar';
-import EventComments from './EventComments';
+import TabBar from '../Common/TabBar';
+// import EventComments from './EventComments'; // Unused in this file
 
 const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClick }) => {
     const navigate = useNavigate();
@@ -11,13 +11,30 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
     const [[page, direction], setPage] = useState([0, 0]);
     const [isExpanded, setIsExpanded] = useState(false);
     const [isTitleExpanded, setIsTitleExpanded] = useState(false);
-    const [showComments, setShowComments] = useState(false);
-
-
+    // const carouselRef = useRef(null); // No longer needed for CSS scroll snap
 
     // Get images array (prioritize images array, fallback to single image)
     const eventImages = event?.images || (event?.image ? [event.image] : []);
     const hasImages = eventImages.length > 0;
+
+    // --- CAROUSEL LOGIC ---
+    const paginate = (newDirection) => {
+        const newIndex = currentImageIndex + newDirection;
+        if (newIndex >= 0 && newIndex < eventImages.length) {
+            setCurrentImageIndex(newIndex);
+            setPage([newIndex, newDirection]);
+        }
+    };
+
+    const swipeConfidenceThreshold = 10000;
+    const swipePower = (offset, velocity) => Math.abs(offset) * velocity;
+
+    const variants = {
+        enter: (direction) => ({ x: direction > 0 ? 300 : -300, opacity: 0 }),
+        center: { zIndex: 1, x: 0, opacity: 1 },
+        exit: (direction) => ({ zIndex: 0, x: direction < 0 ? 300 : -300, opacity: 0 })
+    };
+
 
     // Scroll to top when component mounts
     useEffect(() => {
@@ -32,41 +49,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
         );
     }
 
-    // Navigate to next/previous image
-    const paginate = (newDirection) => {
-        const newIndex = currentImageIndex + newDirection;
-        if (newIndex >= 0 && newIndex < eventImages.length) {
-            setCurrentImageIndex(newIndex);
-            setPage([newIndex, newDirection]);
-        }
-    };
 
-    // Swipe detection
-    const swipeConfidenceThreshold = 10000;
-    const swipePower = (offset, velocity) => {
-        return Math.abs(offset) * velocity;
-    };
-
-    const variants = {
-        enter: (direction) => {
-            return {
-                x: direction > 0 ? 300 : -300,
-                opacity: 0
-            };
-        },
-        center: {
-            zIndex: 1,
-            x: 0,
-            opacity: 1
-        },
-        exit: (direction) => {
-            return {
-                zIndex: 0,
-                x: direction < 0 ? 300 : -300,
-                opacity: 0
-            };
-        }
-    };
 
     return (
         <div className="min-h-screen bg-white text-gray-900 pb-20 sm:pb-24">
@@ -82,9 +65,10 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                 <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
             </div>
 
-            {/* Image Carousel with Swipe Support */}
+            {/* Optimized CSS Scroll Snap Carousel */}
+            {/* Optimized Framer Motion Carousel (Swipeable) */}
             {hasImages && (
-                <div className="relative w-full h-[35vh] sm:h-[40vh] overflow-hidden bg-black">
+                <div className="relative w-full h-[35vh] sm:h-[40vh] bg-black overflow-hidden">
                     <AnimatePresence initial={false} custom={direction}>
                         <motion.img
                             key={page}
@@ -95,73 +79,61 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                             initial="enter"
                             animate="center"
                             exit="exit"
-                            transition={{
-                                x: { type: "spring", stiffness: 300, damping: 30 },
-                                opacity: { duration: 0.2 }
-                            }}
+                            transition={{ x: { type: "spring", stiffness: 300, damping: 30 }, opacity: { duration: 0.2 } }}
                             drag="x"
                             dragConstraints={{ left: 0, right: 0 }}
                             dragElastic={1}
                             onDragEnd={(e, { offset, velocity }) => {
                                 const swipe = swipePower(offset.x, velocity.x);
-
-                                if (swipe < -swipeConfidenceThreshold) {
-                                    paginate(1);
-                                } else if (swipe > swipeConfidenceThreshold) {
-                                    paginate(-1);
-                                }
+                                if (swipe < -swipeConfidenceThreshold) paginate(1);
+                                else if (swipe > swipeConfidenceThreshold) paginate(-1);
                             }}
                             className="absolute w-full h-full object-contain cursor-grab active:cursor-grabbing"
                         />
                     </AnimatePresence>
 
-                    {/* Arrow Navigation Buttons */}
+                    {/* Arrow Navigation Buttons - Show on Hover/Touch */}
                     {eventImages.length > 1 && (
                         <>
                             {/* Previous Button */}
-                            {currentImageIndex > 0 && (
-                                <button
-                                    onClick={() => paginate(-1)}
-                                    className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-40"
-                                    aria-label="Previous image"
-                                >
-                                    <ChevronLeft className="w-7 h-7 sm:w-8 sm:h-8 text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" strokeWidth={2.5} />
-                                </button>
-                            )}
+                            <button
+                                onClick={() => paginate(-1)}
+                                disabled={currentImageIndex === 0}
+                                className={`absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-40 p-2 rounded-full bg-black/20 text-white backdrop-blur-sm transition-opacity ${currentImageIndex === 0 ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+                            >
+                                <ChevronLeft className="w-6 h-6 sm:w-8 sm:h-8 drop-shadow-md" strokeWidth={2.5} />
+                            </button>
 
                             {/* Next Button */}
-                            {currentImageIndex < eventImages.length - 1 && (
-                                <button
-                                    onClick={() => paginate(1)}
-                                    className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-40"
-                                    aria-label="Next image"
-                                >
-                                    <ChevronRight className="w-7 h-7 sm:w-8 sm:h-8 text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" strokeWidth={2.5} />
-                                </button>
-                            )}
+                            <button
+                                onClick={() => paginate(1)}
+                                disabled={currentImageIndex === eventImages.length - 1}
+                                className={`absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-40 p-2 rounded-full bg-black/20 text-white backdrop-blur-sm transition-opacity ${currentImageIndex === eventImages.length - 1 ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+                            >
+                                <ChevronRight className="w-6 h-6 sm:w-8 sm:h-8 drop-shadow-md" strokeWidth={2.5} />
+                            </button>
                         </>
                     )}
 
-                    {/* Image Indicators - Instagram Style */}
+                    {/* Image Indicators */}
                     {eventImages.length > 1 && (
                         <div className="absolute bottom-3 sm:bottom-4 left-0 right-0 flex justify-center gap-1.5 z-10 px-4 pointer-events-none">
                             {eventImages.map((_, idx) => (
                                 <button
                                     key={idx}
                                     onClick={() => {
+                                        const newDir = idx > currentImageIndex ? 1 : -1;
                                         setCurrentImageIndex(idx);
-                                        setPage([idx, idx > currentImageIndex ? 1 : -1]);
+                                        setPage([idx, newDir]);
                                     }}
-                                    className={`h-[2.5px] sm:h-[3px] rounded-full transition-all duration-300 pointer-events-auto ${idx === currentImageIndex
+                                    className={`h-[2.5px] sm:h-[3px] rounded-full transition-all duration-300 pointer-events-auto shadow-sm ${idx === currentImageIndex
                                         ? 'bg-white w-6 sm:w-7'
-                                        : 'bg-white/50 w-[2.5px] sm:w-[3px] hover:bg-white/70'
+                                        : 'bg-white/50 w-[2.5px] sm:w-[3px] hover:bg-white/80'
                                         }`}
-                                    aria-label={`View image ${idx + 1}`}
                                 />
                             ))}
                         </div>
                     )}
-
                 </div>
             )}
 
@@ -281,12 +253,13 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                             <div className="text-[#ff5722] p-1 sm:p-1.5 rounded-full">
                                 <FileVideo className="w-5 h-5 sm:w-5.5 sm:h-5.5" strokeWidth={2} />
                             </div>
+                            <div className="text-[#ff5722] font-bold text-[10px] sm:text-xs border border-[#ff5722] rounded px-0.5 flex items-center justify-center h-5 sm:h-5.5 mt-1 sm:mt-1.5">
+                                GIF
+                            </div>
                         </div>
                     </button>
                 </div>
             </div>
-
-            {/* Comments Section replaced by separate route */}
 
             <TabBar
                 activeTab="home"

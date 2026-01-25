@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { ChevronLeft, Copy, Download, Check, HelpCircle, X } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import TabBar from './TabBar';
+import TabBar from '../Common/TabBar';
 
 /**
  * EventShareScreen - Màn hình chia sẻ event với QR code

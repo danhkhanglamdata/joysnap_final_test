@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { generateVideoThumbnail, flipImageFile } from '../utils/fileUtils';
 
 export const useShareComment = (eventData, navigate) => {
@@ -14,6 +14,17 @@ export const useShareComment = (eventData, navigate) => {
     const [showMediaSheet, setShowMediaSheet] = useState(false);
     const [showGifPicker, setShowGifPicker] = useState(false);
     const [showCameraModal, setShowCameraModal] = useState(false);
+
+    /**
+     * Cleanup Object URLs on unmount
+     */
+    useEffect(() => {
+        return () => {
+            if (mediaFile?.preview && mediaFile.preview.startsWith('blob:')) {
+                URL.revokeObjectURL(mediaFile.preview);
+            }
+        };
+    }, [mediaFile]);
 
 
     // ============ HANDLERS ============

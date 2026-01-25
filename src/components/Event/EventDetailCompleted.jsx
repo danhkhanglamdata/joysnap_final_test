@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Image as ImageIcon, FileVideo, QrCode } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import TabBar from './TabBar';
+import TabBar from '../Common/TabBar';
 import EventComments from './EventComments';
 
 /**

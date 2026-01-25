@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import CommentDetailView from './CommentDetailView';
-import { MOCK_COMMENTS } from '../data/mockComments';
+import { MOCK_COMMENTS } from '../../data/mockComments';
 
 /**
  * CommentDetailScreen - Standalone screen for viewing comment detail
@@ -29,14 +29,14 @@ const CommentDetailScreen = () => {
         // Parse commentId to number
         const id = parseInt(commentId, 10);
 
-        console.log('CommentDetailScreen - commentId from URL:', id);
+        // console.log('CommentDetailScreen - commentId from URL:', id);
 
         // Find comment by ID
         const comment = MOCK_COMMENTS.find(c => c.id === id);
         const index = MOCK_COMMENTS.findIndex(c => c.id === id);
 
-        console.log('CommentDetailScreen - Found comment:', comment);
-        console.log('CommentDetailScreen - Index:', index);
+        // console.log('CommentDetailScreen - Found comment:', comment);
+        // console.log('CommentDetailScreen - Index:', index);
 
         if (comment) {
             setCurrentComment(comment);
@@ -58,9 +58,9 @@ const CommentDetailScreen = () => {
      * Home → Notifications → Comment → Back → Notifications → Back → Home ✅
      */
     const handleClose = () => {
-        console.log('CommentDetailScreen - handleClose called');
-        console.log('CommentDetailScreen - Current location:', window.location.pathname);
-        console.log('CommentDetailScreen - Navigating back with navigate(-1)');
+        // console.log('CommentDetailScreen - handleClose called');
+        // console.log('CommentDetailScreen - Current location:', window.location.pathname);
+        // console.log('CommentDetailScreen - Navigating back with navigate(-1)');
 
         // Use browser back to return to previous screen
         // This maintains proper history stack

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Download, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useInstallPrompt } from '../hooks/useInstallPrompt';
+import { useInstallPrompt } from '../../hooks/useInstallPrompt';
 
 const InstallBanner = () => {
     const { isInstallable, promptInstall } = useInstallPrompt();
@@ -10,7 +10,7 @@ const InstallBanner = () => {
     const handleInstall = async () => {
         const installed = await promptInstall();
         if (installed) {
-            console.log('App installed!');
+            // console.log('App installed!');
         }
     };
 

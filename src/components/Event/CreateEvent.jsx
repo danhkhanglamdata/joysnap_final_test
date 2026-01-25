@@ -1,8 +1,8 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { ChevronLeft, Globe, Lock, Tag, ImageIcon, X, Play } from 'lucide-react';
-import { useCreateEvent } from '../hooks/useCreateEvent';
-import MediaPickerSheet from './MediaPickerSheet';
-import CameraModal from './CameraModal';
+import { useCreateEvent } from '../../hooks/useCreateEvent';
+import MediaPickerSheet from '../Common/MediaPickerSheet';
+import CameraModal from '../Common/CameraModal';
 
 /**
  * Component CreateEvent - Màn hình tạo event/khoảnh khắc mới

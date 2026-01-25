@@ -103,5 +103,26 @@ export default defineConfig({
       }
     })
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Vendor chunk - Core libraries
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+
+          // Animations chunk - Heavy library
+          'vendor-animation': ['framer-motion'],
+
+          // QR chunk - Only needed for scanning features
+          'vendor-qr': ['qrcode.react', 'html5-qrcode'],
+
+          // Icons chunk
+          'vendor-icons': ['lucide-react'],
+        }
+      }
+    },
+    // Increase chunk size warning limit temporarily
+    chunkSizeWarningLimit: 600
+  }
 })
 

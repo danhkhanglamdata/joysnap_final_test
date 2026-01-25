@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, ImagePlus, X } from 'lucide-react';
-import TabBar from './TabBar';
+import TabBar from '../Common/TabBar';
 
 /**
  * ThanksCard - Màn hình tạo thiệp cảm ơn
@@ -204,8 +204,8 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
                                         key={template.id}
                                         onClick={() => setSelectedTemplate(template)}
                                         className={`flex-shrink-0 w-9 h-[54px] rounded-md overflow-hidden border-2 transition-all ${selectedTemplate.id === template.id
-                                                ? 'border-[#ff5722] shadow-md scale-105'
-                                                : 'border-gray-200 hover:border-gray-300'
+                                            ? 'border-[#ff5722] shadow-md scale-105'
+                                            : 'border-gray-200 hover:border-gray-300'
                                             }`}
                                     >
                                         <img
@@ -243,8 +243,8 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
                         onClick={handleSubmit}
                         disabled={!canSubmit}
                         className={`w-full py-3 font-bold text-base rounded-full shadow-lg transition-all ${canSubmit
-                                ? 'bg-[#ff5722] hover:bg-[#f4511e] active:bg-[#e64a19] text-white shadow-orange-500/30 active:scale-98'
-                                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            ? 'bg-[#ff5722] hover:bg-[#f4511e] active:bg-[#e64a19] text-white shadow-orange-500/30 active:scale-98'
+                            : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                             }`}
                     >
                         Hoàn Thành

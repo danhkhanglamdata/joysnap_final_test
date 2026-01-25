@@ -122,7 +122,7 @@ export const useCreateEvent = (onEventCreated, onBack) => {
         }
 
         // Simulate API
-        console.log('Submitting event...', { title, description, privacy, category, files: selectedFiles.length });
+        // console.log('Submitting event...', { title, description, privacy, category, files: selectedFiles.length });
 
         // Mock Delay
         await new Promise(resolve => setTimeout(resolve, 1000));
@@ -159,6 +159,22 @@ export const useCreateEvent = (onEventCreated, onBack) => {
             if (onBack) onBack();
         }
     };
+
+    /**
+     * Cleanup Object URLs on unmount to prevent memory leaks
+     */
+    useEffect(() => {
+        return () => {
+            selectedFiles.forEach(file => {
+                if (file.preview && file.preview.startsWith('blob:')) {
+                    URL.revokeObjectURL(file.preview);
+                }
+                if (file.videoUrl && file.videoUrl.startsWith('blob:')) {
+                    URL.revokeObjectURL(file.videoUrl);
+                }
+            });
+        };
+    }, [selectedFiles]);
 
     return {
         // State

@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Lock, X } from 'lucide-react';
-import { useOnClickOutside } from '../hooks/useOnClickOutside'; // Assuming this hook exists or we create simple one
+import { useOnClickOutside } from '../../hooks/useOnClickOutside'; // Assuming this hook exists or we create simple one
 
 /**
  * AuthRequiredModal

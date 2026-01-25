@@ -2,7 +2,7 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Image as ImageIcon, FileVideo, Play, MessageCircle, Heart, MoreHorizontal, Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
-import CommentDetailView from './CommentDetailView';
+import CommentDetailView from '../Notification/CommentDetailView';
 /**
  * MOCK DATA - Dữ liệu giả lập (Updated with Real Media)
  */

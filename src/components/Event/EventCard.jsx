@@ -10,7 +10,7 @@ import { MessageCircle, MapPin, Globe, Users } from 'lucide-react';
  * - Meta info: Always visible
  * - Footer: Always visible
  */
-const EventCard = ({ event, onEventClick }) => {
+const EventCard = React.memo(({ event, onEventClick }) => {
     // LOGIC BACKEND: Ưu tiên lấy ảnh đầu tiên trong mảng images
     const displayImage = event.images && event.images.length > 0 ? event.images[0] : event.image;
     const hasImage = !!displayImage;
@@ -19,12 +19,6 @@ const EventCard = ({ event, onEventClick }) => {
         <div className="flex gap-3 sm:gap-4 relative pb-6 sm:pb-8" data-event-id={event.id}>
             {/* ============ TIMELINE NODE ============ */}
             <div className="flex flex-col items-center min-w-[44px] sm:min-w-[50px] relative pt-0 justify-start">
-                {/*
-                   LOGIC BACKEND (Dành cho Dev tích hợp):
-                   - Dữ liệu `event` sẽ được fetch từ API.
-                   - `isNewMonth`: true nếu tháng khác với event trước.
-                */}
-
                 {/* Month Label: Absolute positioning to float above */}
                 {event.isNewMonth && (
                     <div className="absolute -top-8 sm:-top-9 text-[#ff5722] font-bold text-xs sm:text-sm uppercase tracking-wider px-1 z-20">
@@ -52,10 +46,11 @@ const EventCard = ({ event, onEventClick }) => {
                 {/* Image Section - Fixed height 160px */}
                 {hasImage && (
                     <div className="relative w-full h-[160px] overflow-hidden">
-                        {/* LOGIC BACKEND: Lấy ảnh đầu tiên trong mảng images (event.images[0]) */}
                         <img
                             src={displayImage}
                             alt={event.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
@@ -64,14 +59,6 @@ const EventCard = ({ event, onEventClick }) => {
 
                 {/* Info Section - Always visible */}
                 <div className="px-4 sm:px-5 py-3.5">
-                    {/*
-                       LOGIC BACKEND:
-                       - Title: string (max 2 dòng) -> use line-clamp-2
-                       - Author: event.creator.name
-                       - Privacy: event.visibility ('public' | 'private' | 'only_me')
-                       - Category: event.category_name (Du Lịch, Ăn Uống...)
-                    */}
-
                     {/* Title - Always scaled to 1.12 */}
                     <h3
                         className="font-bold text-white text-base sm:text-lg leading-snug line-clamp-2 text-ellipsis overflow-hidden break-words pr-1 mb-3.5"
@@ -80,7 +67,7 @@ const EventCard = ({ event, onEventClick }) => {
                         {event.title}
                     </h3>
 
-                    {/* Meta Info - Always visible */}
+                    {/* Meta Info */}
                     <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs text-gray-200 mb-3 sm:mb-4 font-medium">
                         <span className="flex items-center gap-1 text-white">
                             <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> {event.author}
@@ -93,8 +80,7 @@ const EventCard = ({ event, onEventClick }) => {
                         </span>
                     </div>
 
-                    {/* Footer - Always visible */}
-                    {/* LOGIC BACKEND: Participants (List avatar), Comment Count */}
+                    {/* Footer */}
                     <div className="flex items-center justify-between">
                         <div className="flex items-center">
                             <div className="text-[9px] sm:text-[10px] font-semibold text-gray-500">
@@ -112,7 +98,11 @@ const EventCard = ({ event, onEventClick }) => {
             </div>
         </div>
     );
-};
+}, (prevProps, nextProps) => {
+    // Only re-render if event data or active status changes
+    return prevProps.event.id === nextProps.event.id &&
+        prevProps.event.active === nextProps.event.active;
+});
 
 export default EventCard;
 

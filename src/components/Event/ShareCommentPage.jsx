@@ -3,10 +3,10 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { User, UserX, Lock, Globe, ImageIcon, X, Repeat2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-import GifPicker from './GifPicker';
-import CameraModal from './CameraModal';
-import MediaPickerSheet from './MediaPickerSheet';
-import { useShareComment } from '../hooks/useShareComment';
+const GifPicker = React.lazy(() => import('../Common/GifPicker'));
+import CameraModal from '../Common/CameraModal';
+import MediaPickerSheet from '../Common/MediaPickerSheet';
+import { useShareComment } from '../../hooks/useShareComment';
 
 /**
  * ShareCommentPage - Full page for sharing comments/emotions
@@ -76,16 +76,16 @@ const ShareCommentPage = ({ onBack }) => {
                     <label className="block text-sm font-semibold text-gray-900 mb-1.5">Ai có thể xem?</label>
                     <div className="flex gap-2 p-1 bg-gray-100 rounded-xl">
                         <button
-                            onClick={() => setVisibility('host-only')}
-                            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${visibility === 'host-only' ? 'bg-white shadow text-gray-900' : 'text-gray-600'}`}
-                        >
-                            <Lock className="w-4 h-4 inline mr-1.5" />Chỉ host thấy
-                        </button>
-                        <button
                             onClick={() => setVisibility('public')}
                             className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${visibility === 'public' ? 'bg-white shadow text-gray-900' : 'text-gray-600'}`}
                         >
                             <Globe className="w-4 h-4 inline mr-1.5" />Mọi người thấy
+                        </button>
+                        <button
+                            onClick={() => setVisibility('host-only')}
+                            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${visibility === 'host-only' ? 'bg-white shadow text-gray-900' : 'text-gray-600'}`}
+                        >
+                            <Lock className="w-4 h-4 inline mr-1.5" />Chỉ người tạo khoảnh khắc thấy
                         </button>
                     </div>
                 </div>
@@ -170,7 +170,9 @@ const ShareCommentPage = ({ onBack }) => {
             <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={(e) => handleFileSelect(e, 'video')} />
 
             {/* Overlays */}
-            <GifPicker isOpen={showGifPicker} onClose={() => setShowGifPicker(false)} onSelect={handleGifSelect} />
+            <React.Suspense fallback={null}>
+                <GifPicker isOpen={showGifPicker} onClose={() => setShowGifPicker(false)} onSelect={handleGifSelect} />
+            </React.Suspense>
             <CameraModal isOpen={showCameraModal} onClose={() => setShowCameraModal(false)} onCapture={handleCapture} />
 
             <MediaPickerSheet

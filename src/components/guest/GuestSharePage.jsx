@@ -62,11 +62,11 @@ const GuestSharePage = () => {
         // Simulate API
         // await new Promise(r => setTimeout(r, 1500)); // Removed delay
 
-        console.log('--- GUEST SUBMISSION ---');
-        console.log('Event:', event.title);
-        console.log('Guest:', guestName);
-        console.log('Message:', message);
-        console.log('Media:', mediaFile);
+        // console.log('--- GUEST SUBMISSION ---');
+        // console.log('Event:', event.title);
+        // console.log('Guest:', guestName);
+        // console.log('Message:', message);
+        // console.log('Media:', mediaFile);
 
         // Construct new comment object
         const newComment = {
