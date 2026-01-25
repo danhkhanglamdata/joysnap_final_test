@@ -191,79 +191,83 @@ const LoginScreen = () => {
             </div>
 
             {/* Main Content */}
-            <div className="flex-1 px-6 flex flex-col justify-center z-10 -mt-10">
-                <h1 className="text-3xl font-bold mb-2">Chào mừng trở lại!</h1>
-                <p className="text-gray-400 mb-8">Đăng nhập để tiếp tục kết nối.</p>
+            <div className="flex-1 px-6 flex flex-col z-10 pt-4 pb-8">
+                <div>
+                    <h1 className="text-3xl font-bold mb-2">Chào mừng trở lại!</h1>
+                    <p className="text-gray-400 mb-8">Đăng nhập để tiếp tục kết nối.</p>
+                </div>
 
-                <form onSubmit={handleLogin} className="space-y-5">
+                <form onSubmit={handleLogin} className="flex-1 flex flex-col h-full">
 
-                    {/* Username/Email Input */}
-                    <div className="space-y-2">
-                        <label className="text-xs font-bold text-gray-500 uppercase ml-1">Tên đăng nhập hoặc Email</label>
-                        <div className="relative">
-                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                <User className="h-5 w-5 text-gray-400" />
-                            </div>
-                            <input
-                                type="text"
-                                value={identifier}
-                                onChange={(e) => setIdentifier(e.target.value)}
-                                className="w-full bg-[#1c1c1e] text-white pl-12 pr-4 py-4 rounded-2xl border border-white/5 focus:border-[#ff5722] focus:ring-1 focus:ring-[#ff5722] outline-none transition-all font-medium placeholder-gray-600"
-                                placeholder="Nhập username hoặc email"
-                            />
-                            {identifier.length > 3 && (
-                                <div className="absolute inset-y-0 right-0 pr-4 flex items-center">
-                                    <CheckCircle2 className="h-5 w-5 text-green-500 animate-scale-in" />
+                    <div className="space-y-5">
+                        {/* Username/Email Input */}
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold text-gray-500 uppercase ml-1">Tên đăng nhập hoặc Email</label>
+                            <div className="relative">
+                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <User className="h-5 w-5 text-gray-400" />
                                 </div>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Password Input */}
-                    <div className="space-y-2">
-                        <label className="text-xs font-bold text-gray-500 uppercase ml-1">Mật khẩu</label>
-                        <div className="relative">
-                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                <Lock className="h-5 w-5 text-gray-400" />
+                                <input
+                                    type="text"
+                                    value={identifier}
+                                    onChange={(e) => setIdentifier(e.target.value)}
+                                    className="w-full bg-[#1c1c1e] text-white pl-12 pr-4 py-4 rounded-2xl border border-white/5 focus:border-[#ff5722] focus:ring-1 focus:ring-[#ff5722] outline-none transition-all font-medium placeholder-gray-600"
+                                    placeholder="Nhập username hoặc email"
+                                />
+                                {identifier.length > 3 && (
+                                    <div className="absolute inset-y-0 right-0 pr-4 flex items-center">
+                                        <CheckCircle2 className="h-5 w-5 text-green-500 animate-scale-in" />
+                                    </div>
+                                )}
                             </div>
-                            <input
-                                type={showPassword ? "text" : "password"}
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                className="w-full bg-[#1c1c1e] text-white pl-12 pr-12 py-4 rounded-2xl border border-white/5 focus:border-[#ff5722] focus:ring-1 focus:ring-[#ff5722] outline-none transition-all font-medium placeholder-gray-600"
-                                placeholder="Nhập mật khẩu"
-                            />
+                        </div>
+
+                        {/* Password Input */}
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold text-gray-500 uppercase ml-1">Mật khẩu</label>
+                            <div className="relative">
+                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <Lock className="h-5 w-5 text-gray-400" />
+                                </div>
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="w-full bg-[#1c1c1e] text-white pl-12 pr-12 py-4 rounded-2xl border border-white/5 focus:border-[#ff5722] focus:ring-1 focus:ring-[#ff5722] outline-none transition-all font-medium placeholder-gray-600"
+                                    placeholder="Nhập mật khẩu"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-white"
+                                >
+                                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Forgot Password Link */}
+                        <div className="flex justify-end">
                             <button
                                 type="button"
-                                onClick={() => setShowPassword(!showPassword)}
-                                className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-white"
+                                onClick={() => setShowForgotPassword(true)}
+                                className="text-sm text-[#ff5722] font-semibold hover:text-[#f4511e]"
                             >
-                                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                Quên mật khẩu?
                             </button>
                         </div>
+
+                        {/* Error Message */}
+                        {error && (
+                            <p className="text-red-500 text-sm font-medium text-center bg-red-500/10 py-2 rounded-lg border border-red-500/20">{error}</p>
+                        )}
                     </div>
 
-                    {/* Forgot Password Link */}
-                    <div className="flex justify-end">
-                        <button
-                            type="button"
-                            onClick={() => setShowForgotPassword(true)}
-                            className="text-sm text-[#ff5722] font-semibold hover:text-[#f4511e]"
-                        >
-                            Quên mật khẩu?
-                        </button>
-                    </div>
-
-                    {/* Error Message */}
-                    {error && (
-                        <p className="text-red-500 text-sm font-medium text-center bg-red-500/10 py-2 rounded-lg border border-red-500/20">{error}</p>
-                    )}
-
-                    {/* Login Button */}
+                    {/* Login Button - Pushed to bottom */}
                     <button
                         type="submit"
                         disabled={isLoading}
-                        className="w-full py-4 bg-[#ff5722] hover:bg-[#d84315] active:scale-[0.98] rounded-2xl font-bold text-white text-lg shadow-lg shadow-orange-500/25 transition-all flex items-center justify-center gap-2 mt-4"
+                        className="mt-auto w-full py-4 bg-[#ff5722] hover:bg-[#d84315] active:scale-[0.98] rounded-2xl font-bold text-white text-lg shadow-lg shadow-orange-500/25 transition-all flex items-center justify-center gap-2 mb-2"
                     >
                         {isLoading ? <span className="animate-pulse">Đang đăng nhập...</span> : 'Đăng nhập'}
                         {!isLoading && <ArrowRight size={20} />}

@@ -113,10 +113,10 @@ const GuestHomeScreen = () => {
             {/* TabBar with Guards */}
             <TabBar
                 activeTab="home"
-                onCreateEvent={handleAuthRequiredAction} // Blocked
-                onScanClick={() => navigate('/scan')}   // Allowed
-                onHomeClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} // Allowed
-                onProfileClick={handleAuthRequiredAction} // Blocked
+                onCreateEvent={handleAuthRequiredAction}
+                onScanClick={() => navigate('/scan')}
+                onHomeClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                onProfileClick={handleAuthRequiredAction}
             />
 
             {/* Auth Modal */}

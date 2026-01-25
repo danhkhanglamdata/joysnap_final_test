@@ -95,7 +95,7 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                             }}
                             placeholder="Chọn tên đăng nhập"
                             className={`w-full bg-white text-black placeholder-gray-400 pl-12 pr-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none focus:ring-2 focus:ring-[#ff5722]/50 transition-all font-medium border-2 ${isAvailable === false ? 'border-red-500 focus:border-red-500' :
-                                    isAvailable === true ? 'border-green-500 focus:border-green-500' : 'border-transparent'
+                                isAvailable === true ? 'border-green-500 focus:border-green-500' : 'border-transparent'
                                 }`}
                         />
                         <div className="absolute inset-y-0 right-0 pr-4 flex items-center">
@@ -106,7 +106,7 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                     </div>
                     {/* Feedback Message */}
                     <p className={`text-xs mt-2 ml-1 font-medium transition-all ${isAvailable === false ? 'text-red-500' :
-                            isAvailable === true ? 'text-green-500' : 'text-gray-500'
+                        isAvailable === true ? 'text-green-500' : 'text-gray-500'
                         }`}>
                         {checkMessage || 'Tên đăng nhập là duy nhất trong hệ thống'}
                     </p>
@@ -144,11 +144,11 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
 
             </div>
 
-            {/* Moved Button Down with mt-10 */}
+            {/* Moved Button Down with mt-auto */}
             <button
                 onClick={() => onNext({ username, password })}
                 disabled={!isValid}
-                className={`w-full py-3.5 sm:py-4 rounded-full font-bold text-base sm:text-lg transition-all transform active:scale-[0.98] mt-10 ${isValid
+                className={`mt-auto w-full py-3.5 sm:py-4 rounded-full font-bold text-base sm:text-lg transition-all transform active:scale-[0.98] mb-2 ${isValid
                     ? 'bg-[#ff5722] text-white hover:bg-[#f4511e] shadow-lg shadow-orange-500/20'
                     : 'bg-white/10 cursor-not-allowed text-gray-500'
                     }`}

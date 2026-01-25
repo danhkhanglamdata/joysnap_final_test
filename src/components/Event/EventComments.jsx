@@ -495,7 +495,21 @@ const EventComments = ({ onBack }) => {
             {/* HEADER */}
             <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 pb-3 sm:pb-4 shadow-sm" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button
-                    onClick={onBack}
+                    onClick={() => {
+                        // Explicit Navigation Logic
+                        if (event?.id || event?.eventId) {
+                            const eventId = event.id || event.eventId;
+                            if (isGuest) {
+                                navigate(`/guest/event/${eventId}`, { state: { event } });
+                            } else {
+                                // For Host/User, go back to Event Detail
+                                navigate(`/event/${eventId}`, { state: { event } });
+                            }
+                        } else {
+                            // Fallback if no event data
+                            onBack ? onBack() : navigate(-1);
+                        }
+                    }}
                     className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-all shadow-lg"
                 >
                     <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-gray-900" />

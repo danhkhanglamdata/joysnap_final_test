@@ -1,98 +1,160 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, Suspense } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ChevronLeft, User, Camera, X, Play, Image as ImageIcon } from 'lucide-react';
+import { ChevronLeft, User, Image as ImageIcon, X, Repeat2 } from 'lucide-react';
+import { motion } from 'framer-motion';
 
-/**
- * GuestSharePage
- * Simplified sharing interface for Guests
- * - Requires "Your Name" (since no account)
- * - Auto-set to "Anonymous" logic or "Guest Name"
- * - Upload Image/Video
- * - Message text
- */
+// Lazy load heavy components
+const GifPicker = React.lazy(() => import('../Common/GifPicker'));
+import CameraModal from '../Common/CameraModal';
+import MediaPickerSheet from '../Common/MediaPickerSheet';
+import { generateVideoThumbnail, flipImageFile } from '../../utils/fileUtils';
+
 const GuestSharePage = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const mediaInputRef = useRef(null);
     const event = location.state?.event || {};
 
     // Guest Form State
     const [guestName, setGuestName] = useState('');
+    const [visibility, setVisibility] = useState('public');
     const [message, setMessage] = useState('');
     const [mediaFile, setMediaFile] = useState(null); // { file, type, preview }
+    const [isFlipped, setIsFlipped] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // --- MEDIA HANDLING (Same as unified page) ---
-    const handleMediaSelect = (e) => {
+    // UI States for Modals
+    const [showMediaSheet, setShowMediaSheet] = useState(false);
+    const [showGifPicker, setShowGifPicker] = useState(false);
+    const [showCameraModal, setShowCameraModal] = useState(false);
+
+    // Refs
+    const imageInputRef = useRef(null);
+    const videoInputRef = useRef(null);
+
+    const [error, setError] = useState('');
+
+    // --- HANDLERS ---
+    const handleFileSelect = async (e, type) => {
         const file = e.target.files[0];
         if (!file) return;
 
-        const isImage = file.type.startsWith('image/');
-        const isVideo = file.type.startsWith('video/');
-
-        if (!isImage && !isVideo) {
-            alert('Chỉ hỗ trợ file ảnh hoặc video.');
+        if (file.size > 50 * 1024 * 1024) {
+            alert('File quá lớn! Vui lòng chọn file nhỏ hơn 50MB');
             return;
         }
 
+        let preview;
+        if (type === 'video') {
+            preview = await generateVideoThumbnail(file);
+        } else {
+            preview = URL.createObjectURL(file);
+        }
+
+        setMediaFile({
+            file,
+            type,
+            preview,
+            name: file.name
+        });
+        setIsFlipped(false);
+        setShowMediaSheet(false);
+        setError(''); // Clear error
+    };
+
+    const handleCapture = (file) => {
         const preview = URL.createObjectURL(file);
         setMediaFile({
             file,
-            type: isVideo ? 'video' : 'image',
-            preview
+            type: 'image',
+            preview,
+            name: file.name
         });
+        setIsFlipped(false);
+        setShowCameraModal(false);
+        setShowMediaSheet(false);
+        setError(''); // Clear error
+    };
+
+    const handleGifSelect = (gif) => {
+        const gifUrl = gif.images.original.url;
+        setMediaFile({
+            type: 'gif',
+            preview: gifUrl,
+            id: gif.id,
+            name: 'funny.gif'
+        });
+        setIsFlipped(false);
+        setShowGifPicker(false);
+        setError(''); // Clear error
     };
 
     const handleRemoveMedia = () => {
-        if (mediaFile) URL.revokeObjectURL(mediaFile.preview);
+        if (mediaFile && !mediaFile.type.includes('gif')) {
+            URL.revokeObjectURL(mediaFile.preview);
+        }
         setMediaFile(null);
+        setIsFlipped(false);
     };
 
     const handleSubmit = async () => {
-        if (!guestName.trim()) {
-            alert('Vui lòng nhập tên của bạn để mọi người biết ai đang chia sẻ nhé!');
-            return;
-        }
         if (!message.trim() && !mediaFile) {
-            alert('Hãy viết đôi lời nhắn hoặc chọn một bức ảnh đẹp!');
+            setError('Bạn hãy nhập nội dung hoặc chọn hình ảnh/video nhé');
             return;
         }
 
         setIsSubmitting(true);
-        // Simulate API
-        // await new Promise(r => setTimeout(r, 1500)); // Removed delay
 
-        // console.log('--- GUEST SUBMISSION ---');
-        // console.log('Event:', event.title);
-        // console.log('Guest:', guestName);
-        // console.log('Message:', message);
-        // console.log('Media:', mediaFile);
+        // Handle Image Flip (if applied)
+        let finalMediaFile = mediaFile;
+        if (mediaFile && mediaFile.type === 'image' && isFlipped) {
+            try {
+                const flippedFile = await flipImageFile(mediaFile.file);
+                const newPreview = URL.createObjectURL(flippedFile);
+                finalMediaFile = {
+                    ...mediaFile,
+                    file: flippedFile,
+                    preview: newPreview
+                };
+            } catch (err) {
+                console.error("Error flipping image:", err);
+            }
+        }
 
-        // Construct new comment object
         const newComment = {
             id: Date.now(),
             content: message,
-            type: mediaFile ? (mediaFile.type === 'video' ? 'video' : 'image') : 'text', // Simplification
-            mediaUrl: mediaFile ? mediaFile.preview : null,
+            type: finalMediaFile ? (finalMediaFile.type === 'video' ? 'video' : (finalMediaFile.type === 'gif' ? 'gif' : 'image')) : 'text',
+            mediaUrl: finalMediaFile ? finalMediaFile.preview : null,
             user: {
-                name: guestName || 'Khách',
-                avatar: 'https://i.pravatar.cc/150?img=0' // Guest avatar placeholder
+                name: guestName.trim() || 'Người ẩn danh',
+                avatar: 'https://i.pravatar.cc/150?img=0'
             },
-            visibility: 'public', // Default for guest for now, or add toggle later
+            visibility: visibility,
             isMine: true,
             timestamp: new Date().toISOString()
         };
 
-        alert('Cảm ơn bạn! Khoảnh khắc đã được chia sẻ thành công.');
+        // MOCK THANKS CARD (Same as useShareComment)
+        const mockThanksCard = event?.thanksCard || {
+            template: {
+                id: 'hoamai',
+                name: 'Hoa Mai',
+                front: '/thankscard-front.png',
+                back: '/thankscard-template.png'
+            },
+            message: 'Cảm ơn bạn đã tham gia sự kiện và chia sẻ những khoảnh khắc tuyệt vời này! ❤️',
+            imagePreview: event?.authorAvatar || 'https://i.pravatar.cc/150?img=12'
+        };
+
         setIsSubmitting(false);
 
-        // Navigate to Comment List to see the result
-        // Using replace: true so back button goes to Event Detail, not back to Share form
-        navigate('/event/comments', {
+        // Navigate to Thanks Reveal Flow for Guest
+        navigate('/event/thanks/reveal', {
             state: {
-                newComment,
-                fromGuest: true,
-                event // KEEP EVENT CONTEXT
+                cardData: mockThanksCard,
+                eventData: event,
+                nextPath: '/event/comments',
+                nextState: { newComment, event, fromGuest: true }
             },
             replace: true
         });
@@ -121,10 +183,10 @@ const GuestSharePage = () => {
             {/* Content */}
             <div className="flex-1 overflow-y-auto p-4 space-y-6">
 
-                {/* 1. Guest Identification (Required) */}
+                {/* 1. Guest Identification */}
                 <div>
                     <label className="block text-sm font-bold text-gray-900 mb-2">
-                        Tên của bạn <span className="text-red-500">*</span>
+                        Tên của bạn <span className="text-gray-400 font-normal text-xs">(Không bắt buộc)</span>
                     </label>
                     <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -134,44 +196,62 @@ const GuestSharePage = () => {
                             type="text"
                             value={guestName}
                             onChange={(e) => setGuestName(e.target.value)}
-                            placeholder="VD: Bạn A, Người lạ tốt bụng..."
+                            placeholder="Nhập tên (Mặc định: Người ẩn danh)"
                             className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-[#ff5722] focus:border-[#ff5722] block w-full pl-10 p-3 outline-none transition-all"
                         />
                     </div>
                 </div>
 
-                {/* 2. Message Input */}
+                {/* 2. Visibility Toggle */}
                 <div>
-                    <label className="block text-sm font-bold text-gray-900 mb-2">
-                        Lời nhắn
-                    </label>
-                    <textarea
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        placeholder={`Gửi lời chúc đến ${event.title || 'mọi người'}...`}
-                        rows={4}
-                        className="block w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 focus:ring-[#ff5722] focus:border-[#ff5722] outline-none resize-none"
-                    />
+                    <label className="block text-sm font-bold text-gray-900 mb-2">Ai có thể xem?</label>
+                    <div className="flex gap-2 p-1 bg-gray-100 rounded-xl">
+                        <button
+                            onClick={() => setVisibility('public')}
+                            className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${visibility === 'public' ? 'bg-white shadow text-gray-900' : 'text-gray-500'}`}
+                        >
+                            Mọi người thấy
+                        </button>
+                        <button
+                            onClick={() => setVisibility('host-only')}
+                            className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${visibility === 'host-only' ? 'bg-white shadow text-gray-900' : 'text-gray-500'}`}
+                        >
+                            Chỉ Host thấy
+                        </button>
+                    </div>
                 </div>
 
-                {/* 3. Media Upload */}
+                {/* 3. Media Selection (Unified Style) */}
                 <div>
+                    <label className="block text-sm font-bold text-gray-900 mb-2">Đính kèm</label>
                     {!mediaFile ? (
-                        <button
-                            onClick={() => mediaInputRef.current?.click()}
-                            className="w-full flex flex-col items-center justify-center gap-2 py-8 bg-gray-50 border-2 border-dashed border-gray-200 rounded-xl active:bg-gray-100 transition-colors"
-                        >
-                            <div className="w-12 h-12 bg-white rounded-full shadow-sm flex items-center justify-center">
-                                <ImageIcon className="w-6 h-6 text-[#ff5722]" />
-                            </div>
-                            <span className="text-sm font-medium text-gray-600">Thêm hình ảnh / video</span>
-                        </button>
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => setShowMediaSheet(true)}
+                                className="flex-1 py-3 bg-gray-50 hover:bg-gray-100 rounded-xl flex items-center justify-center gap-2 border border-gray-200 transition-all"
+                            >
+                                <ImageIcon className="w-5 h-5 text-gray-700" />
+                                <span className="text-sm font-medium text-gray-700">Ảnh / Video</span>
+                            </button>
+                            <button
+                                onClick={() => setShowGifPicker(true)}
+                                className="flex-1 py-3 bg-gray-50 hover:bg-gray-100 rounded-xl flex items-center justify-center gap-2 border border-gray-200 transition-all"
+                            >
+                                <div className="border border-gray-700 rounded px-0.5 text-[9px] font-bold text-gray-700 leading-none">GIF</div>
+                                <span className="text-sm font-medium text-gray-700">GIF</span>
+                            </button>
+                        </div>
                     ) : (
-                        <div className="relative rounded-xl overflow-hidden bg-black">
+                        <div className="relative rounded-xl overflow-hidden bg-black border border-gray-200">
                             {mediaFile.type === 'video' ? (
                                 <video src={mediaFile.preview} className="w-full h-64 object-contain" controls />
                             ) : (
-                                <img src={mediaFile.preview} className="w-full h-64 object-contain" alt="Preview" />
+                                <img
+                                    src={mediaFile.preview}
+                                    className="w-full h-64 object-contain transition-transform duration-300"
+                                    style={{ transform: isFlipped ? 'scaleX(-1)' : 'none' }}
+                                    alt="Preview"
+                                />
                             )}
                             <button
                                 onClick={handleRemoveMedia}
@@ -179,18 +259,62 @@ const GuestSharePage = () => {
                             >
                                 <X className="w-4 h-4" />
                             </button>
+                            {mediaFile.type === 'image' && (
+                                <button
+                                    onClick={() => setIsFlipped(!isFlipped)}
+                                    className="absolute bottom-2 right-2 px-3 py-1.5 bg-black/50 rounded-lg flex items-center gap-1.5 text-white backdrop-blur-sm"
+                                >
+                                    <Repeat2 className="w-4 h-4" />
+                                    <span className="text-xs font-semibold">Lật</span>
+                                </button>
+                            )}
                         </div>
                     )}
-                    <input
-                        ref={mediaInputRef}
-                        type="file"
-                        accept="image/*,video/*"
-                        className="hidden"
-                        onChange={handleMediaSelect}
+                </div>
+
+                {/* 4. Message Input */}
+                <div>
+                    <label className="block text-sm font-bold text-gray-900 mb-2">
+                        Lời nhắn {error && <span className="text-red-500">*</span>}
+                    </label>
+                    <textarea
+                        value={message}
+                        onChange={(e) => { setMessage(e.target.value); setError(''); }}
+                        placeholder={`Gửi lời chúc đến ${event.title || 'mọi người'}...`}
+                        rows={4}
+                        className={`block w-full p-3 bg-gray-50 border rounded-xl text-sm text-gray-900 focus:outline-none resize-none transition-all ${error ? 'border-red-500 ring-1 ring-red-500/20' : 'border-gray-200 focus:ring-[#ff5722] focus:border-[#ff5722]'}`}
                     />
+                    {error && (
+                        <motion.p initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className="text-red-500 text-xs mt-2 font-medium flex items-center gap-1">
+                            • {error}
+                        </motion.p>
+                    )}
+                </div>
+
+                {/* 5. Bottom Button */}
+                <div className="pt-2 pb-6 mt-auto">
+                    <button onClick={handleSubmit} className="w-full py-3.5 bg-[#ff5722] text-white font-bold rounded-xl shadow-lg">Gửi chia sẻ</button>
                 </div>
 
             </div>
+
+            {/* Hidden Inputs */}
+            <input ref={imageInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFileSelect(e, 'image')} />
+            <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={(e) => handleFileSelect(e, 'video')} />
+
+            {/* Overlays */}
+            <Suspense fallback={null}>
+                <GifPicker isOpen={showGifPicker} onClose={() => setShowGifPicker(false)} onSelect={handleGifSelect} />
+            </Suspense>
+            <CameraModal isOpen={showCameraModal} onClose={() => setShowCameraModal(false)} onCapture={handleCapture} />
+
+            <MediaPickerSheet
+                isOpen={showMediaSheet}
+                onClose={() => setShowMediaSheet(false)}
+                onSelectLibrary={() => { imageInputRef.current?.click(); }}
+                onSelectCamera={() => { setShowCameraModal(true); }}
+                onSelectVideo={() => { videoInputRef.current?.click(); }}
+            />
         </div>
     );
 };

@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share as ShareIcon, Image as ImageIcon, FileVideo } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import EventComments from '../Event/EventComments';
+import TabBar from '../Common/TabBar';
 
 /**
  * GuestEventDetail
@@ -58,6 +59,7 @@ const GuestEventDetail = () => {
     return (
         <div className="min-h-screen bg-white text-gray-900 pb-20 sm:pb-24">
             {/* Header */}
+            {/* Header */}
             <div className={`${hasImages ? 'absolute' : 'sticky'} top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 pb-3 sm:pb-4 ${hasImages ? '' : 'bg-white border-b border-gray-100'}`} style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button
                     onClick={() => navigate('/')} // Guest Back -> Welcome/Home
@@ -66,17 +68,7 @@ const GuestEventDetail = () => {
                     <ChevronLeft className={`w-6 h-6 sm:w-7 sm:h-7 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
                 </button>
                 <div className="flex gap-2">
-                    {/* Share Button */}
-                    <button
-                        onClick={() => {
-                            // Copy link specifically for guest sharing
-                            navigator.clipboard.writeText(window.location.href);
-                            alert('Đã sao chép liên kết sự kiện!');
-                        }}
-                        className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg text-[#ff5722]`}
-                    >
-                        <ShareIcon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.5} />
-                    </button>
+                    {/* Share Button Removed as requested */}
                 </div>
             </div>
 
@@ -171,33 +163,44 @@ const GuestEventDetail = () => {
                     </button>
                 </div>
 
-                {/* CTA - Share Emotion */}
+                {/* CTA - Share Emotion (UPDATED STYLE) */}
                 <div className="mt-5 sm:mt-6">
                     <button
-                        className="w-full flex items-center gap-3 bg-orange-50 hover:bg-orange-100 border border-orange-100 rounded-xl sm:rounded-2xl px-4 py-3 transition-colors group relative overflow-hidden"
+                        className="w-full flex items-center gap-3 bg-gray-100 rounded-xl sm:rounded-2xl px-4 py-3 cursor-text transition-colors hover:bg-gray-200"
                         onClick={() => navigate('/guest/share-comment', { state: { event } })}
                     >
-                        {/* Highlight Effect */}
-                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent translate-x-[-100%] group-hover:animate-shimmer" />
-
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center bg-[#ff5722] text-white flex-shrink-0 shadow-md">
-                            <ShareIcon className="w-5 h-5" />
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
+                            <img src="https://i.pravatar.cc/150?img=0" alt="Guest" className="w-full h-full object-cover" />
                         </div>
-                        <span className="flex-1 text-left text-sm sm:text-base text-gray-800 font-bold">
-                            Chia sẻ ảnh & Cảm xúc của bạn
+                        <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">
+                            Hãy gửi lời chia sẻ!
                         </span>
-                        <div className="flex gap-2 mr-2">
+                        <div className="flex gap-0.5 items-center">
+                            <div className="text-[#ff5722] p-1 sm:p-1.5 rounded-full">
+                                <ImageIcon className="w-5 h-5 sm:w-5.5 sm:h-5.5" strokeWidth={2} />
+                            </div>
+                            <div className="text-[#ff5722] p-1 sm:p-1.5 rounded-full">
+                                <FileVideo className="w-5 h-5 sm:w-5.5 sm:h-5.5" strokeWidth={2} />
+                            </div>
                             <div className="text-[#ff5722] font-bold text-[10px] sm:text-xs border border-[#ff5722] rounded px-0.5 flex items-center justify-center h-5 sm:h-5.5">
                                 GIF
                             </div>
                         </div>
-                        <ChevronRight className="w-5 h-5 text-gray-400" />
                     </button>
                     <p className="text-center text-xs text-gray-400 mt-2">
                         Không cần đăng nhập • Nhanh chóng & Dễ dàng
                     </p>
                 </div>
             </div>
+
+            {/* Guest TabBar using Main TabBar component */}
+            <TabBar
+                activeTab="home" // Or leave undefined
+                onHomeClick={() => navigate('/guest/home')}
+                onScanClick={() => navigate('/scan')}
+                onCreateEvent={() => alert('Vui lòng đăng nhập để tạo sự kiện!')}
+                onProfileClick={() => alert('Vui lòng đăng nhập để xem hồ sơ!')}
+            />
         </div>
     );
 };

@@ -16,6 +16,7 @@ const ShareCommentPage = ({ onBack }) => {
     const navigate = useNavigate();
     const location = useLocation();
     const eventData = location.state?.eventData || {};
+    const isHost = location.state?.isHost;
 
     // Use Custom Hook
     const {
@@ -35,7 +36,7 @@ const ShareCommentPage = ({ onBack }) => {
         handleGifSelect,
         handleRemoveMedia,
         handleSubmit
-    } = useShareComment(eventData, navigate);
+    } = useShareComment(eventData, navigate, isHost);
 
     // Refs
     const imageInputRef = useRef(null);
@@ -52,43 +53,47 @@ const ShareCommentPage = ({ onBack }) => {
 
             <div className="flex-1 overflow-y-auto py-2 flex flex-col gap-2">
 
-                {/* 1. Mode Toggle */}
-                <div className="px-4">
-                    <label className="block text-sm font-semibold text-gray-900 mb-1.5">Chế độ hiển thị</label>
-                    <div className="flex gap-2 p-1 bg-gray-100 rounded-xl">
-                        <button
-                            onClick={() => setMode('profile')}
-                            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${mode === 'profile' ? 'bg-white shadow text-gray-900' : 'text-gray-500'}`}
-                        >
-                            <User className="w-4 h-4 inline mr-1.5" />Dùng profile
-                        </button>
-                        <button
-                            onClick={() => setMode('anonymous')}
-                            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${mode === 'anonymous' ? 'bg-white shadow text-gray-900' : 'text-gray-600'}`}
-                        >
-                            <UserX className="w-4 h-4 inline mr-1.5" />Ẩn danh
-                        </button>
+                {/* 1. Mode Toggle - Hide if Host */}
+                {!isHost && (
+                    <div className="px-4">
+                        <label className="block text-sm font-semibold text-gray-900 mb-1.5">Chế độ hiển thị</label>
+                        <div className="flex gap-2 p-1 bg-gray-100 rounded-xl">
+                            <button
+                                onClick={() => setMode('profile')}
+                                className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${mode === 'profile' ? 'bg-white shadow text-gray-900' : 'text-gray-500'}`}
+                            >
+                                <User className="w-4 h-4 inline mr-1.5" />Dùng profile
+                            </button>
+                            <button
+                                onClick={() => setMode('anonymous')}
+                                className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${mode === 'anonymous' ? 'bg-white shadow text-gray-900' : 'text-gray-600'}`}
+                            >
+                                <UserX className="w-4 h-4 inline mr-1.5" />Ẩn danh
+                            </button>
+                        </div>
                     </div>
-                </div>
+                )}
 
-                {/* 2. Visibility Toggle */}
-                <div className="px-4">
-                    <label className="block text-sm font-semibold text-gray-900 mb-1.5">Ai có thể xem?</label>
-                    <div className="flex gap-2 p-1 bg-gray-100 rounded-xl">
-                        <button
-                            onClick={() => setVisibility('public')}
-                            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${visibility === 'public' ? 'bg-white shadow text-gray-900' : 'text-gray-600'}`}
-                        >
-                            <Globe className="w-4 h-4 inline mr-1.5" />Mọi người thấy
-                        </button>
-                        <button
-                            onClick={() => setVisibility('host-only')}
-                            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${visibility === 'host-only' ? 'bg-white shadow text-gray-900' : 'text-gray-600'}`}
-                        >
-                            <Lock className="w-4 h-4 inline mr-1.5" />Chỉ người tạo khoảnh khắc thấy
-                        </button>
+                {/* 2. Visibility Toggle - Hide if Host */}
+                {!isHost && (
+                    <div className="px-4">
+                        <label className="block text-sm font-semibold text-gray-900 mb-1.5">Ai có thể xem?</label>
+                        <div className="flex gap-2 p-1 bg-gray-100 rounded-xl">
+                            <button
+                                onClick={() => setVisibility('public')}
+                                className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${visibility === 'public' ? 'bg-white shadow text-gray-900' : 'text-gray-600'}`}
+                            >
+                                <Globe className="w-4 h-4 inline mr-1.5" />Mọi người thấy
+                            </button>
+                            <button
+                                onClick={() => setVisibility('host-only')}
+                                className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${visibility === 'host-only' ? 'bg-white shadow text-gray-900' : 'text-gray-600'}`}
+                            >
+                                <Lock className="w-4 h-4 inline mr-1.5" />Chỉ người tạo khoảnh khắc thấy
+                            </button>
+                        </div>
                     </div>
-                </div>
+                )}
 
                 {/* 3. Media Selection */}
                 <div className="px-4">

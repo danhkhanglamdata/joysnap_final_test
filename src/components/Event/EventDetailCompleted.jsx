@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Image as ImageIcon, FileVideo, QrCode } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from '../Common/TabBar';
@@ -10,6 +11,7 @@ import EventComments from './EventComments';
  * UPDATED: Sử dụng hardcoded sample data cho frontend testing
  */
 const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onShowQR, onScanClick }) => {
+    const navigate = useNavigate();
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [[page, direction], setPage] = useState([0, 0]);
     const [isExpanded, setIsExpanded] = useState(false);
@@ -264,8 +266,8 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                 {/* Share Emotion Section */}
                 <div className="mt-5 sm:mt-6">
                     <button
-                        className="w-full flex items-center gap-3 bg-gray-100 rounded-xl sm:rounded-2xl px-4 py-3 cursor-text"
-                        onClick={() => setShowComments(true)}
+                        className="w-full flex items-center gap-3 bg-gray-100 rounded-xl sm:rounded-2xl px-4 py-3 cursor-text transition-colors hover:bg-gray-200"
+                        onClick={() => navigate('/event/share-comment', { state: { eventData: displayEvent, isHost: true } })}
                     >
                         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
                             <img src="https://i.pravatar.cc/150?img=8" alt="User" className="w-full h-full object-cover" />
@@ -273,13 +275,16 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                         <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">
                             Hãy gửi lời chia sẻ!
                         </span>
-                        <div className="flex gap-0.5">
-                            <button className="text-[#ff5722] hover:bg-orange-50 p-1 sm:p-1.5 rounded-full transition-colors">
+                        <div className="flex gap-0.5 items-center">
+                            <div className="text-[#ff5722] p-1 sm:p-1.5 rounded-full">
                                 <ImageIcon className="w-5 h-5 sm:w-5.5 sm:h-5.5" strokeWidth={2} />
-                            </button>
-                            <button className="text-[#ff5722] hover:bg-orange-50 p-1 sm:p-1.5 rounded-full transition-colors">
+                            </div>
+                            <div className="text-[#ff5722] p-1 sm:p-1.5 rounded-full">
                                 <FileVideo className="w-5 h-5 sm:w-5.5 sm:h-5.5" strokeWidth={2} />
-                            </button>
+                            </div>
+                            <div className="text-[#ff5722] font-bold text-[10px] sm:text-xs border border-[#ff5722] rounded px-0.5 flex items-center justify-center h-5 sm:h-5.5">
+                                GIF
+                            </div>
                         </div>
                     </button>
                 </div>
@@ -296,16 +301,18 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                 </div>
             </div>
 
-            {showComments && (
-                <EventComments onBack={() => setShowComments(false)} />
-            )}
+            {
+                showComments && (
+                    <EventComments onBack={() => setShowComments(false)} />
+                )
+            }
             <TabBar
                 activeTab="none"
                 onCreateEvent={onCreateEvent}
                 onScanClick={onScanClick}
                 onHomeClick={onHomeClick}
             />
-        </div>
+        </div >
     );
 };
 

@@ -42,7 +42,7 @@ const StepName = ({ onNext, initialData }) => {
             <button
                 onClick={handleSubmit}
                 disabled={!isValid}
-                className={`w-full py-3.5 sm:py-4 rounded-full font-bold text-base sm:text-lg transition-all transform active:scale-[0.98] ${isValid
+                className={`mt-auto w-full py-3.5 sm:py-4 rounded-full font-bold text-base sm:text-lg transition-all transform active:scale-[0.98] mb-2 ${isValid
                     ? 'bg-[#ff5722] text-white hover:bg-[#f4511e] shadow-lg shadow-orange-500/20'
                     : 'bg-white/10 cursor-not-allowed text-gray-500'
                     }`}

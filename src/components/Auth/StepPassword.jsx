@@ -39,9 +39,9 @@ const StepPassword = ({ onNext }) => {
             <button
                 onClick={onNext} // In a real app, this would submit
                 disabled={!minLength}
-                className={`w-full py-3.5 sm:py-4 rounded-full font-bold text-base sm:text-lg transition-all transform active:scale-[0.98] ${minLength
-                        ? 'bg-[#1a1a1c] text-white hover:bg-black shadow-lg shadow-black/20'
-                        : 'bg-[#1a1a1c]/50 cursor-not-allowed text-gray-400'
+                className={`mt-auto w-full py-3.5 sm:py-4 rounded-full font-bold text-base sm:text-lg transition-all transform active:scale-[0.98] mb-2 ${minLength
+                    ? 'bg-[#1a1a1c] text-white hover:bg-black shadow-lg shadow-black/20'
+                    : 'bg-[#1a1a1c]/50 cursor-not-allowed text-gray-400'
                     }`}
             >
                 Đồng ý và tiếp tục

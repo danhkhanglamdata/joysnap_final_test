@@ -202,12 +202,15 @@ function App() {
                         element={
                           <ThanksCard
                             onSubmit={(cardData) => {
-                              // Show card reveal animation
-                              navigate('/event/thanks/reveal', {
-                                state: {
-                                  cardData,
-                                  eventData: location.state?.eventData
-                                }
+                              // Host Flow: Create -> Thanks -> Share (QR)
+                              // Save cardData to event object (simulated)
+                              const updatedEventData = {
+                                ...location.state?.eventData,
+                                thanksCard: cardData
+                              };
+
+                              navigate('/event/share', {
+                                state: { eventData: updatedEventData }
                               });
                             }}
                             onSkip={() => {
@@ -227,6 +230,7 @@ function App() {
                       {/* 
                   THANKS CARD REVEAL - Flip animation for thanks card
                   Path: /event/thanks/reveal
+                  Reusable for both Host (if needed) and Guest
                 */}
                       <Route
                         path="/event/thanks/reveal"
@@ -234,10 +238,18 @@ function App() {
                           <ThanksCardReveal
                             cardData={location.state?.cardData}
                             onClose={() => {
-                              // After viewing card, go to share screen
-                              navigate('/event/share', {
-                                state: { eventData: location.state?.eventData }
-                              });
+                              // Dynamic Navigation
+                              const nextPath = location.state?.nextPath;
+                              const nextState = location.state?.nextState;
+
+                              if (nextPath) {
+                                navigate(nextPath, { state: nextState });
+                              } else {
+                                // Default fallback (e.g. for Host preview)
+                                navigate('/event/share', {
+                                  state: { eventData: location.state?.eventData }
+                                });
+                              }
                             }}
                           />
                         }

@@ -142,7 +142,7 @@ const StepDOB = ({ onNext, initialData }) => {
 
             <button
                 onClick={handleNext}
-                className="w-full py-4 rounded-full font-bold text-lg text-white bg-[#ff5722] hover:bg-[#f4511e] shadow-lg shadow-orange-500/20 transition-all active:scale-[0.98] mt-4"
+                className="mt-auto w-full py-4 rounded-full font-bold text-lg text-white bg-[#ff5722] hover:bg-[#f4511e] shadow-lg shadow-orange-500/20 transition-all active:scale-[0.98] mb-2"
             >
                 Tiếp Tục
             </button>

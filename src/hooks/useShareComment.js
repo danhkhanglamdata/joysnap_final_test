@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { generateVideoThumbnail, flipImageFile } from '../utils/fileUtils';
 
-export const useShareComment = (eventData, navigate) => {
+export const useShareComment = (eventData, navigate, isHost = false) => {
     // ============ STATE ============
     const [mode, setMode] = useState('profile');
-    const [visibility, setVisibility] = useState('host-only');
+    const [visibility, setVisibility] = useState('public');
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
     const [mediaFile, setMediaFile] = useState(null);
@@ -126,8 +126,36 @@ export const useShareComment = (eventData, navigate) => {
             timestamp: new Date().toISOString()
         };
 
-        navigate('/event/comments', {
-            state: { newComment, event: eventData },
+        // IF HOST -> SKIP THANKS REVEAL
+        if (isHost) {
+            navigate('/event/comments', {
+                state: { newComment, event: eventData },
+                replace: true
+            });
+            return;
+        }
+
+        // IF GUEST -> SHOW THANKS REVEAL
+        // MOCK THANKS CARD DATA (In real app, this comes from eventData.thanksCard)
+        const mockThanksCard = eventData?.thanksCard || {
+            template: {
+                id: 'hoamai',
+                name: 'Hoa Mai',
+                front: '/thankscard-front.png',
+                back: '/thankscard-template.png'
+            },
+            message: 'Cảm ơn bạn đã tham gia sự kiện và chia sẻ những khoảnh khắc tuyệt vời này! ❤️',
+            imagePreview: eventData?.authorAvatar || 'https://i.pravatar.cc/150?img=12'
+        };
+
+        // Navigate to Thanks Reveal first
+        navigate('/event/thanks/reveal', {
+            state: {
+                cardData: mockThanksCard,
+                eventData: eventData,
+                nextPath: '/event/comments',
+                nextState: { newComment, event: eventData }
+            },
             replace: true
         });
     };
