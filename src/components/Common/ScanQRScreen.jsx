@@ -248,6 +248,32 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
 
     return (
         <div className="min-h-screen bg-white flex flex-col">
+            {/* Hide native iOS/Safari video controls */}
+            <style>{`
+                /* Ẩn thanh điều khiển video mặc định trên iOS/Safari */
+                #${qrCodeRegionId} video::-webkit-media-controls,
+                #${qrCodeRegionId} video::-webkit-media-controls-start-playback-button {
+                    display: none !important;
+                    -webkit-appearance: none !important;
+                }
+
+                /* Ẩn các overlay mặc định của html5-qrcode */
+                #${qrCodeRegionId} > div:first-child > div {
+                    border: none !important;
+                }
+
+                /* Đảm bảo video lấp đầy khung và không hiện viền */
+                #${qrCodeRegionId} video {
+                    object-fit: cover !important;
+                    border-radius: 24px;
+                }
+
+                /* Ẩn các overlay khác từ html5-qrcode */
+                #${qrCodeRegionId} > div:first-child > div > div {
+                    display: none !important;
+                }
+            `}</style>
+
             {/* ============ HEADER ============ */}
             <div
                 className="sticky top-0 left-0 right-0 z-50 bg-white border-b border-gray-100"
