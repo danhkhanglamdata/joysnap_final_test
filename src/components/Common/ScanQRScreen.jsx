@@ -66,8 +66,40 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
 
     // ============ CAMERA INITIALIZATION ============
     useEffect(() => {
+        // 1. HÀM FIX LỖI IOS VIDEO CONTROLS
+        // Hàm này sẽ theo dõi DOM, khi nào thẻ <video> xuất hiện thì chèn thuộc tính vào ngay lập tức
+        const fixIOSVideo = () => {
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    mutation.addedNodes.forEach((node) => {
+                        if (node.tagName === 'VIDEO') {
+                            // BẮT BUỘC PHẢI CÓ CÁC THUỘC TÍNH NÀY CHO IOS
+                            node.setAttribute('playsinline', 'true'); // Quan trọng nhất
+                            node.setAttribute('webkit-playsinline', 'true');
+                            node.setAttribute('muted', 'true');
+                            node.setAttribute('autoplay', 'true');
+
+                            // Xóa controls nếu có
+                            node.removeAttribute('controls');
+                        }
+                    });
+                });
+            });
+
+            const container = document.getElementById(qrCodeRegionId);
+            if (container) {
+                observer.observe(container, { childList: true, subtree: true });
+            }
+            return observer;
+        };
+
+        let observerInstance = null;
+
         const initScanner = async () => {
             try {
+                // Kích hoạt observer trước khi start camera
+                observerInstance = fixIOSVideo();
+
                 html5QrCodeRef.current = new Html5Qrcode(qrCodeRegionId);
 
                 // Enhanced camera configuration - Full screen mode
@@ -148,10 +180,16 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
             }
         };
 
-        initScanner();
+        // Gọi hàm init (Delay nhẹ 1 chút để DOM kịp mount)
+        setTimeout(initScanner, 100);
 
         // ============ CLEANUP ============
         return () => {
+            // Ngắt observer
+            if (observerInstance) {
+                observerInstance.disconnect();
+            }
+
             if (html5QrCodeRef.current?.isScanning) {
                 html5QrCodeRef.current.stop().catch(err => {
                     console.error('Error stopping scanner:', err);
