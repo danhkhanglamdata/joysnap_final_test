@@ -26,17 +26,16 @@ export const useCreateEvent = (onEventCreated, onBack) => {
     // ============ HANDLERS ============
 
     /**
-     * Handle File Selection
-     * Uses generic fileUtils for thumbnail generation
+     * Handle File Selection - Twitter Style
+     * Xử lý tất cả ảnh: JPEG conversion + Resize
      * @param {Event} event - File input event
      * @param {String} fileType - 'image' or 'video'
-     * @param {String} source - 'library' | 'camera-front' | 'camera-back'
      */
-    const handleFileSelect = async (event, fileType, source = 'library') => {
+    const handleFileSelect = async (event, fileType) => {
         const files = Array.from(event.target.files);
         if (files.length === 0) return;
 
-        // Validation logic similar to original component
+        // Validation logic
         if (fileType === 'image') {
             const currentImages = selectedFiles.filter(f => f.type === 'image');
             if (currentImages.length + files.length > 20) {
@@ -53,22 +52,19 @@ export const useCreateEvent = (onEventCreated, onBack) => {
             }
         }
 
-        // Process files
+        // Process files (Convert HEIC → JPEG + Resize)
         const newFiles = await Promise.all(
             files.map(async (file) => {
                 let processedFile = file;
                 let preview;
                 let videoUrl = null;
 
-                // ===== XỬ LÝ ẢNH TỪ CAMERA =====
-                if (fileType === 'image' && source.startsWith('camera-')) {
-                    const isFrontCamera = source === 'camera-front';
-                    // Lật ảnh nếu là camera trước (selfie)
-                    processedFile = await processImageFile(file, isFrontCamera);
+                // ===== XỬ LÝ ẢNH: JPEG + RESIZE (Giống Twitter) =====
+                if (fileType === 'image') {
+                    processedFile = await processImageFile(file);
                 }
 
                 if (fileType === 'video') {
-                    // Use the robust utility function
                     preview = await generateVideoThumbnail(processedFile);
                     videoUrl = URL.createObjectURL(processedFile);
                 } else {
@@ -76,10 +72,10 @@ export const useCreateEvent = (onEventCreated, onBack) => {
                 }
 
                 return {
-                    file: processedFile, // File đã xử lý (đã lật nếu cần)
+                    file: processedFile,
                     type: fileType,
                     preview,
-                    videoUrl, // Only for video
+                    videoUrl,
                     name: processedFile.name,
                     size: processedFile.size,
                     id: Date.now() + Math.random()
@@ -90,7 +86,7 @@ export const useCreateEvent = (onEventCreated, onBack) => {
         setSelectedFiles(prev => [...prev, ...newFiles]);
         setShowMediaSheet(false);
 
-        // Reset input value để cho phép chọn lại cùng file
+        // Reset input value
         event.target.value = '';
     };
 

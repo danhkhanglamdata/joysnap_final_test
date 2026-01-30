@@ -12,8 +12,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
     const privacyRef = useRef(null);
     const categoryRef = useRef(null);
     const imageLibraryInputRef = useRef(null);
-    const cameraFrontInputRef = useRef(null);
-    const cameraBackInputRef = useRef(null);
+    const cameraInputRef = useRef(null);
     const videoInputRef = useRef(null);
     const titleTextareaRef = useRef(null);
 
@@ -264,25 +263,16 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                 type="file"
                 accept="image/*"
                 multiple
-                onChange={(e) => handleFileSelect(e, 'image', 'library')}
+                onChange={(e) => handleFileSelect(e, 'image')}
                 className="hidden"
             />
-            {/* Camera TRƯỚC (selfie) */}
+            {/* Camera - User có thể chuyển front/back trong app camera native */}
             <input
-                ref={cameraFrontInputRef}
+                ref={cameraInputRef}
                 type="file"
                 accept="image/*"
-                capture="user"
-                onChange={(e) => handleFileSelect(e, 'image', 'camera-front')}
-                className="hidden"
-            />
-            {/* Camera SAU */}
-            <input
-                ref={cameraBackInputRef}
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={(e) => handleFileSelect(e, 'image', 'camera-back')}
+                capture
+                onChange={(e) => handleFileSelect(e, 'image')}
                 className="hidden"
             />
             {/* Video */}
@@ -291,7 +281,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                 type="file"
                 accept="video/*"
                 multiple
-                onChange={(e) => handleFileSelect(e, 'video', 'library')}
+                onChange={(e) => handleFileSelect(e, 'video')}
                 className="hidden"
             />
 
@@ -300,8 +290,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                 isOpen={showMediaSheet}
                 onClose={() => setShowMediaSheet(false)}
                 onSelectLibrary={() => { setShowMediaSheet(false); imageLibraryInputRef.current?.click(); }}
-                onSelectCameraFront={() => { setShowMediaSheet(false); cameraFrontInputRef.current?.click(); }}
-                onSelectCameraBack={() => { setShowMediaSheet(false); cameraBackInputRef.current?.click(); }}
+                onSelectCamera={() => { setShowMediaSheet(false); cameraInputRef.current?.click(); }}
                 onSelectVideo={() => { setShowMediaSheet(false); videoInputRef.current?.click(); }}
             />
         </div>

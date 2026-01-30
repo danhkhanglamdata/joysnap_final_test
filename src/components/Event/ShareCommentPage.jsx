@@ -37,8 +37,7 @@ const ShareCommentPage = ({ onBack }) => {
 
     // Refs
     const imageInputRef = useRef(null);
-    const cameraFrontInputRef = useRef(null);
-    const cameraBackInputRef = useRef(null);
+    const cameraInputRef = useRef(null);
     const videoInputRef = useRef(null);
 
     return (
@@ -170,10 +169,9 @@ const ShareCommentPage = ({ onBack }) => {
             </div>
 
             {/* Hidden Inputs */}
-            <input ref={imageInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFileSelect(e, 'image', 'library')} />
-            <input ref={cameraFrontInputRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => handleFileSelect(e, 'image', 'camera-front')} />
-            <input ref={cameraBackInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => handleFileSelect(e, 'image', 'camera-back')} />
-            <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={(e) => handleFileSelect(e, 'video', 'library')} />
+            <input ref={imageInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFileSelect(e, 'image')} />
+            <input ref={cameraInputRef} type="file" accept="image/*" capture className="hidden" onChange={(e) => handleFileSelect(e, 'image')} />
+            <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={(e) => handleFileSelect(e, 'video')} />
 
             {/* Overlays */}
             <React.Suspense fallback={null}>
@@ -184,8 +182,7 @@ const ShareCommentPage = ({ onBack }) => {
                 isOpen={showMediaSheet}
                 onClose={() => setShowMediaSheet(false)}
                 onSelectLibrary={() => { setShowMediaSheet(false); imageInputRef.current?.click(); }}
-                onSelectCameraFront={() => { setShowMediaSheet(false); cameraFrontInputRef.current?.click(); }}
-                onSelectCameraBack={() => { setShowMediaSheet(false); cameraBackInputRef.current?.click(); }}
+                onSelectCamera={() => { setShowMediaSheet(false); cameraInputRef.current?.click(); }}
                 onSelectVideo={() => { setShowMediaSheet(false); videoInputRef.current?.click(); }}
             />
         </div>

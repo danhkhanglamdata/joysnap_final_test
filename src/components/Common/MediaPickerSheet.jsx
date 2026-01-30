@@ -3,17 +3,16 @@ import { ImageIcon, Camera, FileVideo } from 'lucide-react';
 
 /**
  * MediaPickerSheet
- * Bottom sheet hiển thị các tùy chọn chọn media (Thư viện, Camera Trước, Camera Sau, Video)
+ * Bottom sheet hiển thị các tùy chọn chọn media (Thư viện, Chụp ảnh, Video)
  *
  * Props:
  * @param {boolean} isOpen - Trạng thái hiển thị sheet
  * @param {Function} onClose - Hàm đóng sheet
  * @param {Function} onSelectLibrary - Handler chọn ảnh từ thư viện
- * @param {Function} onSelectCameraFront - Handler mở camera trước (selfie)
- * @param {Function} onSelectCameraBack - Handler mở camera sau
+ * @param {Function} onSelectCamera - Handler mở camera (mặc định camera sau)
  * @param {Function} onSelectVideo - Handler chọn video
  */
-const MediaPickerSheet = ({ isOpen, onClose, onSelectLibrary, onSelectCameraFront, onSelectCameraBack, onSelectVideo }) => {
+const MediaPickerSheet = ({ isOpen, onClose, onSelectLibrary, onSelectCamera, onSelectVideo }) => {
     if (!isOpen) return null;
 
     return (
@@ -44,31 +43,17 @@ const MediaPickerSheet = ({ isOpen, onClose, onSelectLibrary, onSelectCameraFron
                         </div>
                     </button>
 
-                    {/* Chụp ảnh - Camera Trước (Selfie) */}
+                    {/* Chụp ảnh */}
                     <button
-                        onClick={onSelectCameraFront}
+                        onClick={onSelectCamera}
                         className="w-full flex items-center gap-4 p-4 hover:bg-gray-50 rounded-xl transition-colors"
                     >
                         <div className="w-12 h-12 rounded-full bg-purple-50 flex items-center justify-center">
                             <Camera className="w-6 h-6 text-purple-600" />
                         </div>
                         <div className="text-left">
-                            <h3 className="font-semibold text-gray-900">Camera trước (Selfie)</h3>
-                            <p className="text-xs text-gray-500">Chụp ảnh bằng camera trước</p>
-                        </div>
-                    </button>
-
-                    {/* Chụp ảnh - Camera Sau */}
-                    <button
-                        onClick={onSelectCameraBack}
-                        className="w-full flex items-center gap-4 p-4 hover:bg-gray-50 rounded-xl transition-colors"
-                    >
-                        <div className="w-12 h-12 rounded-full bg-indigo-50 flex items-center justify-center">
-                            <Camera className="w-6 h-6 text-indigo-600" />
-                        </div>
-                        <div className="text-left">
-                            <h3 className="font-semibold text-gray-900">Camera sau</h3>
-                            <p className="text-xs text-gray-500">Chụp ảnh bằng camera sau</p>
+                            <h3 className="font-semibold text-gray-900">Chụp ảnh</h3>
+                            <p className="text-xs text-gray-500">Mở camera để chụp ảnh</p>
                         </div>
                     </button>
 

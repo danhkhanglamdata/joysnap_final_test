@@ -28,7 +28,7 @@ export const useShareComment = (eventData, navigate, isHost = false) => {
 
     // ============ HANDLERS ============
 
-    const handleFileSelect = async (e, type, source = 'library') => {
+    const handleFileSelect = async (e, type) => {
         const file = e.target.files[0];
         if (!file) return;
 
@@ -39,11 +39,9 @@ export const useShareComment = (eventData, navigate, isHost = false) => {
 
         let processedFile = file;
 
-        // ===== XỬ LÝ ẢNH TỪ CAMERA =====
-        if (type === 'image' && source.startsWith('camera-')) {
-            const isFrontCamera = source === 'camera-front';
-            // Lật ảnh nếu là camera trước (selfie)
-            processedFile = await processImageFile(file, isFrontCamera);
+        // ===== XỬ LÝ ẢNH: JPEG + RESIZE (Giống Twitter) =====
+        if (type === 'image') {
+            processedFile = await processImageFile(file);
         }
 
         let preview;
@@ -54,7 +52,7 @@ export const useShareComment = (eventData, navigate, isHost = false) => {
         }
 
         setMediaFile({
-            file: processedFile, // File đã xử lý (đã lật nếu cần)
+            file: processedFile,
             type,
             preview,
             name: processedFile.name

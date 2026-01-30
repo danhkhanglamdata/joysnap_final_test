@@ -125,13 +125,19 @@ export const flipImageFile = (file) => {
 };
 
 /**
- * Xử lý ảnh từ camera: Lật ảnh nếu cần (camera trước) và tối ưu chất lượng
+ * Xử lý ảnh giống Twitter: Convert JPEG + Resize thông minh
+ * KHÔNG lật ảnh tự động - để native camera xử lý
  * @param {File} file - File ảnh gốc
- * @param {Boolean} shouldMirror - Có cần lật ảnh không? (true nếu camera trước)
  * @returns {Promise<File>} - File ảnh đã xử lý
  */
-export const processImageFile = (file, shouldMirror = false) => {
+export const processImageFile = (file) => {
     return new Promise((resolve) => {
+        // Nếu không phải ảnh, trả về luôn
+        if (!file.type.startsWith('image/')) {
+            resolve(file);
+            return;
+        }
+
         const img = new Image();
         const url = URL.createObjectURL(file);
 
@@ -139,19 +145,32 @@ export const processImageFile = (file, shouldMirror = false) => {
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
 
-            canvas.width = img.width;
-            canvas.height = img.height;
+            // ===== RESIZE THÔNG MINH (Giống Twitter) =====
+            // Nếu ảnh > 2048px thì thu nhỏ để upload nhanh hơn
+            const MAX_SIZE = 2048;
+            let width = img.naturalWidth;
+            let height = img.naturalHeight;
 
-            if (shouldMirror) {
-                // Lật ngang ảnh (cho camera trước/selfie)
-                ctx.translate(img.width, 0);
-                ctx.scale(-1, 1);
+            // Tính tỷ lệ resize (giữ nguyên aspect ratio)
+            if (width > height) {
+                if (width > MAX_SIZE) {
+                    height = Math.round(height * (MAX_SIZE / width));
+                    width = MAX_SIZE;
+                }
+            } else {
+                if (height > MAX_SIZE) {
+                    width = Math.round(width * (MAX_SIZE / height));
+                    height = MAX_SIZE;
+                }
             }
 
-            // Vẽ ảnh lên canvas
-            ctx.drawImage(img, 0, 0);
+            canvas.width = width;
+            canvas.height = height;
 
-            // Xuất file mới với quality cao (0.95)
+            // Vẽ ảnh (KHÔNG lật - giữ nguyên bản gốc)
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // Xuất ra JPEG chuẩn với quality 90%
             canvas.toBlob((blob) => {
                 if (!blob) {
                     // Fallback: Trả về file gốc nếu lỗi
@@ -160,14 +179,16 @@ export const processImageFile = (file, shouldMirror = false) => {
                     return;
                 }
 
-                const newFile = new File([blob], file.name, {
-                    type: file.type || 'image/jpeg',
+                // Đổi tên file thành .jpg
+                const fileName = file.name.replace(/\.[^.]+$/, '.jpg');
+                const newFile = new File([blob], fileName, {
+                    type: 'image/jpeg',
                     lastModified: Date.now(),
                 });
 
                 URL.revokeObjectURL(url);
                 resolve(newFile);
-            }, file.type || 'image/jpeg', 0.95); // Quality 95%
+            }, 'image/jpeg', 0.9); // Quality 90% (cân bằng giữa chất lượng và dung lượng)
         };
 
         img.onerror = () => {
