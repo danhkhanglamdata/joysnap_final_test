@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, Image as ImageIcon, AlertCircle, Zap, ZapOff, CheckCircle } from 'lucide-react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { motion, AnimatePresence } from 'framer-motion';
+import heic2any from 'heic2any';
 import TabBar from './TabBar';
 
 /**
@@ -24,6 +25,7 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
     const [isTorchOn, setIsTorchOn] = useState(false);
     const [torchSupported, setTorchSupported] = useState(false);
     const [scanSuccess, setScanSuccess] = useState(false);
+    const [isConverting, setIsConverting] = useState(false);
 
     // ============ REFS ============
     const fileInputRef = useRef(null);
@@ -68,10 +70,14 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
             try {
                 html5QrCodeRef.current = new Html5Qrcode(qrCodeRegionId);
 
-                // Enhanced camera configuration
+                // Enhanced camera configuration - Full screen mode
+                // Tính toán kích thước vùng quét dựa trên viewport
+                const viewportWidth = Math.min(window.innerWidth - 32, 500); // 32px padding, max 500px
+                const qrBoxSize = Math.floor(viewportWidth * 0.85); // 85% viewport width
+
                 const config = {
                     fps: 10, // 10 FPS đủ cho QR scanning
-                    qrbox: { width: 250, height: 250 }, // Scan box size
+                    qrbox: { width: qrBoxSize, height: qrBoxSize }, // Vùng quét lớn hơn nhiều
                     aspectRatio: 1.0,
                     // Disable default UI (we have custom UI)
                     disableFlip: false,
@@ -79,9 +85,9 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
                         facingMode: "environment", // Camera sau
                         // Auto-focus for better scanning
                         focusMode: "continuous",
-                        // Optimal resolution for QR scanning
-                        width: { ideal: 1280 },
-                        height: { ideal: 720 }
+                        // Optimal resolution for QR scanning - Full HD
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 }
                     }
                 };
 
@@ -162,6 +168,7 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
     // ============ IMAGE UPLOAD HANDLER ============
     /**
      * Scan QR from uploaded image
+     * AUTO-CONVERTS HEIC/HEIF (iPhone) TO JPEG
      */
     const handleImageUpload = async (event) => {
         const file = event.target.files[0];
@@ -174,9 +181,51 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
             return;
         }
 
+        let fileToScan = file;
+
         try {
+            // ============ HEIC/HEIF CONVERSION (iPhone Compatibility) ============
+            const isHEIC = file.type === 'image/heic' ||
+                          file.type === 'image/heif' ||
+                          file.name.toLowerCase().endsWith('.heic') ||
+                          file.name.toLowerCase().endsWith('.heif');
+
+            if (isHEIC) {
+                setIsConverting(true);
+                setError('Đang chuyển đổi ảnh HEIC từ iPhone...');
+
+                try {
+                    // Convert HEIC to JPEG
+                    const convertedBlob = await heic2any({
+                        blob: file,
+                        toType: 'image/jpeg',
+                        quality: 0.9
+                    });
+
+                    // heic2any can return array or single blob
+                    const jpegBlob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+
+                    // Create new File from converted blob
+                    fileToScan = new File([jpegBlob], file.name.replace(/\.heic$/i, '.jpg'), {
+                        type: 'image/jpeg',
+                        lastModified: Date.now()
+                    });
+
+                    setError(''); // Clear converting message
+                } catch (conversionError) {
+                    console.error('HEIC conversion error:', conversionError);
+                    setError('Không thể chuyển đổi ảnh HEIC. Vui lòng chụp lại bằng chế độ tương thích.');
+                    setIsConverting(false);
+                    setTimeout(() => setError(''), 4000);
+                    return;
+                } finally {
+                    setIsConverting(false);
+                }
+            }
+
+            // ============ SCAN QR CODE ============
             if (html5QrCodeRef.current) {
-                const result = await html5QrCodeRef.current.scanFile(file, true);
+                const result = await html5QrCodeRef.current.scanFile(fileToScan, true);
                 console.log('QR Code from image:', result);
 
                 // Show success
@@ -227,47 +276,47 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
                         </p>
                     </div>
 
-                    {/* ============ CAMERA SCANNER ============ */}
-                    <div className="relative w-full max-w-[280px] mb-6" style={{ aspectRatio: '1/1' }}>
+                    {/* ============ CAMERA SCANNER - FULL SCREEN MODE ============ */}
+                    <div className="relative w-full mb-6" style={{ aspectRatio: '1/1', maxWidth: '500px' }}>
                         {/* Scanner Component */}
                         <div className="absolute inset-0 rounded-3xl overflow-hidden bg-black">
                             <div id={qrCodeRegionId} className="w-full h-full"></div>
                         </div>
 
-                        {/* Corner decorations - MoMo style */}
-                        <div className="absolute top-3 left-3 w-6 h-6 border-t-4 border-l-4 border-[#ff5722] rounded-tl-xl pointer-events-none"></div>
-                        <div className="absolute top-3 right-3 w-6 h-6 border-t-4 border-r-4 border-[#ff5722] rounded-tr-xl pointer-events-none"></div>
-                        <div className="absolute bottom-3 left-3 w-6 h-6 border-b-4 border-l-4 border-[#ff5722] rounded-bl-xl pointer-events-none"></div>
-                        <div className="absolute bottom-3 right-3 w-6 h-6 border-b-4 border-r-4 border-[#ff5722] rounded-br-xl pointer-events-none"></div>
+                        {/* Corner decorations - Zalo/MoMo style - Lớn hơn và rõ hơn */}
+                        <div className="absolute top-4 left-4 w-12 h-12 border-t-4 border-l-4 border-[#ff5722] rounded-tl-2xl pointer-events-none"></div>
+                        <div className="absolute top-4 right-4 w-12 h-12 border-t-4 border-r-4 border-[#ff5722] rounded-tr-2xl pointer-events-none"></div>
+                        <div className="absolute bottom-4 left-4 w-12 h-12 border-b-4 border-l-4 border-[#ff5722] rounded-bl-2xl pointer-events-none"></div>
+                        <div className="absolute bottom-4 right-4 w-12 h-12 border-b-4 border-r-4 border-[#ff5722] rounded-br-2xl pointer-events-none"></div>
 
-                        {/* Scanning animation line */}
+                        {/* Scanning animation line - Rộng hơn cho full screen */}
                         {isScanning && !scanSuccess && (
                             <motion.div
-                                className="absolute left-0 right-0 h-0.5 bg-[#ff5722] shadow-lg shadow-orange-500/50"
+                                className="absolute left-[10%] right-[10%] h-1 bg-[#ff5722] shadow-lg shadow-orange-500/50 rounded-full"
                                 animate={{
-                                    top: ['20%', '80%', '20%']
+                                    top: ['15%', '85%', '15%']
                                 }}
                                 transition={{
-                                    duration: 2,
+                                    duration: 2.5,
                                     repeat: Infinity,
-                                    ease: "linear"
+                                    ease: "easeInOut"
                                 }}
                             />
                         )}
 
-                        {/* ============ TORCH BUTTON ============ */}
+                        {/* ============ TORCH BUTTON - Vị trí phù hợp với full screen ============ */}
                         {torchSupported && (
                             <button
                                 onClick={toggleTorch}
-                                className={`absolute bottom-6 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full flex items-center justify-center transition-all active:scale-95 ${isTorchOn
+                                className={`absolute bottom-8 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full flex items-center justify-center transition-all active:scale-95 z-30 ${isTorchOn
                                     ? 'bg-[#ff5722] shadow-lg shadow-orange-500/50'
                                     : 'bg-white/20 backdrop-blur-sm'
                                     }`}
                             >
                                 {isTorchOn ? (
-                                    <Zap className="w-6 h-6 text-white" fill="currentColor" />
+                                    <Zap className="w-7 h-7 text-white" fill="currentColor" />
                                 ) : (
-                                    <ZapOff className="w-6 h-6 text-white" />
+                                    <ZapOff className="w-7 h-7 text-white" />
                                 )}
                             </button>
                         )}
@@ -316,17 +365,24 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
                     {/* ============ UPLOAD BUTTON ============ */}
                     <button
                         onClick={() => fileInputRef.current?.click()}
-                        className="w-full flex items-center justify-center gap-3 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 px-6 py-4 rounded-xl transition-all active:scale-98"
+                        disabled={isConverting}
+                        className={`w-full flex items-center justify-center gap-3 px-6 py-4 rounded-xl transition-all ${
+                            isConverting
+                                ? 'bg-gray-200 cursor-not-allowed'
+                                : 'bg-gray-100 hover:bg-gray-200 active:bg-gray-300 active:scale-98'
+                        }`}
                     >
                         <ImageIcon className="w-6 h-6 text-gray-700" strokeWidth={2} />
-                        <span className="text-gray-700 text-base font-medium">Chọn ảnh từ thư viện</span>
+                        <span className="text-gray-700 text-base font-medium">
+                            {isConverting ? 'Đang xử lý...' : 'Chọn ảnh từ thư viện'}
+                        </span>
                     </button>
 
-                    {/* Hidden file input */}
+                    {/* Hidden file input - Accepts all image formats including HEIC */}
                     <input
                         ref={fileInputRef}
                         type="file"
-                        accept="image/*"
+                        accept="image/*,.heic,.heif"
                         onChange={handleImageUpload}
                         className="hidden"
                     />
