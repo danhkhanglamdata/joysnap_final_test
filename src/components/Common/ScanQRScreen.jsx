@@ -286,7 +286,7 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
 
     return (
         <div className="min-h-screen bg-white flex flex-col">
-            {/* Hide native iOS/Safari video controls */}
+            {/* Hide native iOS/Safari video controls & html5-qrcode overlays */}
             <style>{`
                 /* Ẩn thanh điều khiển video mặc định trên iOS/Safari */
                 #${qrCodeRegionId} video::-webkit-media-controls,
@@ -298,17 +298,30 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
                 /* Ẩn các overlay mặc định của html5-qrcode */
                 #${qrCodeRegionId} > div:first-child > div {
                     border: none !important;
+                    display: none !important;
                 }
 
-                /* Đảm bảo video lấp đầy khung và không hiện viền */
+                /* Ẩn tất cả các overlay khác từ html5-qrcode */
+                #${qrCodeRegionId} > div:first-child > div > div {
+                    display: none !important;
+                }
+
+                /* Ẩn toàn bộ wrapper nếu cần */
+                #${qrCodeRegionId} > div {
+                    display: none !important;
+                }
+
+                /* Chỉ hiển thị video */
                 #${qrCodeRegionId} video {
+                    display: block !important;
                     object-fit: cover !important;
                     border-radius: 24px;
                 }
 
-                /* Ẩn các overlay khác từ html5-qrcode */
-                #${qrCodeRegionId} > div:first-child > div > div {
-                    display: none !important;
+                /* Ẩn tất cả border và shadow của các element con */
+                #${qrCodeRegionId} * {
+                    border: none !important;
+                    box-shadow: none !important;
                 }
             `}</style>
 
