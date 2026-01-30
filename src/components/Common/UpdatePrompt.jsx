@@ -33,8 +33,11 @@ const UpdatePrompt = () => {
                     initial={{ y: 100, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: 100, opacity: 0 }}
-                    className="fixed bottom-4 left-4 right-4 z-[100] bg-white rounded-2xl shadow-2xl border border-gray-100 p-4"
-                    style={{ paddingBottom: 'max(1rem, calc(env(safe-area-inset-bottom) + 1rem))' }}
+                    className="fixed left-4 right-4 z-[100] bg-white rounded-2xl shadow-2xl border border-gray-100 p-4"
+                    style={{
+                        bottom: 'calc(80px + env(safe-area-inset-bottom))',
+                        paddingBottom: '1rem'
+                    }}
                 >
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">

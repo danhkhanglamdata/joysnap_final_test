@@ -2,6 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { ChevronLeft, Globe, Lock, Tag, ImageIcon, X, Play } from 'lucide-react';
 import { useCreateEvent } from '../../hooks/useCreateEvent';
 import MediaPickerSheet from '../Common/MediaPickerSheet';
+import TabBar from '../Common/TabBar';
 
 /**
  * Component CreateEvent - Màn hình tạo event/khoảnh khắc mới
@@ -292,6 +293,15 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                 onSelectLibrary={() => { setShowMediaSheet(false); imageLibraryInputRef.current?.click(); }}
                 onSelectCamera={() => { setShowMediaSheet(false); cameraInputRef.current?.click(); }}
                 onSelectVideo={() => { setShowMediaSheet(false); videoInputRef.current?.click(); }}
+            />
+
+            {/* TabBar */}
+            <TabBar
+                activeTab="create"
+                onCreateEvent={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                onHomeClick={onHomeClick}
+                onScanClick={onScanClick}
+                onProfileClick={() => window.location.href = '/profile'}
             />
         </div>
     );

@@ -34,8 +34,11 @@ const InstallBanner = () => {
                 initial={{ y: 100, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 100, opacity: 0 }}
-                className="fixed bottom-20 left-4 right-4 z-50 bg-white rounded-2xl shadow-2xl border border-gray-100 p-4"
-                style={{ paddingBottom: 'max(1rem, calc(env(safe-area-inset-bottom) + 1rem))' }}
+                className="fixed left-4 right-4 z-50 bg-white rounded-2xl shadow-2xl border border-gray-100 p-4"
+                style={{
+                    bottom: 'calc(88px + env(safe-area-inset-bottom))',
+                    paddingBottom: '1rem'
+                }}
             >
                 <button
                     onClick={handleDismiss}
