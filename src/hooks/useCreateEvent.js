@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { generateShortCode } from '../utils/generateShortCode';
 import { generateAccessCode } from '../utils/generateAccessCode';
-import { generateVideoThumbnail } from '../utils/fileUtils';
+import { generateVideoThumbnail, processImageFile } from '../utils/fileUtils';
 
 /**
  * useCreateEvent Hook
@@ -28,8 +28,11 @@ export const useCreateEvent = (onEventCreated, onBack) => {
     /**
      * Handle File Selection
      * Uses generic fileUtils for thumbnail generation
+     * @param {Event} event - File input event
+     * @param {String} fileType - 'image' or 'video'
+     * @param {String} source - 'library' | 'camera-front' | 'camera-back'
      */
-    const handleFileSelect = async (event, fileType) => {
+    const handleFileSelect = async (event, fileType, source = 'library') => {
         const files = Array.from(event.target.files);
         if (files.length === 0) return;
 
@@ -53,24 +56,32 @@ export const useCreateEvent = (onEventCreated, onBack) => {
         // Process files
         const newFiles = await Promise.all(
             files.map(async (file) => {
+                let processedFile = file;
                 let preview;
                 let videoUrl = null;
 
+                // ===== XỬ LÝ ẢNH TỪ CAMERA =====
+                if (fileType === 'image' && source.startsWith('camera-')) {
+                    const isFrontCamera = source === 'camera-front';
+                    // Lật ảnh nếu là camera trước (selfie)
+                    processedFile = await processImageFile(file, isFrontCamera);
+                }
+
                 if (fileType === 'video') {
                     // Use the robust utility function
-                    preview = await generateVideoThumbnail(file);
-                    videoUrl = URL.createObjectURL(file);
+                    preview = await generateVideoThumbnail(processedFile);
+                    videoUrl = URL.createObjectURL(processedFile);
                 } else {
-                    preview = URL.createObjectURL(file);
+                    preview = URL.createObjectURL(processedFile);
                 }
 
                 return {
-                    file,
+                    file: processedFile, // File đã xử lý (đã lật nếu cần)
                     type: fileType,
                     preview,
                     videoUrl, // Only for video
-                    name: file.name,
-                    size: file.size,
+                    name: processedFile.name,
+                    size: processedFile.size,
                     id: Date.now() + Math.random()
                 };
             })
@@ -78,6 +89,9 @@ export const useCreateEvent = (onEventCreated, onBack) => {
 
         setSelectedFiles(prev => [...prev, ...newFiles]);
         setShowMediaSheet(false);
+
+        // Reset input value để cho phép chọn lại cùng file
+        event.target.value = '';
     };
 
     /**
@@ -94,21 +108,7 @@ export const useCreateEvent = (onEventCreated, onBack) => {
         });
     };
 
-    /**
-     * Handle Capture from CameraModal
-     */
-    const handleCapture = (file) => {
-        const preview = URL.createObjectURL(file);
-        const newFile = {
-            file,
-            type: 'image',
-            preview,
-            name: file.name,
-            id: Date.now() + Math.random()
-        };
-        setSelectedFiles(prev => [...prev, newFile]);
-        setShowMediaSheet(false);
-    };
+    // Removed handleCapture - no longer using CameraModal
 
     /**
      * Submit Form
@@ -195,7 +195,6 @@ export const useCreateEvent = (onEventCreated, onBack) => {
         // Action Handlers
         handleFileSelect,
         handleRemoveFile,
-        handleCapture,
         handleSubmit
     };
 };

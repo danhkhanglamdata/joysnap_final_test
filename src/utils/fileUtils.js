@@ -123,3 +123,59 @@ export const flipImageFile = (file) => {
         img.src = url;
     });
 };
+
+/**
+ * Xử lý ảnh từ camera: Lật ảnh nếu cần (camera trước) và tối ưu chất lượng
+ * @param {File} file - File ảnh gốc
+ * @param {Boolean} shouldMirror - Có cần lật ảnh không? (true nếu camera trước)
+ * @returns {Promise<File>} - File ảnh đã xử lý
+ */
+export const processImageFile = (file, shouldMirror = false) => {
+    return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = img.width;
+            canvas.height = img.height;
+
+            if (shouldMirror) {
+                // Lật ngang ảnh (cho camera trước/selfie)
+                ctx.translate(img.width, 0);
+                ctx.scale(-1, 1);
+            }
+
+            // Vẽ ảnh lên canvas
+            ctx.drawImage(img, 0, 0);
+
+            // Xuất file mới với quality cao (0.95)
+            canvas.toBlob((blob) => {
+                if (!blob) {
+                    // Fallback: Trả về file gốc nếu lỗi
+                    URL.revokeObjectURL(url);
+                    resolve(file);
+                    return;
+                }
+
+                const newFile = new File([blob], file.name, {
+                    type: file.type || 'image/jpeg',
+                    lastModified: Date.now(),
+                });
+
+                URL.revokeObjectURL(url);
+                resolve(newFile);
+            }, file.type || 'image/jpeg', 0.95); // Quality 95%
+        };
+
+        img.onerror = () => {
+            // Fallback: Trả về file gốc nếu lỗi
+            URL.revokeObjectURL(url);
+            resolve(file);
+        };
+
+        img.src = url;
+    });
+};

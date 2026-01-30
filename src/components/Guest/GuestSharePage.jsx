@@ -5,9 +5,8 @@ import { motion } from 'framer-motion';
 
 // Lazy load heavy components
 const GifPicker = React.lazy(() => import('../Common/GifPicker'));
-import CameraModal from '../Common/CameraModal';
 import MediaPickerSheet from '../Common/MediaPickerSheet';
-import { generateVideoThumbnail, flipImageFile } from '../../utils/fileUtils';
+import { generateVideoThumbnail, flipImageFile, processImageFile } from '../../utils/fileUtils';
 
 const GuestSharePage = () => {
     const navigate = useNavigate();
@@ -25,16 +24,17 @@ const GuestSharePage = () => {
     // UI States for Modals
     const [showMediaSheet, setShowMediaSheet] = useState(false);
     const [showGifPicker, setShowGifPicker] = useState(false);
-    const [showCameraModal, setShowCameraModal] = useState(false);
 
     // Refs
     const imageInputRef = useRef(null);
+    const cameraFrontInputRef = useRef(null);
+    const cameraBackInputRef = useRef(null);
     const videoInputRef = useRef(null);
 
     const [error, setError] = useState('');
 
     // --- HANDLERS ---
-    const handleFileSelect = async (e, type) => {
+    const handleFileSelect = async (e, type, source = 'library') => {
         const file = e.target.files[0];
         if (!file) return;
 
@@ -43,36 +43,34 @@ const GuestSharePage = () => {
             return;
         }
 
+        let processedFile = file;
+
+        // ===== XỬ LÝ ẢNH TỪ CAMERA =====
+        if (type === 'image' && source.startsWith('camera-')) {
+            const isFrontCamera = source === 'camera-front';
+            // Lật ảnh nếu là camera trước (selfie)
+            processedFile = await processImageFile(file, isFrontCamera);
+        }
+
         let preview;
         if (type === 'video') {
-            preview = await generateVideoThumbnail(file);
+            preview = await generateVideoThumbnail(processedFile);
         } else {
-            preview = URL.createObjectURL(file);
+            preview = URL.createObjectURL(processedFile);
         }
 
         setMediaFile({
-            file,
+            file: processedFile, // File đã xử lý (đã lật nếu cần)
             type,
             preview,
-            name: file.name
+            name: processedFile.name
         });
         setIsFlipped(false);
         setShowMediaSheet(false);
         setError(''); // Clear error
-    };
 
-    const handleCapture = (file) => {
-        const preview = URL.createObjectURL(file);
-        setMediaFile({
-            file,
-            type: 'image',
-            preview,
-            name: file.name
-        });
-        setIsFlipped(false);
-        setShowCameraModal(false);
-        setShowMediaSheet(false);
-        setError(''); // Clear error
+        // Reset input value
+        e.target.value = '';
     };
 
     const handleGifSelect = (gif) => {
@@ -299,21 +297,23 @@ const GuestSharePage = () => {
             </div>
 
             {/* Hidden Inputs */}
-            <input ref={imageInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFileSelect(e, 'image')} />
-            <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={(e) => handleFileSelect(e, 'video')} />
+            <input ref={imageInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFileSelect(e, 'image', 'library')} />
+            <input ref={cameraFrontInputRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => handleFileSelect(e, 'image', 'camera-front')} />
+            <input ref={cameraBackInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => handleFileSelect(e, 'image', 'camera-back')} />
+            <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={(e) => handleFileSelect(e, 'video', 'library')} />
 
             {/* Overlays */}
             <Suspense fallback={null}>
                 <GifPicker isOpen={showGifPicker} onClose={() => setShowGifPicker(false)} onSelect={handleGifSelect} />
             </Suspense>
-            <CameraModal isOpen={showCameraModal} onClose={() => setShowCameraModal(false)} onCapture={handleCapture} />
 
             <MediaPickerSheet
                 isOpen={showMediaSheet}
                 onClose={() => setShowMediaSheet(false)}
-                onSelectLibrary={() => { imageInputRef.current?.click(); }}
-                onSelectCamera={() => { setShowCameraModal(true); }}
-                onSelectVideo={() => { videoInputRef.current?.click(); }}
+                onSelectLibrary={() => { setShowMediaSheet(false); imageInputRef.current?.click(); }}
+                onSelectCameraFront={() => { setShowMediaSheet(false); cameraFrontInputRef.current?.click(); }}
+                onSelectCameraBack={() => { setShowMediaSheet(false); cameraBackInputRef.current?.click(); }}
+                onSelectVideo={() => { setShowMediaSheet(false); videoInputRef.current?.click(); }}
             />
         </div>
     );

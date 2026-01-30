@@ -1,8 +1,7 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { ChevronLeft, Globe, Lock, Tag, ImageIcon, X, Play } from 'lucide-react';
 import { useCreateEvent } from '../../hooks/useCreateEvent';
 import MediaPickerSheet from '../Common/MediaPickerSheet';
-import CameraModal from '../Common/CameraModal';
 
 /**
  * Component CreateEvent - Màn hình tạo event/khoảnh khắc mới
@@ -13,11 +12,10 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
     const privacyRef = useRef(null);
     const categoryRef = useRef(null);
     const imageLibraryInputRef = useRef(null);
+    const cameraFrontInputRef = useRef(null);
+    const cameraBackInputRef = useRef(null);
     const videoInputRef = useRef(null);
     const titleTextareaRef = useRef(null);
-
-    // In-app camera state (controlled locally or via hook if preferred, locally for modal visibility)
-    const [showCameraModal, setShowCameraModal] = useState(false);
 
     // Use Custom Hook
     const {
@@ -33,7 +31,6 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
         titleError, setTitleError,
         handleFileSelect,
         handleRemoveFile,
-        handleCapture,
         handleSubmit
     } = useCreateEvent(onEventCreated, onBack);
 
@@ -261,20 +258,40 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
             </div>
 
             {/* Hidden Inputs */}
+            {/* Thư viện ảnh */}
             <input
                 ref={imageLibraryInputRef}
                 type="file"
                 accept="image/*"
                 multiple
-                onChange={(e) => handleFileSelect(e, 'image')}
+                onChange={(e) => handleFileSelect(e, 'image', 'library')}
                 className="hidden"
             />
+            {/* Camera TRƯỚC (selfie) */}
+            <input
+                ref={cameraFrontInputRef}
+                type="file"
+                accept="image/*"
+                capture="user"
+                onChange={(e) => handleFileSelect(e, 'image', 'camera-front')}
+                className="hidden"
+            />
+            {/* Camera SAU */}
+            <input
+                ref={cameraBackInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={(e) => handleFileSelect(e, 'image', 'camera-back')}
+                className="hidden"
+            />
+            {/* Video */}
             <input
                 ref={videoInputRef}
                 type="file"
                 accept="video/*"
                 multiple
-                onChange={(e) => handleFileSelect(e, 'video')}
+                onChange={(e) => handleFileSelect(e, 'video', 'library')}
                 className="hidden"
             />
 
@@ -283,14 +300,9 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                 isOpen={showMediaSheet}
                 onClose={() => setShowMediaSheet(false)}
                 onSelectLibrary={() => { setShowMediaSheet(false); imageLibraryInputRef.current?.click(); }}
-                onSelectCamera={() => { setShowMediaSheet(false); setShowCameraModal(true); }}
+                onSelectCameraFront={() => { setShowMediaSheet(false); cameraFrontInputRef.current?.click(); }}
+                onSelectCameraBack={() => { setShowMediaSheet(false); cameraBackInputRef.current?.click(); }}
                 onSelectVideo={() => { setShowMediaSheet(false); videoInputRef.current?.click(); }}
-            />
-
-            <CameraModal
-                isOpen={showCameraModal}
-                onClose={() => setShowCameraModal(false)}
-                onCapture={handleCapture}
             />
         </div>
     );

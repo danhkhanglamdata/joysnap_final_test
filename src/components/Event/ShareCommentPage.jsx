@@ -4,7 +4,6 @@ import { User, UserX, Lock, Globe, ImageIcon, X, Repeat2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const GifPicker = React.lazy(() => import('../Common/GifPicker'));
-import CameraModal from '../Common/CameraModal';
 import MediaPickerSheet from '../Common/MediaPickerSheet';
 import { useShareComment } from '../../hooks/useShareComment';
 
@@ -29,10 +28,8 @@ const ShareCommentPage = ({ onBack }) => {
 
         showMediaSheet, setShowMediaSheet,
         showGifPicker, setShowGifPicker,
-        showCameraModal, setShowCameraModal,
 
         handleFileSelect,
-        handleCapture,
         handleGifSelect,
         handleRemoveMedia,
         handleSubmit
@@ -40,6 +37,8 @@ const ShareCommentPage = ({ onBack }) => {
 
     // Refs
     const imageInputRef = useRef(null);
+    const cameraFrontInputRef = useRef(null);
+    const cameraBackInputRef = useRef(null);
     const videoInputRef = useRef(null);
 
     return (
@@ -171,21 +170,23 @@ const ShareCommentPage = ({ onBack }) => {
             </div>
 
             {/* Hidden Inputs */}
-            <input ref={imageInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFileSelect(e, 'image')} />
-            <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={(e) => handleFileSelect(e, 'video')} />
+            <input ref={imageInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFileSelect(e, 'image', 'library')} />
+            <input ref={cameraFrontInputRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => handleFileSelect(e, 'image', 'camera-front')} />
+            <input ref={cameraBackInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => handleFileSelect(e, 'image', 'camera-back')} />
+            <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={(e) => handleFileSelect(e, 'video', 'library')} />
 
             {/* Overlays */}
             <React.Suspense fallback={null}>
                 <GifPicker isOpen={showGifPicker} onClose={() => setShowGifPicker(false)} onSelect={handleGifSelect} />
             </React.Suspense>
-            <CameraModal isOpen={showCameraModal} onClose={() => setShowCameraModal(false)} onCapture={handleCapture} />
 
             <MediaPickerSheet
                 isOpen={showMediaSheet}
                 onClose={() => setShowMediaSheet(false)}
-                onSelectLibrary={() => { imageInputRef.current?.click(); }}
-                onSelectCamera={() => { setShowCameraModal(true); }}
-                onSelectVideo={() => { videoInputRef.current?.click(); }}
+                onSelectLibrary={() => { setShowMediaSheet(false); imageInputRef.current?.click(); }}
+                onSelectCameraFront={() => { setShowMediaSheet(false); cameraFrontInputRef.current?.click(); }}
+                onSelectCameraBack={() => { setShowMediaSheet(false); cameraBackInputRef.current?.click(); }}
+                onSelectVideo={() => { setShowMediaSheet(false); videoInputRef.current?.click(); }}
             />
         </div>
     );

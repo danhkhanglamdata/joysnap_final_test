@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { generateVideoThumbnail, flipImageFile } from '../utils/fileUtils';
+import { generateVideoThumbnail, flipImageFile, processImageFile } from '../utils/fileUtils';
 
 export const useShareComment = (eventData, navigate, isHost = false) => {
     // ============ STATE ============
@@ -13,7 +13,6 @@ export const useShareComment = (eventData, navigate, isHost = false) => {
     // UI States
     const [showMediaSheet, setShowMediaSheet] = useState(false);
     const [showGifPicker, setShowGifPicker] = useState(false);
-    const [showCameraModal, setShowCameraModal] = useState(false);
 
     /**
      * Cleanup Object URLs on unmount
@@ -29,7 +28,7 @@ export const useShareComment = (eventData, navigate, isHost = false) => {
 
     // ============ HANDLERS ============
 
-    const handleFileSelect = async (e, type) => {
+    const handleFileSelect = async (e, type, source = 'library') => {
         const file = e.target.files[0];
         if (!file) return;
 
@@ -38,35 +37,36 @@ export const useShareComment = (eventData, navigate, isHost = false) => {
             return;
         }
 
+        let processedFile = file;
+
+        // ===== XỬ LÝ ẢNH TỪ CAMERA =====
+        if (type === 'image' && source.startsWith('camera-')) {
+            const isFrontCamera = source === 'camera-front';
+            // Lật ảnh nếu là camera trước (selfie)
+            processedFile = await processImageFile(file, isFrontCamera);
+        }
+
         let preview;
         if (type === 'video') {
-            preview = await generateVideoThumbnail(file);
+            preview = await generateVideoThumbnail(processedFile);
         } else {
-            preview = URL.createObjectURL(file);
+            preview = URL.createObjectURL(processedFile);
         }
 
         setMediaFile({
-            file,
+            file: processedFile, // File đã xử lý (đã lật nếu cần)
             type,
             preview,
-            name: file.name
+            name: processedFile.name
         });
         setIsFlipped(false);
         setShowMediaSheet(false);
+
+        // Reset input value
+        e.target.value = '';
     };
 
-    const handleCapture = (file) => {
-        const preview = URL.createObjectURL(file);
-        setMediaFile({
-            file,
-            type: 'image',
-            preview,
-            name: file.name
-        });
-        setIsFlipped(false);
-        setShowCameraModal(false);
-        setShowMediaSheet(false);
-    };
+    // Removed handleCapture - no longer using CameraModal
 
     const handleGifSelect = (gif) => {
         const gifUrl = gif.images.original.url;
@@ -172,11 +172,9 @@ export const useShareComment = (eventData, navigate, isHost = false) => {
         // UI State
         showMediaSheet, setShowMediaSheet,
         showGifPicker, setShowGifPicker,
-        showCameraModal, setShowCameraModal,
 
         // Handlers
         handleFileSelect,
-        handleCapture,
         handleGifSelect,
         handleRemoveMedia,
         handleSubmit
