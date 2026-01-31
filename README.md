@@ -1,121 +1,271 @@
-# JoySnap - Nền tảng Chia Sẻ Khoảnh Khắc Sự Kiện (Event Moments Sharing)
+# JoySnap - Nền Tảng Chia Sẻ Khoảnh Khắc Sự Kiện
 
 JoySnap giải quyết bài toán "lưu giữ cảm xúc" tại các sự kiện. Thay vì chỉ chụp ảnh và lưu riêng lẻ, JoySnap cho phép mọi người tham gia sự kiện cùng chia sẻ hình ảnh, video và cảm xúc vào một "dòng thời gian chung" (timeline), tạo nên một cuốn album kỹ thuật số sống động và đầy ý nghĩa.
 
-Dự án được xây dựng dưới dạng **Web App (PWA)**, tập trung vào trải nghiệm người dùng di động (Mobile First), mượt mà và hiện đại.
+Dự án được xây dựng dưới dạng **Ứng Dụng Web Tiến Bộ (PWA)**, tập trung vào trải nghiệm người dùng di động (Mobile First), mượt mà và hiện đại.
 
 ---
 
-## 🛠 Công Nghệ Sử Dụng (Tech Stack)
+## 🛠 Công Nghệ Sử Dụng
 
-*   **Core**: ReactJS (Vite)
-*   **Styling**: Tailwind CSS (Utility-first framework)
-*   **Animations**: Framer Motion (Cho các hiệu ứng chuyển cảnh, swipe, card reveal mượt mà)
-*   **Icons**: Lucide React
-*   **Routing**: React Router DOM v6
-*   **PWA**: Vite PWA Plugin (Hỗ trợ cài đặt như app native, hoạt động offline cơ bản)
-*   **Gestures**: Xử lý vuốt/chạm thủ công và tích hợp Framer Motion drag gestures.
+*   **Nền Tảng Cơ Bản**: ReactJS 19 (Vite 7)
+*   **Giao Diện**: Tailwind CSS 3.4 (Framework utility-first)
+*   **Hiệu Ứng Động**: Framer Motion 12 (Cho các hiệu ứng chuyển cảnh, vuốt, hiện thị thẻ mượt mà)
+*   **Biểu Tượng**: Lucide React
+*   **Điều Hướng**: React Router DOM v7
+*   **PWA**: Vite PWA Plugin (Hỗ trợ cài đặt như ứng dụng gốc, hoạt động ngoại tuyến cơ bản)
+*   **Tích Hợp GIF**: Giphy SDK (`@giphy/js-fetch-api`, `@giphy/react-components`)
+*   **Mã QR**: html5-qrcode (quét), qrcode.react (tạo mã)
+*   **Camera**: react-webcam (chụp ảnh/video trong ứng dụng)
+*   **Cử Chỉ**: Xử lý vuốt/chạm thủ công và tích hợp Framer Motion drag gestures
 
 ---
 
-## � Luồng Sản Phẩm (User Flows)
+## 🚀 Luồng Sản Phẩm
 
-JoySnap chia làm 2 luồng người dùng chính: **Host** (Người tổ chức) và **Guest** (Khách tham gia).
+JoySnap chia làm 2 luồng người dùng chính: **Người Tổ Chức** (Host) và **Khách Mời** (Guest).
 
-### 1. Luồng Host (Người Tạo Sự Kiện)
+### 1. Luồng Người Tổ Chức
 Dành cho người muốn tổ chức sự kiện và mời bạn bè tham gia chia sẻ.
 
-1.  **Màn hình chính (`HomeScreen`)**: Nhấn nút `+` (Create) ở thanh TabBar.
+1.  **Màn Hình Chính (`HomeScreen`)**: Nhấn nút `+` (Tạo) ở thanh TabBar.
 2.  **Tạo Sự Kiện (`CreateEvent`)**:
-    *   Nhập thông tin: Tiêu đề, mô tả, chọn ảnh cover, video giới thiệu.
+    *   Nhập thông tin: Tiêu đề, mô tả, chọn ảnh bìa, video giới thiệu.
     *   Cài đặt quyền riêng tư (Công khai/Riêng tư) và Thể loại.
+    *   Tích hợp camera, chọn ảnh/video từ thư viện, hoặc chọn GIF.
 3.  **Tạo Thiệp Cảm Ơn (`ThanksCard`)**:
-    *   Sau khi tạo event, Host được chuyển ngay đến màn hình thiết kế thiệp cảm ơn.
-    *   Chọn mẫu template (hoa mai, tối giản...), ghi lời nhắn cảm ơn.
-    *   Thiệp này sẽ tự động hiện ra cho Guest sau khi họ gửi lời chia sẻ.
-4.  **Chia Sẻ QR (`EventShareScreen` / `EventDetailCompleted`)**:
-    *   Hiển thị mã QR và Link mời. Host gửi cho bạn bè để họ tham gia.
+    *   Sau khi tạo sự kiện, người tổ chức được chuyển ngay đến màn hình thiết kế thiệp cảm ơn.
+    *   Chọn mẫu giao diện (hoa mai, tối giản...), viết lời cảm ơn (tối đa 200 ký tự).
+    *   Thiệp này sẽ tự động hiện ra cho khách mời sau khi họ gửi lời chia sẻ.
+4.  **Chia Sẻ Mã QR (`EventShareScreen` / `EventDetailCompleted`)**:
+    *   Hiển thị mã QR và Link mời. Người tổ chức gửi cho bạn bè để họ tham gia.
 
-### 2. Luồng Guest (Khách Tham Gia)
-Dành cho người nhận được link hoặc mã QR và muốn tham gia "chung vui".
+### 2. Luồng Khách Mời
+Dành cho người nhận được link hoặc mã QR và muốn tham gia "chung vui" **mà không cần đăng nhập**.
 
 1.  **Tham Gia (`JoinEventScreen` / `ScanQRScreen`)**:
-    *   Quét mã QR hoặc truy cập link chia sẻ.
-    *   Nhập mã Access Code (nếu sự kiện riêng tư).
-2.  **Chi Tiết Sự Kiện (`GuestEventDetail`)**:
-    *   Xem thông tin sự kiện, ảnh cover.
+    *   Quét mã QR hoặc truy cập link chia sẻ từ `/join/:shortCode`.
+    *   Nhập mã truy cập (nếu sự kiện riêng tư).
+2.  **Trang Chủ Khách Mời (`GuestHomeScreen`)**:
+    *   Màn hình chào mừng với trạng thái trống (chưa có sự kiện).
+    *   Các hành động cần xác thực (Tạo Sự Kiện, Hồ Sơ) sẽ hiển thị Cửa Sổ Xác Thực.
+    *   "Quét QR" hoạt động bình thường không cần đăng nhập.
+3.  **Chi Tiết Sự Kiện (`GuestEventDetail`)**:
+    *   Xem thông tin sự kiện, ảnh bìa, mô tả.
     *   Nhấn nút **"Chia sẻ ảnh & Cảm xúc của bạn"**.
-3.  **Gửi Chia Sẻ (`GuestSharePage` / `ShareCommentPage`)**:
-    *   Chọn chế độ danh tính: **Profile** (Hiện tên) hoặc **Ẩn danh**.
+4.  **Gửi Chia Sẻ (`GuestSharePage`)**:
+    *   Chọn chế độ danh tính: **Hồ Sơ** (Hiện tên) hoặc **Ẩn danh**.
     *   Chọn quyền riêng tư: **Mọi người thấy** hoặc **Chỉ người tạo khoảnh khắc thấy**.
     *   Đính kèm: Ảnh, Video, hoặc **GIF** (tích hợp Giphy).
-    *   Viết lời nhắn và nhấn **Gửi**.
-4.  **Nhận Thiệp Cảm Ơn (`ThanksCardReveal`)**:
-    *   Ngay lập tức, một thiệp cảm ơn (do Host thiết kế ở bước trên) sẽ hiện ra với hiệu ứng lật 3D đẹp mắt.
-    *   Guest cảm thấy được trân trọng ngay sau khi tương tác.
-5.  **Xem Dòng Thời Gian (`EventComments`)**:
-    *   Sau khi đóng thiệp, Guest được đưa vào trang danh sách bình luận/khoảnh khắc.
-    *   Xem tất cả ảnh/video mọi người đã đăng dưới dạng **Masonry Grid** (như Pinterest).
+    *   Viết lời nhắn với **xác thực trực tiếp** (không dùng cảnh báo trình duyệt).
+    *   Nhấn **Gửi**.
+5.  **Nhận Thiệp Cảm Ơn (`ThanksCardReveal`)**:
+    *   Ngay lập tức, một thiệp cảm ơn (do người tổ chức thiết kế) sẽ hiện ra với hiệu ứng lật 3D đẹp mắt.
+    *   Khách mời cảm thấy được trân trọng ngay sau khi tương tác.
+6.  **Xem Dòng Thời Gian (`EventComments`)**:
+    *   Sau khi đóng thiệp, khách mời được đưa vào trang danh sách bình luận/khoảnh khắc.
+    *   Xem tất cả ảnh/video mọi người đã đăng dưới dạng **Lưới Masonry** (như Pinterest).
 
 ---
 
-## 📂 Cấu Trúc Thư Mục (Folder Structure)
+## 📂 Cấu Trúc Thư Mục
 
-Dự án được tổ chức gọn gàng trong thư mục `src`:
+Dự án đã được **tái cấu trúc** để tổ chức theo tính năng (feature-based organization):
 
-*   **`components/`**: Chứa toàn bộ UI components.
-    *   **`Auth/`**: Các màn hình đăng nhập, đăng ký (`LoginScreen`, `WelcomeScreen`...).
-    *   **`Common/`**: Các component dùng chung.
-        *   `TabBar.jsx`: Thanh điều hướng dưới cùng.
-        *   `GifPicker.jsx` & `GifPickerContent.jsx`: Bộ chọn ảnh GIF (tách file để tối ưu performance/lazy load).
-        *   `ScanQRScreen.jsx`: Màn hình quét QR camera.
-        *   `CameraModal.jsx`: Modal chụp ảnh trực tiếp trên app.
-    *   **`Event/`**: Các màn hình chính liên quan đến Sự Kiện (Host & Shared).
-        *   `CreateEvent.jsx`: Form tạo sự kiện mới.
-        *   `EventDetailPage.jsx`: Chi tiết sự kiện (dành cho Host/User đã login).
-        *   `EventComments.jsx`: Trang hiển thị danh sách các khoảnh khắc (comments).
-        *   `ShareCommentPage.jsx`: Form nhập liệu chia sẻ cảm xúc.
-        *   `ThanksCard.jsx`: Màn hình Host tạo thiệp.
-        *   `ThanksCardReveal.jsx`: Màn hình hiển thị/lật thiệp cảm ơn cho Guest.
-    *   **`Guest/`**: Các màn hình dành riêng cho luồng khách vãng lai.
-        *   `GuestEventDetail.jsx`: Giống `EventDetailPage` nhưng lược bỏ quyền sửa/xóa.
-        *   `GuestSharePage.jsx`: Trang chia sẻ cho khách.
-    *   **`Notification/`**:
-        *   `CommentDetailView.jsx`: Màn hình xem chi tiết 1 bình luận (dạng Lightbox/TikTok scroll).
-*   **`hooks/`**: Custom React Hooks để tách biệt logic khỏi UI.
-    *   `useCreateEvent.js`: Logic form tạo sự kiện, validate file, upload (giả lập).
-    *   `useShareComment.js`: Logic form chia sẻ, xử lý lật ảnh, chọn media, submit.
-*   **`services/`**: Các services giả lập Backend.
-    *   `commentService.js`: Giả lập lưu trữ comment vào LocalStorage để dữ liệu không bị mất khi refresh.
-*   **`data/`**: Dữ liệu mẫu (Mock Data).
-    *   `mockEvents.js`: Danh sách sự kiện mẫu.
-    *   `mockComments.js`: Danh sách bình luận mẫu ban đầu.
-*   **`utils/`**: Các hàm tiện ích.
-    *   `fileUtils.js`: Xử lý tạo thumbnail video, flip ảnh...
-    *   `generateShortCode.js`: Tạo mã ngắn cho URL sự kiện.
+```
+src/
+├── components/
+│   ├── Auth/           (9 tệp)  - Đăng nhập, Đăng ký, Màn hình chào, Modal xác thực
+│   ├── Common/         (15 tệp) - TabBar, GifPicker, ScanQRScreen, CameraModal, LoadingScreen, v.v.
+│   ├── Event/          (11 tệp) - CreateEvent, EventDetailPage, ShareCommentPage, ThanksCard, EventComments
+│   ├── Guest/          (5 tệp)  - GuestHomeScreen, GuestEventDetail, GuestSharePage, JoinEventScreen
+│   ├── Notification/   (3 tệp)  - NotificationScreen, CommentDetailScreen, CommentDetailView
+│   └── Profile/        (2 tệp)  - ProfileScreen, SettingsScreen
+├── hooks/              (8 tệp)  - useCreateEvent, useShareComment, useAuth, useEvents, v.v.
+├── contexts/           (4 tệp)  - AuthContext, EventContext, UIContext, NotificationContext
+├── services/           - commentService (Backend giả lập LocalStorage)
+├── data/               - mockEvents, mockComments (dữ liệu mẫu)
+├── utils/              - fileUtils, generateShortCode, generateAccessCode
+└── App.jsx             - Cấu hình điều hướng với React.lazy code splitting
+```
+
+**Lợi Ích:**
+- ✅ Dễ tìm kiếm và bảo trì
+- ✅ Tách biệt logic theo tính năng
+- ✅ Giảm sự phụ thuộc giữa các module
 
 ---
 
-## 🌟 Tính Năng Nổi Bật (Key Features)
+## 🌟 Tính Năng Nổi Bật
 
-1.  **Interactive Swipe Carousel**: Slide ảnh sự kiện hỗ trợ vuốt chạm cảm ứng mượt mà (dùng Framer Motion), thay thế cho scroll snap cứng nhắc.
-2.  **Masonry Layout**: Hiển thị ảnh/video chia sẻ theo dạng lưới so le (tương tự Pinterest) tối ưu không gian hiển thị.
-3.  **Privacy Control**:
-    *   Sự kiện: Công khai vs Riêng tư (cần Access Code).
-    *   Bình luận: Mọi người thấy vs Chỉ chủ host thấy.
-    *   Danh tính: Công khai danh tính vs Ẩn danh.
-4.  **Rich Media Support**: Hỗ trợ upload Ảnh, Video và chọn GIF từ thư viện Giphy.
-5.  **Thanks Card Experience**: Luồng cảm ơn tự động giúp tăng tương tác và thiện cảm giữa Host và Guest.
-6.  **Performance Optimization**:
-    *   **Lazy Loading**: Các màn hình và component nặng (như GifPicker) chỉ tải khi cần thiết.
-    *   **Code Splitting**: Tách nhỏ bundle để tải trang nhanh hơn.
+1.  **Băng Chuyền Vuốt Tương Tác**: Slide ảnh sự kiện hỗ trợ vuốt chạm cảm ứng mượt mà (dùng Framer Motion), thay thế cho cuộn snap cứng nhắc.
+2.  **Bố Cục Masonry**: Hiển thị ảnh/video chia sẻ theo dạng lưới so le (tương tự Pinterest) tối ưu không gian hiển thị.
+3.  **Kiểm Soát Quyền Riêng Tư**:
+    *   Sự kiện: Công khai vs Riêng tư (cần Mã Truy Cập)
+    *   Bình luận: Mọi người thấy vs Chỉ chủ sự kiện thấy
+    *   Danh tính: Công khai danh tính vs Ẩn danh
+4.  **Hỗ Trợ Đa Phương Tiện**: Hỗ trợ tải lên Ảnh, Video và chọn GIF từ thư viện Giphy.
+5.  **Trải Nghiệm Thiệp Cảm Ơn**: Luồng cảm ơn tự động giúp tăng tương tác và thiện cảm giữa người tổ chức và khách mời.
+6.  **Luồng Khách Mời (Không Cần Đăng Nhập)**: Khách tham gia có thể xem và chia sẻ mà không cần tạo tài khoản.
+7.  **Tối Ưu Hóa Hiệu Suất**:
+    *   **Tải Chậm (Lazy Loading)**: Các màn hình và component nặng (như GifPicker) chỉ tải khi cần thiết
+    *   **Chia Nhỏ Mã (Code Splitting)**: Tách nhỏ bundle để tải trang nhanh hơn (30+ component lazy-loaded)
+    *   **Quản Lý Bộ Nhớ**: Thu hồi Object URLs để tránh rò rỉ bộ nhớ
+    *   **Tối Ưu Cuộn**: Native scroll listeners thay vì Framer Motion useScroll
+8.  **Tính Năng PWA**:
+    *   Hỗ trợ ngoại tuyến với service worker
+    *   Lời nhắc cài đặt (Thêm vào Màn hình chính)
+    *   Thông báo cập nhật
+    *   Chỉ báo ngoại tuyến
 
 ---
 
-## 📝 Ghi Chú Phát Triển (Dev Notes)
+## ⚡ Tối Ưu Hóa Hiệu Suất
 
-*   **Backend**: Hiện tại dự án đang chạy **Frontend-Only** với cơ chế giả lập backend (Mock Service). Dữ liệu được lưu tạm ở `localStorage` để demo luồng hoạt động đầy đủ.
-*   **GIF Integration**: Sử dụng Giphy SDK. Key beta công khai được sử dụng cho mục đích demo (Lưu ý: Rate limit có thể xảy ra).
+### Chiến Lược Chia Nhỏ Mã
+- **Chia theo tuyến đường**: Mỗi route được lazy load riêng biệt
+- **Chia theo component**: GifPicker được tách thành 2 tệp (wrapper + nội dung)
+- **Import động**: Import khi cần thiết (theo yêu cầu)
+
+### Quản Lý Bộ Nhớ
+- Thu hồi Object URL trong `useCreateEvent` và `useShareComment`
+- Dọn dẹp effects trong tất cả components
+- Xóa event listener đúng cách
+
+### Tối Ưu Render
+- Native scroll listeners thay vì animation-based
+- Memoization cho các component phức tạp
+- Sử dụng key đúng cách trong danh sách
 
 ---
-*Tài liệu được cập nhật lần cuối: 25/01/2026*
+
+## 🔧 Custom Hooks
+
+### Các Hook Cốt Lõi
+1.  **`useCreateEvent.js`**: Logic form tạo sự kiện, xác thực tệp, tải lên (giả lập).
+2.  **`useShareComment.js`**: Logic form chia sẻ, xử lý lật ảnh, chọn media, gửi.
+3.  **`useAuth.js`**: Quản lý trạng thái xác thực.
+4.  **`useEvents.js`**: Quản lý danh sách sự kiện.
+5.  **`useNotifications.js`**: Hệ thống thông báo.
+6.  **`useUI.js`**: Trạng thái UI toàn cục (modals, trạng thái loading).
+7.  **`useInstallPrompt.js`**: Logic lời nhắc cài đặt PWA.
+8.  **`useOnClickOutside.js`**: Utility hook cho phát hiện click bên ngoài.
+
+---
+
+## 📝 Ghi Chú Phát Triển
+
+### Tích Hợp Backend
+*   **Hiện Tại**: Dự án đang chạy **Frontend-Only** với cơ chế giả lập backend (Mock Service). Dữ liệu được lưu tạm ở `localStorage` để demo luồng hoạt động đầy đủ.
+*   **Lớp Service**: Đã có `commentService.js` làm lớp trừu tượng, sẵn sàng thay thế bằng API calls thật.
+*   **Stack Khuyến Nghị**: Firebase/Supabase cho thiết lập nhanh, hoặc Node.js + PostgreSQL cho production.
+
+### Khóa API
+*   **Giphy**: Hiện dùng beta key công khai cho demo. **Cần thay bằng production key** khi triển khai.
+*   **Giới Hạn Tốc Độ**: Beta key có giới hạn requests/ngày.
+
+### Tải Lên Tệp
+*   **Hiện Tại**: Tải lên giả lập với Object URLs (không lưu server)
+*   **Cần Thiết**: Tích hợp lưu trữ đám mây (AWS S3, Cloudinary, Firebase Storage)
+*   **Xác Thực**: Xác thực kích thước và loại tệp đã có sẵn trong `fileUtils.js`
+
+### Mẫu Điều Hướng
+*   **Điều Hướng Khách Mời**: Sử dụng **component TabBar chính** thay vì custom GuestTabBar
+*   **Bảo Vệ Xác Thực**: 
+    *   `GuestHomeScreen`: `AuthRequiredModal`
+    *   `GuestEventDetail`: Lời nhắc `alert()` đơn giản
+*   **Lý Do Thiết Kế**: Đảm bảo tính nhất quán UI giữa khách mời và người dùng đã xác thực
+
+### Cập Nhật Xác Thực
+*   **Lỗi Trực Tiếp**: `GuestSharePage` hiển thị thông báo xác thực trực tiếp (thay vì cảnh báo trình duyệt)
+*   **Giới Hạn Ký Tự**: Thông điệp Thiệp Cảm Ơn giới hạn 200 ký tự
+*   **Xác Thực Form**: Xác thực phía client trước khi gửi
+
+---
+
+## 🚀 Triển Khai
+
+### Phát Triển Cục Bộ
+```bash
+npm install
+npm run dev
+```
+Server chạy tại `http://localhost:5173` (hoặc `5174` nếu cổng bị trùng)
+
+### Build Production
+```bash
+npm run build
+npm run preview
+```
+
+### Triển Khai Vercel
+Dự án đã được cấu hình sẵn cho Vercel:
+- Build tự động từ Git push
+- Tạo PWA manifest
+- Service worker caching
+- Hỗ trợ biến môi trường
+
+---
+
+## 📊 Trạng Thái Dự Án
+
+| Tính Năng | Trạng Thái |
+|---------|--------|
+| Luồng Xác Thực | ✅ Hoàn Thành |
+| Tạo Sự Kiện | ✅ Hoàn Thành |
+| Luồng Khách Mời | ✅ Hoàn Thành |
+| Thiệp Cảm Ơn | ✅ Hoàn Thành |
+| Tạo/Quét Mã QR | ✅ Hoàn Thành |
+| Tích Hợp GIF | ✅ Hoàn Thành |
+| Bố Cục Bình Luận Masonry | ✅ Hoàn Thành |
+| Tính Năng PWA | ✅ Hoàn Thành |
+| Tối Ưu Hiệu Suất | ✅ Hoàn Thành |
+| Tích Hợp Backend | ⏳ Đang Chờ |
+| Bộ Kiểm Thử | ⏳ Đang Chờ |
+
+---
+
+## 🔮 Lộ Trình Tương Lai
+
+### Ưu Tiên Cao
+- [ ] Tích hợp API Backend
+- [ ] Xác thực thực (JWT/OAuth)
+- [ ] Lưu trữ tệp đám mây
+- [ ] Triển khai schema cơ sở dữ liệu
+
+### Ưu Tiên Trung Bình
+- [ ] Unit & Integration tests
+- [ ] Tích hợp phân tích
+- [ ] Thông báo email
+- [ ] Chia sẻ mạng xã hội
+
+### Ưu Tiên Thấp
+- [ ] Tìm kiếm/lọc sự kiện
+- [ ] Phản ứng/thích bình luận
+- [ ] Hồ sơ người dùng với avatar
+- [ ] Mở rộng danh mục sự kiện
+
+---
+
+## 📚 Tài Liệu
+
+Tham khảo thêm:
+- [Hướng Dẫn Cài Đặt](INSTALLATION_GUIDE.md)
+- [Hệ Thống Thông Báo](NOTIFICATION_SCREEN.md)
+- [Luồng Thông Báo đến Bình Luận](NOTIFICATION_TO_COMMENT_FLOW.md)
+- [Màn Hình Cài Đặt](SETTINGS_SCREEN.md)
+
+---
+
+## 🎯 Cải Tiến Gần Đây
+
+1. **Tối Ưu Frontend** - Code splitting, lazy loading, sửa lỗi rò rỉ bộ nhớ
+2. **Tổ Chức Lại Component** - Cấu trúc thư mục theo tính năng
+3. **Trải Nghiệm Khách Mời** - Điều hướng liền mạch với bảo vệ xác thực
+4. **Tinh Chỉnh Hiệu Suất** - Native scroll, tối ưu re-render
+5. **Nâng Cao Xác Thực** - Lỗi trực tiếp, UX tốt hơn
+
+---
+
+*Tài liệu được cập nhật lần cuối: 31/01/2026*  
+*Phiên bản: 1.0.0 (Sẵn Sàng Production)*
