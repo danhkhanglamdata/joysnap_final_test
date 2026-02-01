@@ -14,7 +14,16 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
     // const carouselRef = useRef(null); // No longer needed for CSS scroll snap
 
     // Get images array (prioritize images array, fallback to single image)
-    const eventImages = event?.images || (event?.image ? [event.image] : []);
+    // --- DATA PROCESSING (Unified Media) ---
+    const rawImages = event?.images || (event?.image ? [event.image] : []);
+    const rawVideos = event?.videos || [];
+
+    // Combine into uniform media objects: { type: 'image' | 'video', url: string }
+    const eventImages = [
+        ...rawImages.map(url => ({ type: 'image', url })),
+        ...rawVideos.map(url => ({ type: 'video', url }))
+    ];
+
     const hasImages = eventImages.length > 0;
 
     // --- CAROUSEL LOGIC ---
@@ -68,12 +77,10 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
             {/* Optimized CSS Scroll Snap Carousel */}
             {/* Optimized Framer Motion Carousel (Swipeable) */}
             {hasImages && (
-                <div className="relative w-full h-[35vh] sm:h-[40vh] bg-black overflow-hidden">
+                <div className="relative w-full h-[35vh] sm:h-[40vh] bg-black overflow-hidden group touch-pan-y">
                     <AnimatePresence initial={false} custom={direction}>
-                        <motion.img
+                        <motion.div
                             key={page}
-                            src={eventImages[currentImageIndex]}
-                            alt={event.title}
                             custom={direction}
                             variants={variants}
                             initial="enter"
@@ -88,8 +95,25 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                                 if (swipe < -swipeConfidenceThreshold) paginate(1);
                                 else if (swipe > swipeConfidenceThreshold) paginate(-1);
                             }}
-                            className="absolute w-full h-full object-contain cursor-grab active:cursor-grabbing"
-                        />
+                            className="absolute w-full h-full flex items-center justify-center cursor-grab active:cursor-grabbing"
+                        >
+                            {eventImages[currentImageIndex].type === 'video' ? (
+                                <video
+                                    src={eventImages[currentImageIndex].url}
+                                    controls
+                                    className="w-full h-full object-contain"
+                                    playsInline
+                                    draggable="false"
+                                />
+                            ) : (
+                                <img
+                                    src={eventImages[currentImageIndex].url}
+                                    alt={event.title}
+                                    className="w-full h-full object-contain"
+                                    draggable="false"
+                                />
+                            )}
+                        </motion.div>
                     </AnimatePresence>
 
                     {/* Arrow Navigation Buttons - Show on Hover/Touch */}
