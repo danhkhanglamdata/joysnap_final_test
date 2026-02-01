@@ -608,7 +608,7 @@ const EventComments = ({ onBack }) => {
         <div className="fixed inset-0 z-[60] bg-[#faf9f9] flex flex-col">
 
             {/* HEADER */}
-            <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 pb-3 sm:pb-4 shadow-sm" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
+            <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 pb-4 sm:pb-6 shadow-sm" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button
                     onClick={() => {
                         // Always use Back navigation to avoid history loops
@@ -624,17 +624,17 @@ const EventComments = ({ onBack }) => {
 
             {/* BODY: MASONRY GRID 3 COLUMNS */}
             <div className="flex-1 overflow-y-auto px-2 py-4 no-scrollbar">
-                <div className="flex gap-2 items-start" style={{ alignItems: 'start' }}>
+                <div className="flex gap-3 items-start" style={{ alignItems: 'start' }}>
                     {/* CỘT 1 */}
-                    <div className="flex-1 min-w-0 flex flex-col gap-0">
+                    <div className="flex-1 min-w-0 flex flex-col gap-3">
                         {columns[0].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
                     </div>
                     {/* CỘT 2 */}
-                    <div className="flex-1 min-w-0 flex flex-col gap-0">
+                    <div className="flex-1 min-w-0 flex flex-col gap-3">
                         {columns[1].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
                     </div>
                     {/* CỘT 3 */}
-                    <div className="flex-1 min-w-0 flex flex-col gap-0">
+                    <div className="flex-1 min-w-0 flex flex-col gap-3">
                         {columns[2].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
                     </div>
                 </div>

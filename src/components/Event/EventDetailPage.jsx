@@ -86,7 +86,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
     return (
         <div className="min-h-screen bg-white text-gray-900 pb-20 sm:pb-24">
             {/* Header - Always Visible */}
-            <div className={`${hasImages ? 'absolute' : 'sticky'} top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 pb-3 sm:pb-4 ${hasImages ? '' : 'bg-white border-b border-gray-100'}`} style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
+            <div className={`${hasImages ? 'absolute' : 'sticky'} top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 pb-4 sm:pb-6 ${hasImages ? '' : 'bg-white border-b border-gray-100'}`} style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button
                     onClick={onBack}
                     className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
@@ -271,8 +271,8 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                 </div>
 
                 {/* Author Info */}
-                <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3">
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 shadow-sm flex-shrink-0">
+                <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 shadow-sm flex-shrink-0">
                         <img
                             src="https://i.pravatar.cc/150?img=12"
                             alt={event.author}
@@ -324,12 +324,12 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                 </div>
 
                 {/* Share Emotion Section */}
-                <div className="mt-5 sm:mt-6">
+                <div className="mt-6 sm:mt-8">
                     <button
                         className="w-full flex items-center gap-3 bg-gray-100 hover:bg-gray-200 rounded-xl sm:rounded-2xl px-4 py-3 transition-colors"
                         onClick={() => navigate('/event/share-comment', { state: { eventData: event } })}
                     >
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
                             <img src={user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
                         </div>
                         <span className="flex-1 text-left text-sm sm:text-base text-gray-600 font-medium">
