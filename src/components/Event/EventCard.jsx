@@ -59,10 +59,9 @@ const EventCard = React.memo(({ event, onEventClick }) => {
 
                 {/* Info Section - Always visible */}
                 <div className="px-4 sm:px-5 py-3.5">
-                    {/* Title - Always scaled to 1.12 */}
+                    {/* Title - Native sizing instead of transform for better padding control */}
                     <h3
-                        className="font-bold text-white text-base sm:text-lg leading-snug line-clamp-2 text-ellipsis overflow-hidden break-words pr-1 mb-3.5"
-                        style={{ transform: 'scale(1.12)', transformOrigin: 'left' }}
+                        className="font-bold text-white text-lg sm:text-xl leading-snug line-clamp-2 overflow-hidden mb-3.5"
                     >
                         {event.title}
                     </h3>

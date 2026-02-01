@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { CheckCircle2, XCircle, Loader2, Eye, EyeOff, User } from 'lucide-react';
+import { checkUsernameAvailability, validatePasswordStrength } from '../../services/mockAuthService';
 
 const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
     // State
@@ -10,6 +11,10 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
     const [isChecking, setIsChecking] = useState(false);
     const [isAvailable, setIsAvailable] = useState(null); // null, true, false
     const [checkMessage, setCheckMessage] = useState('');
+
+    // Password Validation State
+    const [passwordError, setPasswordError] = useState('');
+    const [isPasswordValid, setIsPasswordValid] = useState(false);
 
     // Store the initial suggestion to compare later
     const initialSuggestionRef = useRef('');
@@ -29,9 +34,9 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
             // Trigger check for suggestion
             checkAvailability(suggestion, true);
         }
-    }, []);
+    }, [firstName, lastName]); // Added deps
 
-    // Debounced Check
+    // Debounced Check Username
     useEffect(() => {
         const timer = setTimeout(() => {
             if (username.length >= 3) {
@@ -45,35 +50,39 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
         return () => clearTimeout(timer);
     }, [username]);
 
-    const checkAvailability = (val, isInitialCheck = false) => {
+    // Check Password on change
+    useEffect(() => {
+        const { isValid, message } = validatePasswordStrength(password);
+        setIsPasswordValid(isValid);
+        setPasswordError(message); // Only show if not valid and typed something? 
+        // Actually showing error always or conditionally? 
+        // Let's keep it clean: show requirements
+    }, [password]);
+
+    const checkAvailability = async (val, isInitialCheck = false) => {
         setIsChecking(true);
         setIsAvailable(null);
         setCheckMessage('Đang kiểm tra...');
 
-        // Simulate API delay
-        setTimeout(() => {
-            setIsChecking(false);
+        // Call Mock Service
+        const result = await checkUsernameAvailability(val);
 
-            // Mock logic for "taken" usernames
-            // In real app, call API here
-            const takenUsernames = ['admin', 'root', 'bot', 'user'];
+        setIsChecking(false);
+        setIsAvailable(result.isAvailable);
 
-            if (takenUsernames.includes(val)) {
-                setIsAvailable(false);
-                setCheckMessage('Tên đăng nhập đã tồn tại');
+        if (!result.isAvailable) {
+            setCheckMessage(result.message);
+        } else {
+            // Check if it matches the auto-suggestion pattern
+            if (val === initialSuggestionRef.current) {
+                setCheckMessage('Tên đăng nhập được gợi ý. Bạn có thể đổi.');
             } else {
-                setIsAvailable(true);
-                // Check if it matches the auto-suggestion pattern
-                if (val === initialSuggestionRef.current) {
-                    setCheckMessage('Tên đăng nhập được gợi ý từ hệ thống. Bạn có thể thay đổi');
-                } else {
-                    setCheckMessage('Tên đăng nhập hợp lệ');
-                }
+                setCheckMessage(result.message);
             }
-        }, 800);
+        }
     };
 
-    const isValid = isAvailable === true && password.length >= 8;
+    const isValid = isAvailable === true && isPasswordValid;
 
     return (
         <div className="flex flex-col h-full animate-slide-in">
@@ -124,7 +133,7 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="Tạo mật khẩu"
-                            className="w-full bg-white text-black placeholder-gray-400 pl-4 pr-12 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none focus:ring-2 focus:ring-[#ff5722]/50 transition-all font-medium border-2 border-transparent"
+                            className={`w-full bg-white text-black placeholder-gray-400 pl-4 pr-12 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none focus:ring-2 focus:ring-[#ff5722]/50 transition-all font-medium border-2 border-transparent ${password.length > 0 && !isPasswordValid ? 'border-orange-200' : ''}`}
                         />
                         <button
                             type="button"
@@ -134,17 +143,23 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                             {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                         </button>
                     </div>
-                    {/* Password Strength/Validation */}
-                    <div className="mt-3">
-                        <span className={`text-[11px] font-medium transition-colors ${password.length >= 8 ? 'text-green-500' : 'text-gray-400'}`}>
-                            * Yêu cầu tối thiểu 8 ký tự
-                        </span>
+
+                    {/* Password Rules Feedback */}
+                    <div className="mt-3 space-y-1">
+                        <div className={`text-[11px] flex items-center gap-1.5 font-medium transition-colors ${password.length >= 8 ? 'text-green-600' : 'text-gray-400'}`}>
+                            {password.length >= 8 ? <CheckCircle2 className="w-3 h-3" /> : <div className="w-3 h-3 rounded-full border border-gray-300" />}
+                            <span>Tối thiểu 8 ký tự</span>
+                        </div>
+                        <div className={`text-[11px] flex items-center gap-1.5 font-medium transition-colors ${(/[a-zA-Z]/.test(password) && /[0-9]/.test(password)) ? 'text-green-600' : 'text-gray-400'}`}>
+                            {(/[a-zA-Z]/.test(password) && /[0-9]/.test(password)) ? <CheckCircle2 className="w-3 h-3" /> : <div className="w-3 h-3 rounded-full border border-gray-300" />}
+                            <span>Chứa cả chữ và số</span>
+                        </div>
                     </div>
                 </div>
 
             </div>
 
-            {/* Moved Button Down with mt-auto */}
+            {/* Submit Button */}
             <button
                 onClick={() => onNext({ username, password })}
                 disabled={!isValid}

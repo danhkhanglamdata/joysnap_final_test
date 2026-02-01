@@ -1,4 +1,5 @@
 import React, { useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ChevronLeft, Globe, Lock, Tag, ImageIcon, X, Play } from 'lucide-react';
 import { useCreateEvent } from '../../hooks/useCreateEvent';
 import MediaPickerSheet from '../Common/MediaPickerSheet';
@@ -17,6 +18,16 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
     const videoInputRef = useRef(null);
     const titleTextareaRef = useRef(null);
 
+    // Get Edit Data
+    const location = useLocation(); // Make sure to import useLocation if not already there, but file shows it imported React, useRef, useEffect. Need to check imports.
+    // Wait, CreateEvent snippet didn't show useLocation import. I need to add it.
+
+    // Actually, let's check imports first. File content (from earlier view) had:
+    // import React, { useRef, useEffect } from 'react';
+    // It DOES NOT have useLocation. I need to add it.
+
+    const editEvent = location?.state?.editEvent;
+
     // Use Custom Hook
     const {
         privacy, setPrivacy,
@@ -32,7 +43,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
         handleFileSelect,
         handleRemoveFile,
         handleSubmit
-    } = useCreateEvent(onEventCreated, onBack);
+    } = useCreateEvent(onEventCreated, onBack, editEvent);
 
     // ============ EFFECTS ============
 
@@ -111,7 +122,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                     <button onClick={onBack} className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
                         <ChevronLeft className="w-6 h-6 text-gray-900" />
                     </button>
-                    <h1 className="text-lg font-bold text-gray-900">Tạo Event</h1>
+                    <h1 className="text-lg font-bold text-gray-900">{editEvent ? 'Chỉnh sửa Event' : 'Tạo Event'}</h1>
                     <div className="w-10 h-10"></div>
                 </div>
             </div>
@@ -253,7 +264,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                     onClick={handleSubmit}
                     className={`w-full py-4 text-white font-bold text-lg rounded-2xl shadow-lg transition-all ${title.trim() ? 'bg-[#ff5722] hover:bg-[#f4511e]' : 'bg-gray-300'}`}
                 >
-                    Đăng
+                    {editEvent ? 'Lưu thay đổi' : 'Đăng'}
                 </button>
             </div>
 

@@ -7,13 +7,30 @@ import { generateVideoThumbnail, processImageFile } from '../utils/fileUtils';
  * useCreateEvent Hook
  * Handles logic for CreateEvent component
  */
-export const useCreateEvent = (onEventCreated, onBack) => {
+export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
     // ============ STATE ============
-    const [privacy, setPrivacy] = useState('public');
-    const [category, setCategory] = useState('');
-    const [title, setTitle] = useState('');
-    const [description, setDescription] = useState('');
-    const [selectedFiles, setSelectedFiles] = useState([]);
+    const [privacy, setPrivacy] = useState(initialData?.privacy || 'public');
+    const [category, setCategory] = useState(initialData?.category || '');
+    const [title, setTitle] = useState(initialData?.title || '');
+    const [description, setDescription] = useState(initialData?.description || '');
+    const [selectedFiles, setSelectedFiles] = useState(() => {
+        if (!initialData) return [];
+        // Flatten images/videos from initialData into selectedFiles format
+        const images = (initialData.images || []).map(url => ({
+            id: Math.random(),
+            type: 'image',
+            preview: url,
+            isExisting: true
+        }));
+        const videos = (initialData.videos || []).map(url => ({
+            id: Math.random(),
+            type: 'video',
+            preview: initialData.videoPreview || url, // Simplification
+            videoUrl: url,
+            isExisting: true
+        }));
+        return [...images, ...videos];
+    });
 
     // UI States
     const [showPrivacyDropdown, setShowPrivacyDropdown] = useState(false);
@@ -96,7 +113,7 @@ export const useCreateEvent = (onEventCreated, onBack) => {
     const handleRemoveFile = (fileId) => {
         setSelectedFiles(prev => {
             const fileToRemove = prev.find(f => f.id === fileId);
-            if (fileToRemove) {
+            if (fileToRemove && !fileToRemove.isExisting) {
                 URL.revokeObjectURL(fileToRemove.preview);
                 if (fileToRemove.videoUrl) URL.revokeObjectURL(fileToRemove.videoUrl);
             }
@@ -126,26 +143,28 @@ export const useCreateEvent = (onEventCreated, onBack) => {
         const backendResponse = {
             success: true,
             data: {
-                eventId: 'evt_' + Math.random().toString(36).substr(2, 9),
-                shortCode: generateShortCode(),
-                accessCode: privacy === 'private' ? generateAccessCode() : null,
-                qrUrl: `${window.location.origin}/join/${generateShortCode()}`
+                eventId: initialData ? initialData.id : 'evt_' + Math.random().toString(36).substr(2, 9),
+                shortCode: initialData ? initialData.shortCode : generateShortCode(),
+                accessCode: privacy === 'private' ? (initialData?.accessCode || generateAccessCode()) : null,
+                qrUrl: initialData ? initialData.qrUrl : `${window.location.origin}/join/${generateShortCode()}`
             }
         };
 
         const { data } = backendResponse;
         const eventData = {
+            ...initialData,
             title,
             description,
             privacy,
             category,
-            eventId: data.eventId,
+            id: data.eventId,
             shortCode: data.shortCode,
             accessCode: data.accessCode,
             qrUrl: data.qrUrl,
             images: selectedFiles.filter(f => f.type === 'image').map(f => f.preview),
-            videos: selectedFiles.filter(f => f.type === 'video').map(f => f.videoUrl),
-            createdAt: new Date().toISOString()
+            videos: selectedFiles.filter(f => f.type === 'video').map(f => f.videoUrl || f.preview), // Fallback
+            createdAt: initialData ? initialData.createdAt : new Date().toISOString(),
+            updatedAt: new Date().toISOString()
         };
 
         if (onEventCreated) {

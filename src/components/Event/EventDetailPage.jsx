@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share, Image as ImageIcon, FileVideo } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share, Image as ImageIcon, FileVideo, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from '../Common/TabBar';
 // import EventComments from './EventComments'; // Unused in this file
@@ -11,6 +11,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
     const [[page, direction], setPage] = useState([0, 0]);
     const [isExpanded, setIsExpanded] = useState(false);
     const [isTitleExpanded, setIsTitleExpanded] = useState(false);
+    const [showMenu, setShowMenu] = useState(false);
     // const carouselRef = useRef(null); // No longer needed for CSS scroll snap
 
     // Get images array (prioritize images array, fallback to single image)
@@ -44,6 +45,26 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
         exit: (direction) => ({ zIndex: 0, x: direction < 0 ? 300 : -300, opacity: 0 })
     };
 
+    const handleDeleteEvent = () => {
+        setShowMenu(false);
+        // Simulate API Delete
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-black/80 text-white px-4 py-2 rounded-full text-sm z-[100] animate-fade-in-up';
+        toast.innerText = 'Đã xóa sự kiện';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+
+        // Navigate Home
+        setTimeout(() => {
+            onHomeClick ? onHomeClick() : navigate('/home');
+        }, 500);
+    };
+
+    const handleEditEvent = () => {
+        setShowMenu(false);
+        navigate('/event/create', { state: { editEvent: event } });
+    };
+
 
     // Scroll to top when component mounts
     useEffect(() => {
@@ -71,7 +92,49 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                     <ChevronLeft className={`w-6 h-6 sm:w-7 sm:h-7 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
                 </button>
                 <h1 className={`text-base sm:text-lg font-bold ${hasImages ? 'text-white drop-shadow-lg' : 'text-gray-900'}`}>Event Details</h1>
-                <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
+
+                {/* 3-DOT MENU BUTTON */}
+                <div className="relative z-50">
+                    <button
+                        onClick={() => setShowMenu(!showMenu)}
+                        className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
+                    >
+                        <MoreHorizontal className={`w-6 h-6 sm:w-7 sm:h-7 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
+                    </button>
+
+                    {/* DROPDOWN MENU */}
+                    <AnimatePresence>
+                        {showMenu && (
+                            <>
+                                <div
+                                    className="fixed inset-0 z-40 bg-transparent"
+                                    onClick={() => setShowMenu(false)}
+                                />
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.9, y: 10 }}
+                                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                                    exit={{ opacity: 0, scale: 0.9, y: 10 }}
+                                    className="absolute right-0 top-full mt-2 w-40 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50 flex flex-col"
+                                >
+                                    <button
+                                        onClick={handleEditEvent}
+                                        className="px-4 py-3 text-left text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-2 border-b border-gray-50"
+                                    >
+                                        <Edit className="w-4 h-4" />
+                                        Chỉnh sửa
+                                    </button>
+                                    <button
+                                        onClick={handleDeleteEvent}
+                                        className="px-4 py-3 text-left text-sm font-medium text-red-600 hover:bg-red-50 flex items-center gap-2"
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                        Xóa Sự Kiện
+                                    </button>
+                                </motion.div>
+                            </>
+                        )}
+                    </AnimatePresence>
+                </div>
             </div>
 
             {/* Optimized CSS Scroll Snap Carousel */}

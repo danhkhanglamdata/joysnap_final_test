@@ -16,6 +16,7 @@ const ShareCommentPage = ({ onBack }) => {
     const location = useLocation();
     const eventData = location.state?.eventData || {};
     const isHost = location.state?.isHost;
+    const editComment = location.state?.editComment;
 
     // Use Custom Hook
     const {
@@ -33,7 +34,7 @@ const ShareCommentPage = ({ onBack }) => {
         handleGifSelect,
         handleRemoveMedia,
         handleSubmit
-    } = useShareComment(eventData, navigate, isHost);
+    } = useShareComment(eventData, navigate, isHost, editComment);
 
     // Refs
     const imageInputRef = useRef(null);
@@ -45,8 +46,8 @@ const ShareCommentPage = ({ onBack }) => {
             {/* Header */}
             <div className="sticky top-0 z-50 bg-white border-b border-gray-100 flex items-center justify-between px-4 py-3" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button onClick={() => navigate(-1)} className="text-gray-500 font-medium text-sm">Hủy</button>
-                <h1 className="font-bold text-gray-900">Chia sẻ cảm xúc</h1>
-                <button onClick={handleSubmit} className="text-[#ff5722] font-bold text-sm">Đăng</button>
+                <h1 className="font-bold text-gray-900">{editComment ? 'Chỉnh sửa chia sẻ' : 'Chia sẻ cảm xúc'}</h1>
+                <button onClick={handleSubmit} className="text-[#ff5722] font-bold text-sm">{editComment ? 'Lưu' : 'Đăng'}</button>
             </div>
 
             <div className="flex-1 overflow-y-auto py-2 flex flex-col gap-2">

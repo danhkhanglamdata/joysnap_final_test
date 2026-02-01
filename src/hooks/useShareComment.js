@@ -1,13 +1,19 @@
 import { useState, useEffect } from 'react';
 import { generateVideoThumbnail, flipImageFile, processImageFile } from '../utils/fileUtils';
 
-export const useShareComment = (eventData, navigate, isHost = false) => {
+export const useShareComment = (eventData, navigate, isHost = false, editComment = null) => {
     // ============ STATE ============
-    const [mode, setMode] = useState('profile');
-    const [visibility, setVisibility] = useState('public');
-    const [message, setMessage] = useState('');
+    const [mode, setMode] = useState(editComment?.user?.name === 'Người ẩn danh' ? 'anonymous' : 'profile');
+    const [visibility, setVisibility] = useState(editComment?.visibility || 'public');
+    const [message, setMessage] = useState(editComment?.content || '');
     const [error, setError] = useState('');
-    const [mediaFile, setMediaFile] = useState(null);
+    const [mediaFile, setMediaFile] = useState(editComment?.mediaUrl ? {
+        type: editComment.type.includes('gif') ? 'gif' : (editComment.type.includes('video') ? 'video' : 'image'),
+        preview: editComment.mediaUrl,
+        // Mocking file object mostly for preview, actual file content isn't recoverable from URL easily
+        // We assume user removes and re-uploads if they want to change media
+        isExisting: true
+    } : null);
     const [isFlipped, setIsFlipped] = useState(false);
 
     // UI States
@@ -19,6 +25,7 @@ export const useShareComment = (eventData, navigate, isHost = false) => {
      */
     useEffect(() => {
         return () => {
+            // Only revoke if it's a blob url (newly uploaded)
             if (mediaFile?.preview && mediaFile.preview.startsWith('blob:')) {
                 URL.revokeObjectURL(mediaFile.preview);
             }
@@ -79,7 +86,7 @@ export const useShareComment = (eventData, navigate, isHost = false) => {
     };
 
     const handleRemoveMedia = () => {
-        if (mediaFile?.preview && !mediaFile.type.includes('gif')) {
+        if (mediaFile?.preview && !mediaFile.type.includes('gif') && !mediaFile.isExisting) {
             URL.revokeObjectURL(mediaFile.preview);
         }
         setMediaFile(null);
@@ -95,7 +102,7 @@ export const useShareComment = (eventData, navigate, isHost = false) => {
         let finalMediaFile = mediaFile;
 
         // Process Flip (Image Only)
-        if (mediaFile && mediaFile.type === 'image' && isFlipped) {
+        if (mediaFile && mediaFile.type === 'image' && isFlipped && !mediaFile.isExisting) {
             try {
                 const flippedFile = await flipImageFile(mediaFile.file);
                 const newPreview = URL.createObjectURL(flippedFile);
@@ -110,10 +117,11 @@ export const useShareComment = (eventData, navigate, isHost = false) => {
             }
         }
 
-        const newComment = {
-            id: Date.now(),
+        const commentData = {
+            id: editComment ? editComment.id : Date.now(), // Keep ID if editing
             content: message,
-            type: finalMediaFile ? (finalMediaFile.type === 'video' ? 'video' : (finalMediaFile.type === 'gif' ? 'gif' : 'image')) : 'text',
+            type: finalMediaFile ? (finalMediaFile.type === 'video' ? 'video_text' : (finalMediaFile.type === 'gif' ? 'gif_text' : 'image_text')) : 'text',
+            // Simple type logic adjustments based on content presence could be improved but sufficient for mock
             mediaUrl: finalMediaFile ? finalMediaFile.preview : null,
             user: {
                 name: mode === 'anonymous' ? 'Người ẩn danh' : 'Tôi',
@@ -121,13 +129,21 @@ export const useShareComment = (eventData, navigate, isHost = false) => {
             },
             visibility,
             isMine: true,
-            timestamp: new Date().toISOString()
+            timestamp: editComment ? editComment.timestamp : new Date().toISOString()
         };
 
-        // IF HOST -> SKIP THANKS REVEAL
-        if (isHost) {
+        // Refine type if no text
+        if (!message && finalMediaFile) {
+            commentData.type = finalMediaFile.type === 'video' ? 'video' : (finalMediaFile.type === 'gif' ? 'gif' : 'image');
+        }
+
+        // IF HOST OR EDITING -> SKIP THANKS REVEAL
+        if (isHost || editComment) {
             navigate('/event/comments', {
-                state: { newComment, event: eventData },
+                state: {
+                    [editComment ? 'updatedComment' : 'newComment']: commentData,
+                    event: eventData
+                },
                 replace: true
             });
             return;

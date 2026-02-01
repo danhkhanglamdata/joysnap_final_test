@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
+import { validateEmailAvailability } from '../../services/mockAuthService';
 
 const StepEmail = ({ onNext }) => {
     const [email, setEmail] = useState('');
@@ -9,32 +10,29 @@ const StepEmail = ({ onNext }) => {
 
     // Debounced Check
     useEffect(() => {
+        // Reset state on typing
+        setIsValid(null);
+        setMessage('');
+
         const timer = setTimeout(() => {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (emailRegex.test(email)) {
+            if (email.length > 5) { // Basic length check before calling service
                 checkEmail(email);
-            } else {
-                setIsValid(null);
-                setMessage('');
             }
         }, 800);
 
         return () => clearTimeout(timer);
     }, [email]);
 
-    const checkEmail = (val) => {
+    const checkEmail = async (val) => {
         setIsChecking(true);
-        // Simulate API
-        setTimeout(() => {
-            setIsChecking(false);
-            if (val === 'registered@example.com') {
-                setIsValid(false);
-                setMessage('Email này đã được sử dụng');
-            } else {
-                setIsValid(true);
-                setMessage('Email hợp lệ');
-            }
-        }, 1000);
+        setIsValid(null);
+
+        // Call Mock Service
+        const result = await validateEmailAvailability(val);
+
+        setIsChecking(false);
+        setIsValid(result.isValid);
+        setMessage(result.message);
     };
 
     const handleComplete = () => {
