@@ -195,18 +195,7 @@ function App() {
                   Path: /event/:eventId
                   Receives event data from location.state
                 */}
-                        <Route
-                          path="/event/:eventId"
-                          element={
-                            <EventDetailPage
-                              event={location.state?.event}
-                              onBack={() => navigate(-1)} // Browser back
-                              onCreateEvent={() => navigate('/event/create')}
-                              onScanClick={() => navigate('/scan')}
-                              onHomeClick={() => navigate('/home')}
-                            />
-                          }
-                        />
+
 
                         {/* 
                   CREATE EVENT - Form to create new event
@@ -324,7 +313,7 @@ function App() {
                           element={
                             <EventDetailCompleted
                               event={location.state?.eventData}
-                              onBack={() => navigate('/home')}
+                              onBack={() => navigate(-1)}
                               onShowQR={() => navigate('/event/share', {
                                 state: { eventData: location.state?.eventData }
                               })}
@@ -474,6 +463,25 @@ function App() {
                         <Route
                           path="/comment/:commentId"
                           element={<CommentDetailScreen />}
+                        />
+
+                        {/* 
+                  EVENT DETAIL - View specific event
+                  Path: /event/:eventId
+                  Receives event data from location.state
+                  MOVED DOWN to avoid collision with /event/create, /event/comments etc.
+                */}
+                        <Route
+                          path="/event/:eventId"
+                          element={
+                            <EventDetailPage
+                              event={location.state?.event}
+                              onBack={() => navigate(-1)} // Browser back
+                              onCreateEvent={() => navigate('/event/create')}
+                              onScanClick={() => navigate('/scan')}
+                              onHomeClick={() => navigate('/home')}
+                            />
+                          }
                         />
 
                         {/* ============ GUEST ROUTES ============ */}

@@ -3,91 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Camera, Eye, EyeOff, Calendar, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../hooks/useAuth';
+import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 
 // ============ HELPER COMPONENTS ============
-const ITEM_HEIGHT = 40;
-const VISIBLE_ITEMS = 5;
-
-const WheelColumn = ({ items, selected, onSelect, label, loop = false }) => {
-    const containerRef = useRef(null);
-    const [isDragging, setIsDragging] = useState(false);
-
-    // Create a large list for looping effect
-    const loopedItems = loop
-        ? Array.from({ length: 40 }).flatMap(() => items) // Repeat 40 times -> enough for smooth infinite feel
-        : items;
-
-    // Calculate initial scroll position to start in the middle of the loop
-    const initialScrollRef = useRef(false);
-
-    useEffect(() => {
-        if (containerRef.current && !initialScrollRef.current) {
-            let targetIndex;
-
-            if (loop) {
-                // Find the instance of 'selected' closest to the middle of the huge list
-                const middleSet = 20; // roughly middle multiplier
-                const baseIndex = items.indexOf(selected);
-                targetIndex = (middleSet * items.length) + baseIndex;
-            } else {
-                targetIndex = items.indexOf(selected);
-            }
-
-            if (targetIndex !== -1) {
-                containerRef.current.scrollTop = targetIndex * ITEM_HEIGHT;
-                initialScrollRef.current = true;
-            }
-        }
-    }, []); // Run once on mount to set initial position
-
-    const handleScroll = (e) => {
-        if (webTimeout.current) clearTimeout(webTimeout.current);
-
-        // Calculate centered selection
-        const scrollTop = e.target.scrollTop;
-        const index = Math.round(scrollTop / ITEM_HEIGHT);
-
-        webTimeout.current = setTimeout(() => {
-            const actualItem = loopedItems[index]; // Even if index is large, this accesses the correct value
-            if (actualItem && actualItem !== selected) {
-                onSelect(actualItem);
-            }
-        }, 100);
-    };
-
-    const webTimeout = useRef(null);
-
-    return (
-        <div className="h-[200px] relative flex-1 overflow-hidden cursor-grab active:cursor-grabbing z-10 w-full">
-            <div
-                ref={containerRef}
-                onScroll={handleScroll}
-                className="absolute inset-0 overflow-y-auto snap-y snap-mandatory no-scrollbar z-20 py-[80px]" // 200px height / 2 = 100px center. Item 40px. 100 - 20 = 80px padding. Perfect Center.
-            >
-                {loopedItems.map((item, i) => (
-                    <div
-                        key={i}
-                        className="h-[40px] flex items-center justify-center snap-center w-full"
-                    >
-                        <span
-                            className={`transition-all duration-200 ${item === selected
-                                    ? 'text-gray-900 font-bold text-xl scale-110'
-                                    : 'text-gray-400 font-medium text-base'
-                                }`}
-                        >
-                            {label ? `${label} ${item}` : item}
-                        </span>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-};
-
-// ============ MAIN COMPONENT ============
 const EditProfileScreen = () => {
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { user } = useAuth(); // Keeping hook usage
 
     // Form State
     const [firstName, setFirstName] = useState('');
@@ -119,7 +40,7 @@ const EditProfileScreen = () => {
             setLastName(savedUser.lastName || 'Khang');
             setUsername(savedUser.username || 'khanghehe');
             setPassword(savedUser.password || 'password123');
-            setAvatar(savedUser.avatar || 'https://i.pravatar.cc/150?img=12');
+            setAvatar(savedUser.avatar || DEFAULT_AVATAR);
 
             // Parse DOB
             if (savedUser.dob) {

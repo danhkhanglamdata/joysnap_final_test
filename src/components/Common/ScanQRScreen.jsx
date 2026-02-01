@@ -224,9 +224,9 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
         try {
             // ============ HEIC/HEIF CONVERSION (iPhone Compatibility) ============
             const isHEIC = file.type === 'image/heic' ||
-                          file.type === 'image/heif' ||
-                          file.name.toLowerCase().endsWith('.heic') ||
-                          file.name.toLowerCase().endsWith('.heif');
+                file.type === 'image/heif' ||
+                file.name.toLowerCase().endsWith('.heic') ||
+                file.name.toLowerCase().endsWith('.heif');
 
             if (isHEIC) {
                 setIsConverting(true);
@@ -347,14 +347,14 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
                 <div className="w-full max-w-sm flex flex-col items-center">
 
                     {/* Instructions */}
-                    <div className="text-center mb-4">
+                    <div className="text-center mb-3">
                         <p className="text-gray-600 text-sm leading-relaxed">
                             Quét mã QR để tham gia sự kiện và chia sẻ khoảnh khắc cùng mọi người
                         </p>
                     </div>
 
                     {/* ============ CAMERA SCANNER - FULL SCREEN MODE ============ */}
-                    <div className="relative w-full mb-6" style={{ aspectRatio: '1/1', maxWidth: '500px' }}>
+                    <div className="relative w-full mb-4" style={{ aspectRatio: '1/1', maxWidth: '300px' }}>
                         {/* Scanner Component */}
                         <div className="absolute inset-0 rounded-3xl overflow-hidden bg-black">
                             <div id={qrCodeRegionId} className="w-full h-full"></div>
@@ -433,7 +433,7 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
                     </div>
 
                     {/* Divider */}
-                    <div className="w-full flex items-center gap-4 mb-6">
+                    <div className="w-full flex items-center gap-4 mb-3">
                         <div className="flex-1 h-px bg-gray-200"></div>
                         <span className="text-gray-400 text-xs font-medium">HOẶC</span>
                         <div className="flex-1 h-px bg-gray-200"></div>
@@ -443,15 +443,14 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
                     <button
                         onClick={() => fileInputRef.current?.click()}
                         disabled={isConverting}
-                        className={`w-full flex items-center justify-center gap-3 px-6 py-4 rounded-xl transition-all ${
-                            isConverting
-                                ? 'bg-gray-200 cursor-not-allowed'
-                                : 'bg-gray-100 hover:bg-gray-200 active:bg-gray-300 active:scale-98'
-                        }`}
+                        className={`w-full flex items-center justify-center gap-3 px-6 py-4 rounded-xl transition-all ${isConverting
+                            ? 'bg-gray-200 cursor-not-allowed'
+                            : 'bg-gray-100 hover:bg-gray-200 active:bg-gray-300 active:scale-98'
+                            }`}
                     >
                         <ImageIcon className="w-6 h-6 text-gray-700" strokeWidth={2} />
                         <span className="text-gray-700 text-base font-medium">
-                            {isConverting ? 'Đang xử lý...' : 'Chọn ảnh từ thư viện'}
+                            {isConverting ? 'Đang xử lý...' : 'Chọn ảnh QR từ thư viện'}
                         </span>
                     </button>
 
@@ -473,12 +472,7 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
                     )}
 
                     {/* ============ TIPS ============ */}
-                    <div className="w-full mt-6 bg-orange-50 border border-orange-100 px-4 py-3 rounded-xl">
-                        <p className="text-orange-800 text-xs leading-relaxed">
-                            💡 <span className="font-semibold">Mẹo:</span> Đảm bảo mã QR nằm trong khung và có đủ ánh sáng.
-                            {torchSupported && ' Bật đèn flash nếu thiếu sáng.'}
-                        </p>
-                    </div>
+
                 </div>
             </div>
 

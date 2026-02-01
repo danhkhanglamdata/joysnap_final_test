@@ -157,11 +157,11 @@ const ChangePasswordScreen = () => {
                         <input
                             type={showCurrent ? "text" : "password"}
                             value={currentPassword}
-                            onChange={(e) => setCurrentPassword(e.target.value)}
+                            onChange={(e) => setCurrentPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
                             placeholder="Nhập mật khẩu hiện tại"
                             className={`w-full bg-gray-50 text-gray-900 px-4 py-3.5 rounded-xl border focus:ring-1 outline-none transition-all font-medium ${debouncedErrors.current
-                                    ? 'border-red-500 focus:border-red-500 focus:ring-red-200 bg-red-50/50'
-                                    : 'border-gray-200 focus:border-[#ff5722] focus:ring-[#ff5722]'
+                                ? 'border-red-500 focus:border-red-500 focus:ring-red-200 bg-red-50/50'
+                                : 'border-gray-200 focus:border-[#ff5722] focus:ring-[#ff5722]'
                                 }`}
                         />
                         <button
@@ -193,11 +193,11 @@ const ChangePasswordScreen = () => {
                         <input
                             type={showNew ? "text" : "password"}
                             value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
+                            onChange={(e) => setNewPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
                             placeholder="Nhập mật khẩu mới"
                             className={`w-full bg-gray-50 text-gray-900 px-4 py-3.5 rounded-xl border focus:ring-1 outline-none transition-all font-medium ${debouncedErrors.new
-                                    ? 'border-red-500 focus:border-red-500 focus:ring-red-200 bg-red-50/50'
-                                    : 'border-gray-200 focus:border-[#ff5722] focus:ring-[#ff5722]'
+                                ? 'border-red-500 focus:border-red-500 focus:ring-red-200 bg-red-50/50'
+                                : 'border-gray-200 focus:border-[#ff5722] focus:ring-[#ff5722]'
                                 }`}
                         />
                         <button
@@ -235,11 +235,11 @@ const ChangePasswordScreen = () => {
                         <input
                             type={showConfirm ? "text" : "password"}
                             value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            onChange={(e) => setConfirmPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
                             placeholder="Nhập lại mật khẩu mới"
                             className={`w-full bg-gray-50 text-gray-900 px-4 py-3.5 rounded-xl border focus:ring-1 outline-none transition-all font-medium ${debouncedErrors.confirm
-                                    ? 'border-red-500 focus:border-red-500 focus:ring-red-200 bg-red-50/50'
-                                    : 'border-gray-200 focus:border-[#ff5722] focus:ring-[#ff5722]'
+                                ? 'border-red-500 focus:border-red-500 focus:ring-red-200 bg-red-50/50'
+                                : 'border-gray-200 focus:border-[#ff5722] focus:ring-[#ff5722]'
                                 }`}
                         />
                         <button

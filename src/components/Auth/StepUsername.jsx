@@ -114,7 +114,7 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                             type="text"
                             value={username}
                             onChange={(e) => {
-                                setUsername(e.target.value.toLowerCase().replace(/\s/g, ''));
+                                setUsername(e.target.value.replace(/[^\x00-\x7F]/g, "").toLowerCase().replace(/\s/g, ''));
                                 setIsAvailable(null);
                             }}
                             placeholder="Chọn tên đăng nhập"
@@ -145,7 +145,7 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                         <input
                             type={showPassword ? "text" : "password"}
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                            onChange={(e) => setPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
                             placeholder="Tạo mật khẩu"
                             className={`w-full bg-white text-gray-900 placeholder-gray-400 pl-4 pr-12 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none focus:ring-2 focus:ring-[#ff5722]/50 transition-all font-medium border-2 border-gray-100 ${password.length > 0 && !isPasswordValid ? 'border-orange-200' : ''}`}
                         />

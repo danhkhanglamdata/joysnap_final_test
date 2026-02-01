@@ -284,65 +284,67 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                 <div className={`px-4 pb-6 ${isFocused ? 'opacity-0 pointer-events-none h-0' : ''}`}>
                     <button
                         onClick={handleSubmit}
-                        className={`w-full py-4 text-white font-bold text-lg rounded-2xl shadow-lg transition-all ${title.trim() ? 'bg-[#ff5722] hover:bg-[#f4511e]' : 'bg-gray-300'}`}
+                        className={`w-full py-3.5 text-white font-bold text-lg rounded-full shadow-lg transition-all active:scale-[0.98] ${title.trim() ? 'bg-[#ff5722] hover:bg-[#f4511e] shadow-orange-500/25' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
                     >
                         {editEvent ? 'Lưu thay đổi' : 'Đăng'}
                     </button>
                 </div>
 
-                {/* Hidden Inputs */}
-
-                {/* Hidden Inputs */}
-                {/* Thư viện ảnh */}
-                <input
-                    ref={imageLibraryInputRef}
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={(e) => handleFileSelect(e, 'image')}
-                    className="hidden"
-                />
-                {/* Camera - User có thể chuyển front/back trong app camera native */}
-                <input
-                    ref={cameraInputRef}
-                    type="file"
-                    accept="image/*"
-                    capture
-                    onChange={(e) => handleFileSelect(e, 'image')}
-                    className="hidden"
-                />
-                {/* Video */}
-                <input
-                    ref={videoInputRef}
-                    type="file"
-                    accept="video/*"
-                    multiple
-                    onChange={(e) => handleFileSelect(e, 'video')}
-                    className="hidden"
-                />
-
-                {/* Shared Components */}
-                <MediaPickerSheet
-                    isOpen={showMediaSheet}
-                    onClose={() => setShowMediaSheet(false)}
-                    onSelectLibrary={() => { setShowMediaSheet(false); imageLibraryInputRef.current?.click(); }}
-                    onSelectCamera={() => { setShowMediaSheet(false); cameraInputRef.current?.click(); }}
-                    onSelectVideo={() => { setShowMediaSheet(false); videoInputRef.current?.click(); }}
-                />
-
-                {/* TabBar (Only when NOT focused) */}
-                {!isFocused && (
-                    <TabBar
-                        activeTab="create"
-                        onCreateEvent={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                        onHomeClick={onHomeClick}
-                        onScanClick={onScanClick}
-                        onProfileClick={() => window.location.href = '/profile'}
-                    />
-                )}
-
             </div>
-            );
+
+            {/* Hidden Inputs */}
+
+            {/* Hidden Inputs */}
+            {/* Thư viện ảnh */}
+            <input
+                ref={imageLibraryInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => handleFileSelect(e, 'image')}
+                className="hidden"
+            />
+            {/* Camera - User có thể chuyển front/back trong app camera native */}
+            <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture
+                onChange={(e) => handleFileSelect(e, 'image')}
+                className="hidden"
+            />
+            {/* Video */}
+            <input
+                ref={videoInputRef}
+                type="file"
+                accept="video/*"
+                multiple
+                onChange={(e) => handleFileSelect(e, 'video')}
+                className="hidden"
+            />
+
+            {/* Shared Components */}
+            <MediaPickerSheet
+                isOpen={showMediaSheet}
+                onClose={() => setShowMediaSheet(false)}
+                onSelectLibrary={() => { setShowMediaSheet(false); imageLibraryInputRef.current?.click(); }}
+                onSelectCamera={() => { setShowMediaSheet(false); cameraInputRef.current?.click(); }}
+                onSelectVideo={() => { setShowMediaSheet(false); videoInputRef.current?.click(); }}
+            />
+
+            {/* TabBar (Only when NOT focused) */}
+            {!isFocused && (
+                <TabBar
+                    activeTab="create"
+                    onCreateEvent={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                    onHomeClick={onHomeClick}
+                    onScanClick={onScanClick}
+                    onProfileClick={() => window.location.href = '/profile'}
+                />
+            )}
+
+        </div>
+    );
 };
 
-            export default CreateEvent;
+export default CreateEvent;

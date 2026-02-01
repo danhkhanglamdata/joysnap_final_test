@@ -3,10 +3,11 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Image as ImageIcon, FileVideo, Play, MessageCircle, Heart, MoreHorizontal, Lock, Trash2, Edit } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import CommentDetailView from '../Notification/CommentDetailView';
-import { AuthContext } from '../../contexts/AuthContext';
+import { AuthContext, DEFAULT_AVATAR } from '../../contexts/AuthContext';
 /**
  * MOCK DATA - Dữ liệu giả lập (Updated with Real Media)
  */
+
 const MOCK_COMMENTS = [
     {
         id: 1,
@@ -495,7 +496,7 @@ const EventComments = ({ onBack }) => {
             const newComment = {
                 ...location.state.newComment,
                 // Ensure ID is passed or safely fallback, though logic above guarantees ID
-                user: location.state.newComment.user || { name: 'You', avatar: 'https://i.pravatar.cc/150?img=99' },
+                user: location.state.newComment.user || { name: 'You', avatar: user?.avatar || DEFAULT_AVATAR },
                 userId: user?.id, // Attach user ID
                 isMine: true // Explicitly mark as mine
             };
@@ -610,19 +611,8 @@ const EventComments = ({ onBack }) => {
             <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 pb-3 sm:pb-4 shadow-sm" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button
                     onClick={() => {
-                        // Explicit Navigation Logic
-                        if (event?.id || event?.eventId) {
-                            const eventId = event.id || event.eventId;
-                            if (isGuest) {
-                                navigate(`/guest/event/${eventId}`, { state: { event } });
-                            } else {
-                                // For Host/User, go back to Event Detail
-                                navigate(`/event/${eventId}`, { state: { event } });
-                            }
-                        } else {
-                            // Fallback if no event data
-                            onBack ? onBack() : navigate(-1);
-                        }
+                        // Always use Back navigation to avoid history loops
+                        onBack ? onBack() : navigate(-1);
                     }}
                     className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-all shadow-lg"
                 >
@@ -660,7 +650,7 @@ const EventComments = ({ onBack }) => {
                     onClick={handleShareClick}
                 >
                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
-                        <img src="https://i.pravatar.cc/150?img=8" alt="User" className="w-full h-full object-cover" />
+                        <img src={user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
                     </div>
                     <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">
                         Hãy gửi lời chia sẻ!

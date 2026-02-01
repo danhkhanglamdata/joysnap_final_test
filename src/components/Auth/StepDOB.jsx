@@ -93,7 +93,15 @@ const StepDOB = ({ onNext, initialData }) => {
     const [month, setMonth] = useState(initial.m);
     const [year, setYear] = useState(initial.y);
 
-    // Dismiss keyboard on mount
+    // Track if user has interacted/selected (Initial load empty logic)
+    // If initialData exists (returning to step), we consider it selected
+    const [hasSelected, setHasSelected] = useState(!!initialData?.dob);
+
+    // Selection wrappers
+    const handleDaySelect = (val) => { setDay(val); setHasSelected(true); };
+    const handleMonthSelect = (val) => { setMonth(val); setHasSelected(true); };
+    const handleYearSelect = (val) => { setYear(val); setHasSelected(true); };
+
     // Dismiss keyboard on mount (Aggressive approach)
     useEffect(() => {
         // Force blur immediately
@@ -113,6 +121,11 @@ const StepDOB = ({ onNext, initialData }) => {
     }, []);
 
     const handleNext = () => {
+        // If not selected, maybe default to what's in state? 
+        // Or if we want to force selection, we could check !hasSelected.
+        // For now, assuming state values are valid defaults (1/1/2000) if user just clicks next,
+        // BUT visually we want them to see what they are submitting.
+        // User request was purely visual "initially empty".
         const formattedDOB = `${day}/${month}/${year}`;
         onNext({ dob: formattedDOB });
     };
@@ -123,8 +136,8 @@ const StepDOB = ({ onNext, initialData }) => {
                 <label className="block text-[11px] sm:text-xs font-bold text-gray-400 mb-1.5 sm:mb-2 ml-1 uppercase tracking-wider">Ngày Sinh</label>
 
                 {/* Read-Only Display Div (Replaces Input to ensure no keyboard) */}
-                <div className="w-full bg-white text-gray-900 px-4 py-3.5 rounded-xl text-lg outline-none border border-gray-200 font-medium cursor-default focus:border-[#ff5722]">
-                    {`ngày ${parseInt(day)} tháng ${month}, ${year}`}
+                <div className={`w-full px-4 py-3.5 rounded-xl text-lg outline-none border border-gray-200 font-medium cursor-default focus:border-[#ff5722] ${hasSelected ? 'text-gray-900' : 'text-gray-400'}`}>
+                    {hasSelected ? `ngày ${parseInt(day)} tháng ${month}, ${year}` : 'Chọn ngày sinh'}
                 </div>
 
 
@@ -138,11 +151,11 @@ const StepDOB = ({ onNext, initialData }) => {
                 <div className="absolute top-1/2 left-0 right-0 h-[40px] -mt-[20px] bg-gray-100/50 rounded-lg pointer-events-none z-0 mx-4" />
 
                 <div className="flex w-full z-10 px-4">
-                    <WheelColumn items={days} selected={day} onSelect={setDay} loop={true} />
+                    <WheelColumn items={days} selected={day} onSelect={handleDaySelect} loop={true} />
                     <div className="w-2"></div>
-                    <WheelColumn items={months} selected={month} onSelect={setMonth} label="tháng" loop={true} />
+                    <WheelColumn items={months} selected={month} onSelect={handleMonthSelect} label="tháng" loop={true} />
                     <div className="w-2"></div>
-                    <WheelColumn items={years} selected={year} onSelect={setYear} loop={false} />
+                    <WheelColumn items={years} selected={year} onSelect={handleYearSelect} loop={false} />
                 </div>
             </div>
 

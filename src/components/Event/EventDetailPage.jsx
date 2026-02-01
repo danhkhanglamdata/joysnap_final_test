@@ -1,12 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share, Image as ImageIcon, FileVideo, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from '../Common/TabBar';
 // import EventComments from './EventComments'; // Unused in this file
+import { AuthContext, DEFAULT_AVATAR } from '../../contexts/AuthContext';
 
 const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClick }) => {
     const navigate = useNavigate();
+    const { user } = useContext(AuthContext);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [[page, direction], setPage] = useState([0, 0]);
     const [isExpanded, setIsExpanded] = useState(false);
@@ -328,7 +330,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                         onClick={() => navigate('/event/share-comment', { state: { eventData: event } })}
                     >
                         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
-                            <img src="https://i.pravatar.cc/150?img=8" alt="User" className="w-full h-full object-cover" />
+                            <img src={user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
                         </div>
                         <span className="flex-1 text-left text-sm sm:text-base text-gray-600 font-medium">
                             Chia sẻ cảm xúc của bạn...

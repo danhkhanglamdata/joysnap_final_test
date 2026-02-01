@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, Eye, EyeOff, Mail, Lock, CheckCircle2, User, ArrowRight } from 'lucide-react';
+import { ChevronLeft, Eye, EyeOff, Mail, Lock, CheckCircle2, User, ArrowRight, Check } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 /**
@@ -21,6 +21,17 @@ const LoginScreen = () => {
     const [resetEmail, setResetEmail] = useState('');
     const [otp, setOtp] = useState(['', '', '', '', '', '']);
     const [timer, setTimer] = useState(30);
+
+    // Reset Password Form State
+    const [newResetPassword, setNewResetPassword] = useState('');
+    const [confirmResetPassword, setConfirmResetPassword] = useState('');
+    const [showResetPassword, setShowResetPassword] = useState(false);
+
+    // Debounced Error State for Reset Flow
+    const [debouncedErrors, setDebouncedErrors] = useState({
+        new: '',
+        confirm: ''
+    });
 
     // Form State
     const [identifier, setIdentifier] = useState(''); // Username or Email
@@ -70,9 +81,66 @@ const LoginScreen = () => {
         setIsLoading(true);
         setTimeout(() => {
             setIsLoading(false);
-            alert('Xác minh thành công! Mật khẩu mới đã được gửi đến email.');
+            // Go to Step 3 (Reset Password)
+            setResetStep(3);
+        }, 1500);
+    };
+
+    // --- VALIDATION EFFECTS (Ported from ChangePasswordScreen) ---
+    // New Password Validation
+    useEffect(() => {
+        if (!showForgotPassword || resetStep !== 3) return; // Only run in step 3
+
+        setDebouncedErrors(prev => ({ ...prev, new: '' }));
+        if (!newResetPassword) return;
+
+        const timer = setTimeout(() => {
+            if (newResetPassword.length < 8) {
+                setDebouncedErrors(prev => ({ ...prev, new: 'Mật khẩu phải có ít nhất 8 ký tự' }));
+            }
+        }, 800);
+
+        return () => clearTimeout(timer);
+    }, [newResetPassword, showForgotPassword, resetStep]);
+
+    // Confirm Password Validation
+    useEffect(() => {
+        if (!showForgotPassword || resetStep !== 3) return;
+
+        setDebouncedErrors(prev => ({ ...prev, confirm: '' }));
+        if (!confirmResetPassword) return;
+
+        const timer = setTimeout(() => {
+            if (newResetPassword !== confirmResetPassword) {
+                setDebouncedErrors(prev => ({ ...prev, confirm: 'Mật khẩu không khớp' }));
+            }
+        }, 800);
+
+        return () => clearTimeout(timer);
+    }, [confirmResetPassword, newResetPassword, showForgotPassword, resetStep]);
+
+
+    const handleResetPassword = () => {
+        // Instant check before submit
+        if (newResetPassword.length < 8) {
+            setDebouncedErrors(prev => ({ ...prev, new: 'Mật khẩu phải có ít nhất 8 ký tự' }));
+            return;
+        }
+        if (newResetPassword !== confirmResetPassword) {
+            setDebouncedErrors(prev => ({ ...prev, confirm: 'Mật khẩu không khớp' }));
+            return;
+        }
+
+        setIsLoading(true);
+        setTimeout(() => {
+            setIsLoading(false);
+            alert('Đổi mật khẩu thành công! Vui lòng đăng nhập lại.');
             setShowForgotPassword(false);
             setResetStep(1);
+            setResetEmail('');
+            setOtp(['', '', '', '', '', '']);
+            setNewResetPassword('');
+            setConfirmResetPassword('');
         }, 1500);
     };
 
@@ -101,6 +169,8 @@ const LoginScreen = () => {
 
     // --- RENDER ---
 
+    const isMatchNow = newResetPassword && newResetPassword === confirmResetPassword;
+
     // Forgot Password Modal/Overlay
     if (showForgotPassword) {
         return (
@@ -109,21 +179,23 @@ const LoginScreen = () => {
                     <ChevronLeft className="text-white" />
                 </button>
 
-                <h2 className="text-2xl font-bold mb-2">Quên mật khẩu?</h2>
+                <h2 className="text-2xl font-bold mb-2">
+                    {resetStep === 3 ? "Tạo mật khẩu mới" : "Quên mật khẩu?"}
+                </h2>
                 <p className="text-gray-400 mb-8 text-sm">
-                    {resetStep === 1
-                        ? "Nhập email của bạn để nhận mã xác minh."
-                        : `Mã xác minh đã được gửi đến ${resetEmail}`}
+                    {resetStep === 1 && "Nhập email của bạn để nhận mã xác minh."}
+                    {resetStep === 2 && `Mã xác minh đã được gửi đến ${resetEmail}`}
+                    {resetStep === 3 && "Vui lòng nhập mật khẩu mới cho tài khoản của bạn."}
                 </p>
 
-                {resetStep === 1 ? (
+                {resetStep === 1 && (
                     <div className="space-y-6 animate-fade-in">
                         <div>
                             <label className="text-xs font-bold text-gray-500 uppercase ml-1 mb-2 block">Email</label>
                             <input
                                 type="email"
                                 value={resetEmail}
-                                onChange={(e) => setResetEmail(e.target.value)}
+                                onChange={(e) => setResetEmail(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
                                 className="w-full bg-[#1c1c1e] text-white p-4 rounded-xl border border-white/10 focus:border-[#ff5722] outline-none transition-all"
                                 placeholder="name@example.com"
                             />
@@ -131,12 +203,14 @@ const LoginScreen = () => {
                         <button
                             onClick={handleSendResetEmail}
                             disabled={isLoading}
-                            className="w-full py-4 bg-[#ff5722] rounded-xl font-bold text-white shadow-lg shadow-orange-500/20 active:scale-95 transition-all"
+                            className="w-full py-4 bg-[#ff5722] rounded-full font-bold text-white shadow-lg shadow-orange-500/20 active:scale-95 transition-all"
                         >
                             {isLoading ? 'Đang gửi...' : 'Gửi mã xác minh'}
                         </button>
                     </div>
-                ) : (
+                )}
+
+                {resetStep === 2 && (
                     <div className="space-y-8 animate-fade-in">
                         <div className="flex justify-between gap-2">
                             {otp.map((data, index) => (
@@ -168,9 +242,70 @@ const LoginScreen = () => {
                         <button
                             onClick={handleVerifyOtp}
                             disabled={isLoading || otp.join('').length < 6}
-                            className={`w-full py-4 rounded-xl font-bold text-white shadow-lg transition-all ${otp.join('').length === 6 ? 'bg-[#ff5722] shadow-orange-500/20 active:scale-95' : 'bg-gray-700 text-gray-400'}`}
+                            className={`w-full py-4 rounded-full font-bold text-white shadow-lg transition-all ${otp.join('').length === 6 ? 'bg-[#ff5722] shadow-orange-500/20 active:scale-95' : 'bg-gray-700 text-gray-400'}`}
                         >
                             {isLoading ? 'Đang xử lý...' : 'Xác minh'}
+                        </button>
+                    </div>
+                )}
+
+                {resetStep === 3 && (
+                    <div className="space-y-6 animate-fade-in">
+                        {/* New Password */}
+                        <div>
+                            <label className="text-xs font-bold text-gray-500 uppercase ml-1 mb-2 block">Mật khẩu mới</label>
+                            <div className="relative">
+                                <input
+                                    type={showResetPassword ? "text" : "password"}
+                                    value={newResetPassword}
+                                    onChange={(e) => setNewResetPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
+                                    className={`w-full bg-[#1c1c1e] text-white p-4 rounded-xl border outline-none transition-all ${debouncedErrors.new
+                                        ? 'border-red-500 focus:border-red-500 bg-red-500/10'
+                                        : 'border-white/10 focus:border-[#ff5722]'
+                                        }`}
+                                    placeholder="Nhập mật khẩu mới"
+                                />
+                                <button
+                                    onClick={() => setShowResetPassword(!showResetPassword)}
+                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+                                >
+                                    {showResetPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                </button>
+                            </div>
+                            {debouncedErrors.new && (
+                                <p className="text-xs text-red-500 mt-1.5 ml-1 font-medium animate-fade-in">{debouncedErrors.new}</p>
+                            )}
+                        </div>
+
+                        {/* Confirm Password */}
+                        <div>
+                            <label className="text-xs font-bold text-gray-500 uppercase ml-1 mb-2 block">Xác nhận mật khẩu</label>
+                            <input
+                                type={showResetPassword ? "text" : "password"}
+                                value={confirmResetPassword}
+                                onChange={(e) => setConfirmResetPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
+                                className={`w-full bg-[#1c1c1e] text-white p-4 rounded-xl border outline-none transition-all ${debouncedErrors.confirm
+                                    ? 'border-red-500 focus:border-red-500 bg-red-500/10'
+                                    : 'border-white/10 focus:border-[#ff5722]'
+                                    }`}
+                                placeholder="Nhập lại mật khẩu mới"
+                            />
+                            {debouncedErrors.confirm ? (
+                                <p className="text-xs text-red-500 mt-1.5 ml-1 font-medium animate-fade-in">{debouncedErrors.confirm}</p>
+                            ) : (isMatchNow && confirmResetPassword.length > 0 && !debouncedErrors.confirm) ? (
+                                <div className="flex items-center gap-1.5 mt-1.5 ml-1 text-green-500 animate-fade-in">
+                                    <CheckCircle2 size={14} />
+                                    <p className="text-xs font-medium">Mật khẩu khớp</p>
+                                </div>
+                            ) : null}
+                        </div>
+
+                        <button
+                            onClick={handleResetPassword}
+                            disabled={isLoading}
+                            className="w-full py-4 bg-[#ff5722] rounded-full font-bold text-white shadow-lg shadow-orange-500/20 active:scale-95 transition-all mt-4"
+                        >
+                            {isLoading ? 'Đang lưu...' : 'Đổi mật khẩu'}
                         </button>
                     </div>
                 )}
@@ -210,7 +345,7 @@ const LoginScreen = () => {
                                 <input
                                     type="text"
                                     value={identifier}
-                                    onChange={(e) => setIdentifier(e.target.value)}
+                                    onChange={(e) => setIdentifier(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
                                     className="w-full bg-[#1c1c1e] text-white pl-12 pr-4 py-4 rounded-2xl border border-white/5 focus:border-[#ff5722] outline-none transition-all font-medium placeholder-gray-600"
                                     placeholder="Nhập username hoặc email"
                                 />
@@ -234,7 +369,7 @@ const LoginScreen = () => {
                                 <input
                                     type={showPassword ? "text" : "password"}
                                     value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
+                                    onChange={(e) => setPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
                                     className="w-full bg-[#1c1c1e] text-white pl-12 pr-12 py-4 rounded-2xl border border-white/5 focus:border-[#ff5722] outline-none transition-all font-medium placeholder-gray-600"
                                     placeholder="Nhập mật khẩu"
                                 />
@@ -246,34 +381,34 @@ const LoginScreen = () => {
                                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                                 </button>
                             </div>
+                            <div className="flex justify-end">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowForgotPassword(true)}
+                                    className="text-xs font-semibold text-[#ff5722] hover:text-[#f4511e] hover:underline transition-all"
+                                >
+                                    Quên mật khẩu?
+                                </button>
+                            </div>
                         </div>
-
-                        {/* Forgot Password Link */}
-                        <div className="flex justify-end">
-                            <button
-                                type="button"
-                                onClick={() => setShowForgotPassword(true)}
-                                className="text-sm text-[#ff5722] font-semibold hover:text-[#f4511e]"
-                            >
-                                Quên mật khẩu?
-                            </button>
-                        </div>
-
-                        {/* Error Message */}
-                        {error && (
-                            <p className="text-red-500 text-sm font-medium text-center bg-red-500/10 py-2 rounded-lg border border-red-500/20">{error}</p>
-                        )}
                     </div>
 
-                    {/* Login Button - Pushed to bottom */}
+                    <div className="flex-1"></div>
+
                     <button
                         type="submit"
-                        disabled={isLoading}
-                        className="mt-auto w-full py-4 bg-[#ff5722] hover:bg-[#d84315] active:scale-[0.98] rounded-2xl font-bold text-white text-lg shadow-lg shadow-orange-500/25 transition-all flex items-center justify-center gap-2 mb-2"
+                        className="w-full py-4 bg-[#ff5722] rounded-full font-bold text-white shadow-lg shadow-orange-500/20 active:scale-95 transition-all text-lg flex items-center justify-center gap-2"
                     >
-                        {isLoading ? <span className="animate-pulse">Đang đăng nhập...</span> : 'Đăng nhập'}
-                        {!isLoading && <ArrowRight size={20} />}
+                        {isLoading ? (
+                            <span>Đang xử lý...</span>
+                        ) : (
+                            <>
+                                <span>Đăng Nhập</span>
+                                <ArrowRight className="w-5 h-5" />
+                            </>
+                        )}
                     </button>
+
                 </form>
             </div>
         </div>
