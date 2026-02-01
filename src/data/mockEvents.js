@@ -237,5 +237,23 @@ export const mockEvents = [
         image: 'https://images.unsplash.com/photo-1512389142860-9c449e58a543?q=80&w=1080&h=1350&auto=format&fit=crop',
         author: 'Test Host',
         description: 'Sự kiện này dành cho việc kiểm thử tính năng khách mời.'
+    },
+    // Tiệc Sinh Nhật Bí Mật (Private Event Test Case)
+    {
+        id: 7,
+        date: '18',
+        month: 'Nov',
+        isNewMonth: false,
+        title: 'Tiệc Sinh Nhật Bí Mật',
+        shortCode: 'SECRET',
+        accessCode: '1234',
+        privacy: 'private',
+        images: [
+            'https://images.unsplash.com/photo-1513151233558-d860c5398176?q=80&w=1080&h=1350&auto=format&fit=crop'
+        ],
+        image: 'https://images.unsplash.com/photo-1513151233558-d860c5398176?q=80&w=1080&h=1350&auto=format&fit=crop',
+        author: 'Bestie',
+        active: false,
+        elementId: 'event-7'
     }
 ];
