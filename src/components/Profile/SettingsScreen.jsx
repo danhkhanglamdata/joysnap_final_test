@@ -57,13 +57,11 @@ const SettingsScreen = () => {
     };
 
     const handleTerms = () => {
-        // TODO: Navigate to terms of service screen
-        alert('Tính năng điều khoản dịch vụ đang được phát triển');
+        navigate('/settings/terms');
     };
 
     const handleUserPolicy = () => {
-        // TODO: Navigate to user policy screen
-        alert('Tính năng chính sách người dùng đang được phát triển');
+        navigate('/settings/policy');
     };
 
     const handleFeedback = () => {

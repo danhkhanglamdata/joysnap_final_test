@@ -39,6 +39,8 @@ const EventComments = React.lazy(() => import('./components/Event/EventComments'
 const CommentDetailScreen = React.lazy(() => import('./components/Notification/CommentDetailScreen'));
 const ChangePasswordScreen = React.lazy(() => import('./components/Profile/ChangePasswordScreen'));
 const ForgotPasswordScreen = React.lazy(() => import('./components/Profile/ForgotPasswordScreen'));
+const TermsOfService = React.lazy(() => import('./components/Profile/TermsOfService'));
+const UserPolicy = React.lazy(() => import('./components/Profile/UserPolicy'));
 
 // ============ GUEST COMPONENTS (Lazy Load) ============
 const JoinEventScreen = React.lazy(() => import('./components/Guest/JoinEventScreen'));
@@ -415,6 +417,22 @@ function App() {
                           element={
                             <AnimatedPage>
                               <ForgotPasswordScreen />
+                            </AnimatedPage>
+                          }
+                        />
+                        <Route
+                          path="/settings/terms"
+                          element={
+                            <AnimatedPage>
+                              <TermsOfService />
+                            </AnimatedPage>
+                          }
+                        />
+                        <Route
+                          path="/settings/policy"
+                          element={
+                            <AnimatedPage>
+                              <UserPolicy />
                             </AnimatedPage>
                           }
                         />

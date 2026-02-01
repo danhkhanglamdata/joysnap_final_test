@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bell, Image as ImageIcon, FileVideo } from 'lucide-react';
 import TabBar from '../Common/TabBar';
 import AuthRequiredModal from '../Auth/AuthRequiredModal';
-import LogoHeader from '../../assets/logo_header.png';
+import LogoHeaderFinal from '../../assets/logo_header_final.png';
 
 /**
  * GuestHomeScreen
@@ -29,8 +29,8 @@ const GuestHomeScreen = () => {
             {/* Header */}
             <div className="bg-white sticky top-0 z-40 px-4 sm:px-6 pb-3 sm:pb-4" style={{ paddingTop: 'max(1.5rem, calc(env(safe-area-inset-top) + 1.5rem))' }}>
                 <div className="flex justify-between items-center mb-4 sm:mb-6">
-                    <button onClick={() => window.location.reload()} className="focus:outline-none transition-transform active:scale-95 -ml-2">
-                        <img src={LogoHeader} alt="joySnap" className="h-14 sm:h-16 object-contain" />
+                    <button onClick={() => window.location.reload()} className="focus:outline-none transition-transform active:scale-95 -ml-1">
+                        <img src={LogoHeaderFinal} alt="joySnap" className="h-12 sm:h-14 object-contain" />
                     </button>
                     <div className="flex items-center gap-2 sm:gap-3">
                         <button
@@ -43,12 +43,7 @@ const GuestHomeScreen = () => {
                 </div>
 
                 {/* Greeting - Generic for Guest */}
-                <div className="mb-4 sm:mb-6">
-                    <h2 className="text-xl sm:text-2xl font-bold leading-tight text-gray-800">
-                        Hello! Guest <br />
-                        <span className="text-gray-500 text-base sm:text-xl">Have a Good Day. 👋</span>
-                    </h2>
-                </div>
+
 
                 {/* Create Post Input (Blocked) */}
                 <div className="flex items-center justify-between mb-2 mt-2">
