@@ -119,7 +119,7 @@ const NotificationScreen = ({ onHomeClick, onCreateEvent, onScanClick }) => {
                 className="sticky top-0 left-0 right-0 z-50 bg-white border-b border-gray-100"
                 style={{ paddingTop: 'env(safe-area-inset-top)' }}
             >
-                <div className="flex items-center justify-center px-4 py-3 relative">
+                <div className="flex items-center justify-center px-4 py-4 relative">
                     {/* Back button - Absolute left */}
                     <button
                         onClick={handleBack}

@@ -89,7 +89,7 @@ const EventCard = React.memo(({ event, onEventClick }) => {
 
                         <div className="flex items-center gap-2">
                             <button className="px-3 py-1.5 rounded-full bg-[#ff5722] text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-orange-500/30">
-                                <MessageCircle className="w-3.5 h-3.5" fill="currentColor" /> 3
+                                <MessageCircle className="w-3.5 h-3.5" fill="currentColor" /> {event.comments || 0}
                             </button>
                         </div>
                     </div>

@@ -128,7 +128,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                     <button onClick={onBack} className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
                         <ChevronLeft className="w-6 h-6 text-gray-900" />
                     </button>
-                    <h1 className="text-lg font-bold text-gray-900">{editEvent ? 'Chỉnh sửa Event' : 'Tạo Event'}</h1>
+                    <h1 className="text-base font-bold text-gray-900">{editEvent ? 'Chỉnh sửa Event' : 'Tạo Event'}</h1>
                     <div className="w-10 h-10"></div>
                 </div>
             </div>

@@ -93,7 +93,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                 >
                     <ChevronLeft className={`w-5 h-5 sm:w-6 sm:h-6 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
                 </button>
-                <h1 className={`text-lg sm:text-xl font-bold ${hasImages ? 'text-white drop-shadow-lg' : 'text-gray-900'}`}>Chi Tiết Sự Kiện</h1>
+                <h1 className={`text-base sm:text-lg font-bold ${hasImages ? 'text-white drop-shadow-lg' : 'text-gray-900'}`}>Chi Tiết Sự Kiện</h1>
 
                 {/* 3-DOT MENU BUTTON */}
                 <div className="relative z-50">

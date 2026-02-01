@@ -140,7 +140,7 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
                     >
                         <ChevronLeft className="w-6 h-6 text-gray-900" />
                     </button>
-                    <h1 className="text-lg font-bold text-gray-900">Chia Sẻ Event</h1>
+                    <h1 className="text-base font-bold text-gray-900">Chia Sẻ Event</h1>
                     <div className="w-10"></div>
                 </div>
             </div>

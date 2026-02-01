@@ -23,6 +23,7 @@ export const mockEvents = [
         author: 'Art Space HCM',
         active: false,
         elementId: 'evt-art',
+        comments: 15,
         description: 'Triển lãm quy tụ hơn 50 tác phẩm sơn dầu độc đáo từ các họa sĩ trẻ trên toàn quốc. Không gian trưng bày được thiết kế theo phong cách tối giản, tận dụng ánh sáng tự nhiên để làm nổi bật vẻ đẹp của từng bức tranh. Vé vào cửa miễn phí cho học sinh sinh viên.'
     },
     {
@@ -45,6 +46,7 @@ export const mockEvents = [
         author: 'Nhóm Bạn Thân',
         active: false,
         elementId: 'evt-xmas',
+        comments: 28,
         description: 'Một đêm Giáng sinh ấm cúng bên ánh lửa trại, thưởng thức BBQ nóng hổi và những giai điệu Acoustic nhẹ nhàng. Đừng quên mang theo quà để tham gia tiết mục đổi quà bí mật nhé! Dress code: Đỏ & Trắng.'
     },
 
@@ -69,6 +71,7 @@ export const mockEvents = [
         author: 'City News',
         active: false,
         elementId: 'evt-video-only',
+        comments: 42,
         description: 'Video quay lại khoảnh khắc bắn pháo hoa tuyệt đẹp tại bến Bạch Đằng. Góc quay flycam cực đỉnh bao quát toàn cảnh thành phố.'
     },
 
@@ -240,7 +243,7 @@ export const mockEvents = [
     },
     // Tiệc Sinh Nhật Bí Mật (Private Event Test Case)
     {
-        id: 7,
+        id: 11,
         date: '18',
         month: 'Thg 11',
         isNewMonth: false,
@@ -255,5 +258,25 @@ export const mockEvents = [
         author: 'Bestie',
         active: false,
         elementId: 'event-7'
+    },
+    // ============================================
+    // TEST CASE: TITLE ONLY + NO COMMENTS
+    // ============================================
+    {
+        id: 999,
+        date: '28',
+        month: 'Thg 02',
+        isNewMonth: false,
+        title: 'Thông báo: Cuộc họp Team hàng tuần - Thứ 2 lúc 9h sáng',
+        shortCode: 'MEET_999',
+        privacy: 'public',
+        images: [],
+        videos: [],
+        image: null,
+        author: 'Admin',
+        active: false,
+        elementId: 'evt-no-media-no-comments',
+        comments: 0,
+        description: 'Họp giao ban tuần đầu tiên của tháng 3. Mọi người chuẩn bị báo cáo tiến độ công việc. Meeting link sẽ được gửi qua email.'
     }
 ];

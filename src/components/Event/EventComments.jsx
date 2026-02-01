@@ -4,11 +4,10 @@ import { ChevronLeft, Image as ImageIcon, FileVideo, Play, MessageCircle, Heart,
 import { motion, AnimatePresence } from 'framer-motion';
 import CommentDetailView from '../Notification/CommentDetailView';
 import { AuthContext, DEFAULT_AVATAR } from '../../contexts/AuthContext';
-/**
- * MOCK DATA - Dữ liệu giả lập (Updated with Real Media)
- */
+import { getCommentsByEventId } from '../../data/mockComments';
 
-const MOCK_COMMENTS = [
+/**
+ * Component hiển thị từng thẻ Comment (Card)
     {
         id: 1,
         type: 'image_text',
@@ -475,11 +474,11 @@ const EventComments = ({ onBack }) => {
     const isGuestSession = localStorage.getItem('joysnap_is_guest') === 'true';
     const isGuest = isGuestSession && !isRealUser;
 
-    // State cho comment được chọn để xem chi tiết
-    const [selectedComment, setSelectedComment] = useState(null);
+    // Get event data from location state (passed from Detail Page)
+    const event = location.state?.event || {};
 
-    // State for comments list (starting with MOCK)
-    const [comments, setComments] = useState(MOCK_COMMENTS);
+    // State for comments list - Filter by eventId
+    const [comments, setComments] = useState(() => getCommentsByEventId(event.id || 0));
 
     // Updated Comment from Edit
     useEffect(() => {
@@ -542,8 +541,8 @@ const EventComments = ({ onBack }) => {
         return cols;
     }, [comments]); // Re-calc when comments change
 
-    // Get event data from location state (passed from Detail Page)
-    const event = location.state?.event || {};
+    // State cho comment được chọn để xem chi tiết
+    const [selectedComment, setSelectedComment] = useState(null);
 
     // Handler khi click vào 1 comment
     const [menuData, setMenuData] = useState(null); // { item, x, y }
@@ -605,7 +604,7 @@ const EventComments = ({ onBack }) => {
 
 
     return (
-        <div className="fixed inset-0 z-[60] bg-[#faf9f9] flex flex-col">
+        <div className="fixed inset-0 z-[60] bg-white flex flex-col">
 
             {/* HEADER */}
             <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 pb-4 sm:pb-6 shadow-sm" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
@@ -618,29 +617,42 @@ const EventComments = ({ onBack }) => {
                 >
                     <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-gray-900" />
                 </button>
-                <h1 className="text-base sm:text-lg font-bold text-gray-900">Lời Chia Sẻ ({MOCK_COMMENTS.length})</h1>
+                <h1 className="text-base sm:text-lg font-bold text-gray-900">Lời Chia Sẻ ({comments.length})</h1>
                 <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
             </div>
 
-            {/* BODY: MASONRY GRID 3 COLUMNS */}
+            {/* BODY: MASONRY GRID 3 COLUMNS or EMPTY STATE */}
             <div className="flex-1 overflow-y-auto px-1 py-4 no-scrollbar">
-                <div className="flex gap-1.5 items-start" style={{ alignItems: 'start' }}>
-                    {/* CỘT 1 */}
-                    <div className="flex-1 min-w-0 flex flex-col gap-2">
-                        {columns[0].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
+                {comments.length === 0 ? (
+                    /* EMPTY STATE */
+                    <div className="flex flex-col items-center justify-center h-full px-6">
+                        <MessageCircle className="w-16 h-16 text-gray-300 mb-4" />
+                        <p className="text-gray-400 text-base font-medium text-center">
+                            Hãy là người chia sẻ đầu tiên
+                        </p>
                     </div>
-                    {/* CỘT 2 */}
-                    <div className="flex-1 min-w-0 flex flex-col gap-2">
-                        {columns[1].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
-                    </div>
-                    {/* CỘT 3 */}
-                    <div className="flex-1 min-w-0 flex flex-col gap-2">
-                        {columns[2].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
-                    </div>
-                </div>
+                ) : (
+                    /* MASONRY GRID */
+                    <>
+                        <div className="flex gap-1.5 items-start" style={{ alignItems: 'start' }}>
+                            {/* CỘT 1 */}
+                            <div className="flex-1 min-w-0 flex flex-col gap-2">
+                                {columns[0].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
+                            </div>
+                            {/* CỘT 2 */}
+                            <div className="flex-1 min-w-0 flex flex-col gap-2">
+                                {columns[1].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
+                            </div>
+                            {/* CỘT 3 */}
+                            <div className="flex-1 min-w-0 flex flex-col gap-2">
+                                {columns[2].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
+                            </div>
+                        </div>
 
-                {/* Spacer dưới cùng để không bị che bởi FooterInput */}
-                <div className="h-28"></div>
+                        {/* Spacer dưới cùng để không bị che bởi FooterInput */}
+                        <div className="h-28"></div>
+                    </>
+                )}
             </div>
 
             {/* Share Emotion Section */}
@@ -673,10 +685,10 @@ const EventComments = ({ onBack }) => {
             {selectedComment && (
                 <CommentDetailView
                     item={selectedComment}
-                    allComments={MOCK_COMMENTS}
-                    currentIndex={MOCK_COMMENTS.findIndex(c => c.id === selectedComment.id)}
+                    allComments={comments}
+                    currentIndex={comments.findIndex(c => c.id === selectedComment.id)}
                     onClose={() => setSelectedComment(null)}
-                    onNavigate={(newIndex) => setSelectedComment(MOCK_COMMENTS[newIndex])}
+                    onNavigate={(newIndex) => setSelectedComment(comments[newIndex])}
                 />
             )}
 

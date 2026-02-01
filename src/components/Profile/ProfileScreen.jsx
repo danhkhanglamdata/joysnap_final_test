@@ -81,7 +81,7 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
                     >
                         <ChevronLeft className="w-6 h-6 text-gray-900" />
                     </button>
-                    <h1 className="text-lg font-bold text-gray-900">Trang Cá Nhân</h1>
+                    <h1 className="text-base font-bold text-gray-900">Trang Cá Nhân</h1>
                     <button
                         onClick={() => navigate('/settings')}
                         className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-all"
@@ -194,6 +194,7 @@ const MOCK_MY_EVENTS = [
         location: 'White Palace, TP.HCM',
         image: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop',
         participants: 156,
+        comments: 42,
         description: 'Ngày chung đôi của chúng mình. Rất mong sự hiện diện của các bạn!'
     },
     {
@@ -203,6 +204,7 @@ const MOCK_MY_EVENTS = [
         location: 'Joy Kids Center',
         image: 'https://images.unsplash.com/photo-1530103862676-de3c9da59af7?q=80&w=800&auto=format&fit=crop',
         participants: 42,
+        comments: 18,
         description: 'Tiệc ngọt ấm cúng mừng Bông tròn 3 tuổi. Có chú hề bong bóng nha!'
     },
     {
@@ -212,6 +214,7 @@ const MOCK_MY_EVENTS = [
         location: 'The Potter Studio',
         image: 'https://images.unsplash.com/photo-1565193566173-7a64c27876af?q=80&w=800&auto=format&fit=crop',
         participants: 18,
+        comments: 5,
         description: 'Trải nghiệm tự tay làm gốm và thưởng thức cafe thư giãn cuối tuần.'
     },
     {
@@ -221,6 +224,7 @@ const MOCK_MY_EVENTS = [
         location: 'Đà Lạt, Lâm Đồng',
         image: 'https://images.unsplash.com/photo-1626015091642-cb3c9cc9c943?q=80&w=800&auto=format&fit=crop',
         participants: 85,
+        comments: 27,
         description: 'Chuyến đi gắn kết tinh thần đồng đội. Săn mây, lử trại và BBQ.'
     },
     {
@@ -230,6 +234,7 @@ const MOCK_MY_EVENTS = [
         location: 'Trường THPT Chuyên',
         image: 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?q=80&w=800&auto=format&fit=crop',
         participants: 60,
+        comments: 35,
         description: '12 năm ra trường, chúng ta cùng nhau ôn lại kỷ niệm xưa.'
     },
     {
@@ -239,6 +244,7 @@ const MOCK_MY_EVENTS = [
         location: 'Sky Bar Rooftop',
         image: 'https://images.unsplash.com/photo-1514525253440-b393452e8d03?q=80&w=800&auto=format&fit=crop',
         participants: 120,
+        comments: 38,
         description: 'Thả mình vào những giai điệu nhẹ nhàng và ngắm nhìn thành phố về đêm.'
     },
     {
@@ -248,6 +254,7 @@ const MOCK_MY_EVENTS = [
         location: 'Bến Tre',
         image: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?q=80&w=800&auto=format&fit=crop',
         participants: 200,
+        comments: 50,
         description: 'Cùng chung tay xây dựng cầu đường và dạy học cho trẻ em nghèo.'
     },
     {
@@ -257,6 +264,7 @@ const MOCK_MY_EVENTS = [
         location: 'Đồng Nai',
         image: 'https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?q=80&w=800&auto=format&fit=crop',
         participants: 25,
+        comments: 8,
         description: 'Cuối tuần "đi trốn" khói bụi thành phố. Chèo SUP, nướng thịt.'
     },
     {
@@ -266,6 +274,7 @@ const MOCK_MY_EVENTS = [
         location: 'Q.1, TP.HCM',
         image: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=800&auto=format&fit=crop',
         participants: 300,
+        comments: 65,
         description: 'Khai trương quán cafe mới toanh. Giảm giá 50% cho 100 khách đầu tiên.'
     },
     {
@@ -275,6 +284,7 @@ const MOCK_MY_EVENTS = [
         location: 'Gem Center',
         image: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?q=80&w=800&auto=format&fit=crop',
         participants: 500,
+        comments: 88,
         description: 'Gala dinner tổng kết năm. Dresscode: Glamour & Gold.'
     }
 ];
@@ -286,51 +296,36 @@ const UserEventCard = ({ event, onClick }) => {
     return (
         <div
             onClick={onClick}
-            className="rounded-2xl overflow-hidden relative shadow-sm border border-gray-100 bg-white cursor-pointer hover:shadow-lg transition-all duration-300"
+            className="rounded-2xl sm:rounded-3xl overflow-hidden relative shadow-sm bg-[#1c1c1e] cursor-pointer hover:shadow-lg transition-shadow"
         >
             {/* Image Section - Height adjusted */}
             {hasImage && (
-                <div className="relative w-full h-[140px] overflow-hidden">
+                <div className="relative w-full h-[120px] overflow-hidden">
                     <img
                         src={displayImage}
                         alt={event.title}
-                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                        className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-
-                    {/* Date Badge Overlay */}
-                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-lg shadow-sm">
-                        <span className="text-xs font-bold text-gray-900">{event.date}</span>
-                    </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
                 </div>
             )}
 
-            {/* Info Section */}
-            <div className="px-4 py-3">
+            <div className="px-4 py-2.5">
                 {/* Title */}
-                <h3 className="font-bold text-gray-900 text-base leading-snug line-clamp-1 mb-1">
+                <h3 className="font-bold text-white text-base sm:text-lg leading-snug line-clamp-2 overflow-hidden mb-2.5">
                     {event.title}
                 </h3>
 
-                {/* Location */}
-                <p className="text-xs text-gray-500 mb-3 flex items-center gap-1">
-                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#ff5722]"></span>
-                    {event.location}
-                </p>
-
                 {/* Footer - Stats & Action */}
-                <div className="flex items-center justify-between border-t border-gray-50 pt-3">
-                    {/* Participants */}
-                    <div className="flex items-center gap-1.5 text-gray-500 text-xs bg-gray-50 px-2 py-1 rounded-md">
-                        <UsersIcon className="w-3.5 h-3.5" strokeWidth={2} />
-                        <span className="font-medium">{event.participants} người tham gia</span>
+                <div className="flex items-center justify-between">
+                    {/* Participants - Text only, no icon */}
+                    <div className="text-xs font-semibold text-gray-500">
+                        +{event.participants} người tham gia
                     </div>
 
-                    {/* Action Icon */}
-                    <button
-                        className="w-8 h-8 rounded-full bg-orange-50 text-[#ff5722] flex items-center justify-center hover:bg-[#ff5722] hover:text-white transition-all"
-                    >
-                        <MessageCircle className="w-4 h-4" />
+                    {/* Chat Button - Smaller with comment count */}
+                    <button className="px-3 py-1.5 rounded-full bg-[#ff5722] text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-orange-500/30 hover:bg-[#f4511e] transition-all">
+                        <MessageCircle className="w-3.5 h-3.5" fill="currentColor" /> {event.comments || 0}
                     </button>
                 </div>
             </div>

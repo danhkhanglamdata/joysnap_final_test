@@ -5,7 +5,80 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../hooks/useAuth';
 import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 
+// ============ CONSTANTS ============
+const ITEM_HEIGHT = 40;
+
 // ============ HELPER COMPONENTS ============
+const WheelColumn = ({ items, selected, onSelect, label, loop = false }) => {
+    const containerRef = useRef(null);
+    const initialScrollRef = useRef(false);
+    const webTimeout = useRef(null);
+
+    // Create a large list for looping effect
+    const loopedItems = loop
+        ? Array.from({ length: 40 }).flatMap(() => items)
+        : items;
+
+    useEffect(() => {
+        if (containerRef.current && !initialScrollRef.current) {
+            let targetIndex;
+
+            if (loop) {
+                const middleSet = 20;
+                const baseIndex = items.indexOf(selected);
+                targetIndex = (middleSet * items.length) + baseIndex;
+            } else {
+                targetIndex = items.indexOf(selected);
+            }
+
+            if (targetIndex !== -1) {
+                containerRef.current.scrollTop = targetIndex * ITEM_HEIGHT;
+                initialScrollRef.current = true;
+            }
+        }
+    }, []);
+
+    const handleScroll = (e) => {
+        if (webTimeout.current) clearTimeout(webTimeout.current);
+
+        const scrollTop = e.target.scrollTop;
+        const index = Math.round(scrollTop / ITEM_HEIGHT);
+
+        webTimeout.current = setTimeout(() => {
+            const actualItem = loopedItems[index];
+            if (actualItem && actualItem !== selected) {
+                onSelect(actualItem);
+            }
+        }, 100);
+    };
+
+    return (
+        <div className="h-[200px] relative flex-1 overflow-hidden cursor-grab active:cursor-grabbing z-10 w-full">
+            <div
+                ref={containerRef}
+                onScroll={handleScroll}
+                className="absolute inset-0 overflow-y-auto snap-y snap-mandatory no-scrollbar z-20 py-[80px]"
+            >
+                {loopedItems.map((item, i) => (
+                    <div
+                        key={i}
+                        className="h-[40px] flex items-center justify-center snap-center w-full"
+                    >
+                        <span
+                            className={`transition-all duration-200 ${item === selected
+                                ? 'text-gray-900 font-bold text-xl scale-110'
+                                : 'text-gray-400 font-medium text-base'
+                                }`}
+                        >
+                            {label ? `${label} ${item}` : item}
+                        </span>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
+
 const EditProfileScreen = () => {
     const navigate = useNavigate();
     const { user } = useAuth(); // Keeping hook usage
@@ -111,7 +184,7 @@ const EditProfileScreen = () => {
             `}</style>
 
             {/* HEADER */}
-            <div className="sticky top-0 z-50 bg-white border-b border-gray-100 flex items-center justify-between px-4 py-3" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
+            <div className="sticky top-0 z-50 bg-white border-b border-gray-100 flex items-center justify-between px-4 py-4" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button
                     onClick={() => navigate(-1)}
                     className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-all"
