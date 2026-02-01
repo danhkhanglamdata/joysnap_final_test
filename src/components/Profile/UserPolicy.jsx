@@ -22,98 +22,82 @@ const UserPolicy = () => {
             {/* Content */}
             <div className="px-5 py-6 space-y-6">
                 <div className="flex items-center justify-center mb-6">
-                    <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center text-blue-500">
+                    <div className="w-16 h-16 bg-orange-50 rounded-full flex items-center justify-center text-[#ff5722]">
                         <Shield size={32} />
                     </div>
                 </div>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-blue-800">1. Lắng nghe để thấu hiểu</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">1. Sự minh bạch trong thu thập dữ liệu</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Để mang đến cho bạn những trải nghiệm cá nhân hóa tuyệt vời nhất, JoySnap xin phép được ghi nhận một số thông tin khi bạn sử dụng:
+                        Tại JoySnap, chúng tôi đề cao sự minh bạch. Để đảm bảo trải nghiệm dịch vụ tốt nhất, chúng tôi chỉ thu thập những thông tin cần thiết và tối thiểu:
                     </p>
                     <ul className="text-gray-600 text-sm leading-relaxed mt-2 space-y-1 ml-4">
-                        <li>• <strong>Thông tin tài khoản:</strong> Họ tên, email, ảnh đại diện</li>
-                        <li>• <strong>Nội dung chia sẻ:</strong> Ảnh, video, tin nhắn, bình luận</li>
-                        <li>• <strong>Thông tin sự kiện:</strong> Tiêu đề, mô tả, cài đặt riêng tư</li>
-                        <li>• <strong>Dữ liệu phiên:</strong> Thông tin đăng nhập (lưu trên thiết bị)</li>
+                        <li>• <strong>Hồ sơ người dùng:</strong> Các thông tin cơ bản giúp định danh và kết nối bạn với sự kiện.</li>
+                        <li>• <strong>Nội dung số:</strong> Hình ảnh, video và những khoảnh khắc bạn chủ động chia sẻ.</li>
+                        <li>• <strong>Dữ liệu sự kiện:</strong> Thông tin chi tiết để tổ chức và quản lý sự kiện hiệu quả.</li>
                     </ul>
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-blue-800">2. Nâng tầm trải nghiệm</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">2. Trách nhiệm trong sử dụng thông tin</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Những nội dung bạn chia sẻ hay những sự kiện bạn quan tâm là nguồn cảm hứng để JoySnap không ngừng hoàn thiện.
+                        Mọi thông tin bạn cung cấp đều được chúng tôi trân trọng và sử dụng với tinh thần trách nhiệm cao nhất, nhằm mục đích:
+                    </p>
+                    <ul className="text-gray-600 text-sm leading-relaxed mt-2 space-y-1 ml-4">
+                        <li>• <strong>Kết nối cộng đồng:</strong> Hiển thị khoảnh khắc đến đúng những người tham gia sự kiện của bạn.</li>
+                        <li>• <strong>Duy trì dịch vụ:</strong> Đảm bảo hệ thống vận hành ổn định và liên tục.</li>
+                        <li>• <strong>Nâng cao trải nghiệm:</strong> Cải tiến tính năng dựa trên nhu cầu thực tế của người dùng.</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">3. Cam kết bảo mật tuyệt đối</h2>
+                    <p className="text-gray-600 text-sm leading-relaxed text-justify">
+                        Bảo vệ dữ liệu cá nhân của khách hàng là tôn chỉ hoạt động của JoySnap. Chúng tôi hiểu rằng sự an tâm của bạn là vô giá.
                         <br /><br />
-                        Chúng tôi sử dụng thông tin để:
-                    </p>
-                    <ul className="text-gray-600 text-sm leading-relaxed mt-2 space-y-1 ml-4">
-                        <li>• Hiển thị nội dung bạn chia sẻ cho người tham gia sự kiện</li>
-                        <li>• Duy trì phiên đăng nhập của bạn</li>
-                        <li>• Cải thiện và phát triển tính năng mới</li>
-                        <li>• Gửi thông báo về hoạt động trong sự kiện</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h2 className="text-lg font-bold mb-3 text-blue-800">3. Chia sẻ trong sự tin cậy</h2>
-                    <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Chúng tôi hiểu rằng niềm tin là nền tảng của mọi mối quan hệ. Tại JoySnap, thông tin của bạn được bảo vệ với tiêu chuẩn cao nhất.
+                        <strong className="text-gray-800">Chúng tôi cam kết tuyệt đối không thương mại hóa dữ liệu người dùng dưới bất kỳ hình thức nào.</strong>
                         <br /><br />
-                        <strong className="text-blue-700">Chúng tôi cam kết KHÔNG bán thông tin cá nhân của bạn.</strong>
-                        <br /><br />
-                        Thông tin chỉ được chia sẻ trong các trường hợp:
+                        Thông tin của bạn được lưu trữ an toàn và chỉ được chia sẻ trong những trường hợp thực sự cần thiết để vận hành dịch vụ (như hiển thị ảnh trong sự kiện bạn tham gia) hoặc theo quy định của pháp luật hiện hành.
                     </p>
-                    <ul className="text-gray-600 text-sm leading-relaxed mt-2 space-y-1 ml-4">
-                        <li>• <strong>Trong sự kiện:</strong> Nội dung hiển thị cho người tham gia (tùy cài đặt của bạn)</li>
-                        <li>• <strong>Dịch vụ GIF:</strong> Khi bạn chọn GIF từ Giphy</li>
-                        <li>• <strong>Yêu cầu pháp luật:</strong> Khi có yêu cầu từ cơ quan có thẩm quyền</li>
-                    </ul>
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-blue-800">4. Lá chắn bảo vệ an toàn</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">4. Tiêu chuẩn an toàn khắt khe</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Đội ngũ kỹ thuật của JoySnap luôn túc trực để xây dựng và củng cố các lớp bảo mật vững chắc:
+                        Hệ thống JoySnap được xây dựng dựa trên các tiêu chuẩn bảo mật tiên tiến nhất. Đội ngũ kỹ thuật của chúng tôi làm việc không ngừng nghỉ để thiết lập những hàng rào bảo vệ vững chắc:
                     </p>
                     <ul className="text-gray-600 text-sm leading-relaxed mt-2 space-y-1 ml-4">
-                        <li>• Mã hóa dữ liệu truyền tải (HTTPS)</li>
-                        <li>• Mật khẩu được băm an toàn</li>
-                        <li>• Dữ liệu phiên lưu cục bộ trên thiết bị của bạn</li>
+                        <li>• Mã hóa toàn trình dữ liệu truyền tải (HTTPS).</li>
+                        <li>• Lưu trữ mật khẩu an toàn với thuật toán mã hóa hiện đại.</li>
+                        <li>• Giám sát hệ thống liên tục để ngăn chặn mọi rủi ro tiềm ẩn.</li>
                     </ul>
-                    <p className="text-gray-600 text-sm leading-relaxed mt-2 text-justify">
-                        An toàn thông tin của bạn là ưu tiên hàng đầu, để bạn có thể an tâm tận hưởng trọn vẹn niềm vui chia sẻ.
-                    </p>
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-blue-800">5. Quyền tự quyết của bạn</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">5. Tôn trọng quyền làm chủ</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Tại JoySnap, bạn là người làm chủ. Bạn hoàn toàn có quyền:
+                        Tại JoySnap, bạn là người sở hữu duy nhất đối với dữ liệu của mình. Chúng tôi tôn trọng tuyệt đối quyền kiểm soát của bạn:
                     </p>
                     <ul className="text-gray-600 text-sm leading-relaxed mt-2 space-y-1 ml-4">
-                        <li>• <strong>Xem & chỉnh sửa:</strong> Cập nhật thông tin hồ sơ bất kỳ lúc nào</li>
-                        <li>• <strong>Xóa nội dung:</strong> Gỡ bỏ ảnh, video, bình luận đã đăng</li>
-                        <li>• <strong>Ẩn danh:</strong> Chọn chế độ ẩn danh khi chia sẻ</li>
-                        <li>• <strong>Xóa tài khoản:</strong> Liên hệ chúng tôi để yêu cầu xóa</li>
+                        <li>• Bạn có quyền truy cập, chỉnh sửa hoặc xóa thông tin cá nhân bất cứ lúc nào.</li>
+                        <li>• Bạn có toàn quyền quyết định ai có thể xem nội dung mình chia sẻ.</li>
+                        <li>• Chúng tôi luôn sẵn sàng hỗ trợ bạn thực hiện các quyền này một cách nhanh chóng và thuận tiện nhất.</li>
                     </ul>
-                    <p className="text-gray-600 text-sm leading-relaxed mt-2 text-justify">
-                        Chúng tôi luôn tôn trọng mọi quyết định của bạn và sẵn sàng hỗ trợ khi bạn cần.
-                    </p>
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-blue-800">6. Độ tuổi sử dụng</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">6. Độ tuổi sử dụng</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         JoySnap dành cho người dùng từ 13 tuổi trở lên. Nếu bạn là phụ huynh và phát hiện con mình sử dụng dịch vụ mà chưa đủ tuổi, vui lòng liên hệ với chúng tôi.
                     </p>
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-blue-800">7. Liên hệ</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">7. Liên hệ</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Nếu có bất kỳ câu hỏi nào về quyền riêng tư, đừng ngần ngại liên hệ với chúng tôi qua email:
-                        <span className="text-blue-600 font-medium"> support@joysnap.app</span>
+                        <span className="text-[#ff5722] font-medium"> support@joysnap.app</span>
                     </p>
                 </section>
 

@@ -76,7 +76,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
     if (!event) {
         return (
             <div className="min-h-screen bg-white flex items-center justify-center">
-                <p className="text-gray-500">Event not found</p>
+                <p className="text-gray-500">Không tìm thấy sự kiện</p>
             </div>
         );
     }
@@ -89,19 +89,19 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
             <div className={`${hasImages ? 'absolute' : 'sticky'} top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 pb-4 sm:pb-6 ${hasImages ? '' : 'bg-white border-b border-gray-100'}`} style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button
                     onClick={onBack}
-                    className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
+                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
                 >
-                    <ChevronLeft className={`w-6 h-6 sm:w-7 sm:h-7 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
+                    <ChevronLeft className={`w-5 h-5 sm:w-6 sm:h-6 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
                 </button>
-                <h1 className={`text-base sm:text-lg font-bold ${hasImages ? 'text-white drop-shadow-lg' : 'text-gray-900'}`}>Event Details</h1>
+                <h1 className={`text-lg sm:text-xl font-bold ${hasImages ? 'text-white drop-shadow-lg' : 'text-gray-900'}`}>Chi Tiết Sự Kiện</h1>
 
                 {/* 3-DOT MENU BUTTON */}
                 <div className="relative z-50">
                     <button
                         onClick={() => setShowMenu(!showMenu)}
-                        className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
+                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
                     >
-                        <MoreHorizontal className={`w-6 h-6 sm:w-7 sm:h-7 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
+                        <MoreHorizontal className={`w-5 h-5 sm:w-6 sm:h-6 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
                     </button>
 
                     {/* DROPDOWN MENU */}
@@ -303,7 +303,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                         {/* Privacy & Category */}
                         <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
                             <Globe className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
-                            <span className="text-gray-900 font-medium">Public</span>
+                            <span className="text-gray-900 font-medium">Công Khai</span>
                             <span className="text-gray-300">•</span>
                             <MapPin className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">Du lịch</span>

@@ -28,95 +28,84 @@ const TermsOfService = () => {
                 </div>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">1. Chào mừng đến với JoySnap</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">1. Chào mừng bạn đến với ngôi nhà chung JoySnap</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Cảm ơn bạn đã lựa chọn JoySnap làm nơi lưu giữ và chia sẻ những khoảnh khắc quý giá.
-                        Mục tiêu của chúng tôi là xây dựng một không gian kỹ thuật số ấm áp, nơi mọi kỷ niệm đều được trân trọng.
+                        Chúng tôi rất vinh dự khi được bạn tin chọn là nơi lưu giữ những khoảnh khắc quý giá trong cuộc sống. Mục tiêu của JoySnap là kiến tạo một không gian số ấm áp, nơi mọi kỷ niệm đều được nâng niu và trân trọng.
                         <br /><br />
-                        Bằng việc sử dụng JoySnap, bạn đồng ý với các điều khoản dưới đây. Nếu chưa đồng ý, bạn vui lòng không sử dụng dịch vụ nhé.
+                        Khi sử dụng dịch vụ của chúng tôi, đồng nghĩa với việc bạn đã thấu hiểu và đồng hành cùng các nguyên tắc dưới đây để cùng xây dựng một cộng đồng văn minh.
                     </p>
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">2. JoySnap mang đến cho bạn</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">2. Giá trị chúng tôi mang lại</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        JoySnap là nền tảng chia sẻ khoảnh khắc sự kiện, giúp bạn:
+                        JoySnap cung cấp nền tảng công nghệ giúp kết nối và sẻ chia cảm xúc thông qua các tính năng ưu việt:
                     </p>
                     <ul className="text-gray-600 text-sm leading-relaxed mt-2 space-y-1 ml-4">
-                        <li>• Tạo sự kiện và mời bạn bè qua mã QR hoặc link</li>
-                        <li>• Chia sẻ ảnh, video, GIF vào dòng thời gian chung</li>
-                        <li>• Gửi thiệp cảm ơn đến người tham gia</li>
-                        <li>• Tham gia sự kiện với tư cách khách (không cần đăng ký)</li>
+                        <li>• <strong>Kiến tạo sự kiện:</strong> Dễ dàng tổ chức và mời bạn bè tham gia chỉ với một thao tác quét QR.</li>
+                        <li>• <strong>Lưu giữ khoảnh khắc:</strong> Chia sẻ hình ảnh, video chất lượng cao vào dòng thời gian chung.</li>
+                        <li>• <strong>Trao gửi yêu thương:</strong> Gửi gắm những lời cảm ơn chân thành qua thiệp điện tử tinh tế.</li>
+                        <li>• <strong>Kết nối không giới hạn:</strong> Tham gia sự kiện nhanh chóng, thuận tiện mà không cần thủ tục rườm rà.</li>
                     </ul>
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">3. Quyền làm chủ kỷ niệm</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">3. Quyền sở hữu và Bảo vệ tác quyền</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Tại JoySnap, chúng tôi tin rằng mỗi bức ảnh, mỗi dòng chia sẻ đều là tài sản tinh thần vô giá của bạn.
+                        Tại JoySnap, mỗi bức ảnh và dòng chữ bạn chia sẻ đều là tài sản trí tuệ và tinh thần của riêng bạn.
                         <br /><br />
-                        Bạn nắm giữ toàn quyền sở hữu đối với mọi nội dung mình tạo ra. JoySnap chỉ đóng vai trò là "chiếc hộp lưu trữ" giúp bạn gìn giữ những khoảnh khắc đó an toàn và chia sẻ chúng đến đúng những người bạn mời vào sự kiện.
+                        Chúng tôi khẳng định bạn nắm giữ toàn quyền sở hữu đối với nội dung mình tạo ra. JoySnap chỉ đóng vai trò là "chiếc rương bảo mật" giúp lưu trữ an toàn và truyền tải trọn vẹn những cảm xúc đó đến đúng những người bạn yêu thương.
                     </p>
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">4. Văn hóa cộng đồng</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">4. Chuẩn mực cộng đồng</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Để JoySnap luôn là một nơi đáng mến, chúng tôi khuyến khích sự tương tác dựa trên sự tử tế và chân thành.
+                        Để duy trì một môi trường tích cực và văn minh, chúng tôi khuyến khích sự tương tác dựa trên sự tử tế và tôn trọng lẫn nhau.
                         <br /><br />
-                        Vui lòng không chia sẻ những nội dung:
+                        Chúng tôi xin phép từ chối lưu trữ những nội dung:
                     </p>
                     <ul className="text-gray-600 text-sm leading-relaxed mt-2 space-y-1 ml-4">
-                        <li>• Vi phạm pháp luật hoặc quyền của người khác</li>
-                        <li>• Khiêu dâm, bạo lực hoặc gây tổn thương</li>
-                        <li>• Quấy rối, đe dọa hoặc phân biệt đối xử</li>
-                        <li>• Spam, lừa đảo hoặc thông tin sai lệch</li>
-                    </ul>
-                    <p className="text-gray-600 text-sm leading-relaxed mt-2 text-justify">
-                        Chúng tôi có quyền gỡ bỏ nội dung vi phạm để bảo vệ cộng đồng.
-                    </p>
-                </section>
-
-                <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">5. Quyền riêng tư trong sự kiện</h2>
-                    <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Bạn hoàn toàn kiểm soát ai có thể thấy nội dung của mình:
-                    </p>
-                    <ul className="text-gray-600 text-sm leading-relaxed mt-2 space-y-1 ml-4">
-                        <li>• <strong>Sự kiện công khai:</strong> Ai có link/QR đều tham gia được</li>
-                        <li>• <strong>Sự kiện riêng tư:</strong> Cần mã truy cập để tham gia</li>
-                        <li>• <strong>Ẩn danh:</strong> Chia sẻ mà không hiển thị tên của bạn</li>
-                        <li>• <strong>Chỉ host thấy:</strong> Chỉ người tổ chức mới thấy nội dung</li>
+                        <li>• Vi phạm pháp luật hoặc xâm phạm quyền lợi của người khác.</li>
+                        <li>• Mang tính chất đả kích, thù địch hoặc gây tổn thương.</li>
+                        <li>• Chứa thông tin sai lệch, lừa đảo hoặc vi phạm thuần phong mỹ tục.</li>
                     </ul>
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">6. Trách nhiệm tài khoản</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">5. Tôn trọng quyền riêng tư</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Tài khoản JoySnap là chìa khóa dẫn vào thế giới kỷ niệm của riêng bạn. Hãy giữ gìn chiếc chìa khóa này cẩn thận.
+                        Bạn có toàn quyền kiểm soát không gian riêng tư của mình thông qua các chế độ linh hoạt:
+                    </p>
+                    <ul className="text-gray-600 text-sm leading-relaxed mt-2 space-y-1 ml-4">
+                        <li>• <strong>Sự kiện Công khai:</strong> Mở rộng kết nối đến cộng đồng.</li>
+                        <li>• <strong>Sự kiện Riêng tư:</strong> Bảo mật tuyệt đối với mã truy cập riêng.</li>
+                        <li>• <strong>Chế độ Ẩn danh:</strong> Tự do chia sẻ cảm xúc một cách kín đáo.</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">6. Bảo mật tài khoản</h2>
+                    <p className="text-gray-600 text-sm leading-relaxed text-justify">
+                        Tài khoản JoySnap là chìa khóa định danh của bạn trong thế giới số. Chúng tôi khuyến nghị bạn bảo quản thông tin đăng nhập cẩn thận.
                         <br /><br />
-                        Nếu bạn nhận thấy bất kỳ dấu hiệu bất thường nào, hãy cho chúng tôi biết ngay để được hỗ trợ kịp thời.
+                        Đội ngũ hỗ trợ của chúng tôi luôn túc trực để trợ giúp bạn ngay lập tức khi phát hiện bất kỳ dấu hiệu bất thường nào.
                     </p>
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">7. Giới hạn trách nhiệm</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">7. Cam kết chất lượng</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        JoySnap luôn nỗ lực mang đến trải nghiệm tốt nhất, nhưng dịch vụ được cung cấp "nguyên trạng".
-                        Đôi khi có thể xảy ra gián đoạn do bảo trì hoặc lỗi kỹ thuật.
-                        <br /><br />
-                        Chúng tôi khuyến khích bạn lưu trữ thêm những nội dung quan trọng ở nơi khác để an tâm hơn.
+                        Chúng tôi nỗ lực không ngừng để mang đến trải nghiệm dịch vụ ổn định và mượt mà nhất.
+                        Tuy nhiên, trong quá trình vận hành kỹ thuật đôi khi khó tránh khỏi những gián đoạn khách quan, chúng tôi mong nhận được sự thấu hiểu từ phía bạn.
                     </p>
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">8. Cải thiện không ngừng</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">8. Đồng hành và Phát triển</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        JoySnap luôn nỗ lực từng ngày để mang đến trải nghiệm mượt mà nhất.
-                        Đôi khi, những cập nhật mới có thể thay đổi nhỏ trong cách thức hoạt động,
-                        nhưng mọi sự thay đổi đều hướng đến mục đích duy nhất: Phục vụ bạn tốt hơn mỗi ngày.
-                        <br /><br />
-                        Nếu có thay đổi quan trọng, chúng tôi sẽ thông báo cho bạn.
+                        JoySnap luôn lắng nghe và đổi mới mỗi ngày để phục vụ bạn tốt hơn.
+                        Mọi sự thay đổi về chính sách hay tính năng đều hướng đến mục tiêu duy nhất: Tối ưu hóa trải nghiệm của người dùng.
                     </p>
                 </section>
 

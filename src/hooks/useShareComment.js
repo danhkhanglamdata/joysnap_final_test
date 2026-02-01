@@ -168,7 +168,7 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
                 cardData: mockThanksCard,
                 eventData: eventData,
                 nextPath: '/event/comments',
-                nextState: { newComment, event: eventData }
+                nextState: { newComment: commentData, event: eventData }
             },
             replace: true
         });

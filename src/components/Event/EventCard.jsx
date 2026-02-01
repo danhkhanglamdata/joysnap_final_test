@@ -18,10 +18,10 @@ const EventCard = React.memo(({ event, onEventClick }) => {
     return (
         <div className="flex gap-3 sm:gap-4 relative pb-6 sm:pb-8" data-event-id={event.id}>
             {/* ============ TIMELINE NODE ============ */}
-            <div className="flex flex-col items-center min-w-[44px] sm:min-w-[50px] relative pt-0 justify-start">
+            <div className="flex flex-col items-center min-w-[50px] sm:min-w-[60px] relative pt-0 justify-start">
                 {/* Month Label: Absolute positioning to float above */}
                 {event.isNewMonth && (
-                    <div className="absolute -top-8 sm:-top-9 text-[#ff5722] font-bold text-xs sm:text-sm uppercase tracking-wider px-1 z-20">
+                    <div className="absolute -top-8 sm:-top-9 text-[#ff5722] font-bold text-xs sm:text-sm uppercase tracking-wider px-1 z-20 whitespace-nowrap">
                         {event.month}
                     </div>
                 )}
@@ -41,7 +41,7 @@ const EventCard = React.memo(({ event, onEventClick }) => {
             {/* ============ CARD CONTENT ============ */}
             <div
                 onClick={() => onEventClick && onEventClick(event)}
-                className="flex-1 rounded-[1.25rem] sm:rounded-[1.5rem] overflow-hidden relative shadow-sm bg-[#1c1c1e] cursor-pointer hover:shadow-lg transition-shadow"
+                className="flex-1 rounded-2xl sm:rounded-3xl overflow-hidden relative shadow-sm bg-[#1c1c1e] cursor-pointer hover:shadow-lg transition-shadow"
             >
                 {/* Image Section - Fixed height 160px */}
                 {hasImage && (
@@ -67,29 +67,29 @@ const EventCard = React.memo(({ event, onEventClick }) => {
                     </h3>
 
                     {/* Meta Info */}
-                    <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs text-gray-200 mb-3 sm:mb-4 font-medium">
-                        <span className="flex items-center gap-1 text-white">
-                            <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> {event.author}
+                    <div className="flex items-center gap-3 text-xs text-gray-200 mb-4 font-medium">
+                        <span className="flex items-center gap-1.5 text-white">
+                            <Users className="w-3.5 h-3.5" /> {event.author}
                         </span>
-                        <span className="flex items-center gap-1 text-white">
-                            <Globe className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> Public
+                        <span className="flex items-center gap-1.5 text-white">
+                            <Globe className="w-3.5 h-3.5" /> Công Khai
                         </span>
-                        <span className="flex items-center gap-1 text-white">
-                            <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> Du Lịch
+                        <span className="flex items-center gap-1.5 text-white">
+                            <MapPin className="w-3.5 h-3.5" /> Du Lịch
                         </span>
                     </div>
 
                     {/* Footer */}
                     <div className="flex items-center justify-between">
                         <div className="flex items-center">
-                            <div className="text-[9px] sm:text-[10px] font-semibold text-gray-500">
+                            <div className="text-xs font-semibold text-gray-500">
                                 +12 người tham gia
                             </div>
                         </div>
 
                         <div className="flex items-center gap-2">
-                            <button className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#ff5722] text-white text-[11px] sm:text-xs font-bold flex items-center gap-1 shadow-lg shadow-orange-500/30">
-                                <MessageCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="currentColor" /> 3
+                            <button className="px-3 py-1.5 rounded-full bg-[#ff5722] text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-orange-500/30">
+                                <MessageCircle className="w-3.5 h-3.5" fill="currentColor" /> 3
                             </button>
                         </div>
                     </div>

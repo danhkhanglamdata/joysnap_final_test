@@ -69,21 +69,21 @@ const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
             {/* Categories */}
             <div className="px-4 sm:px-6 py-2 overflow-x-auto no-scrollbar flex gap-2 sm:gap-3 sticky top-[155px] sm:top-[165px] z-30 bg-white/95 backdrop-blur-sm pb-3 sm:pb-4 pt-2 sm:pt-3">
                 <button className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-[#ff5722] text-white text-xs sm:text-sm font-bold shadow-lg shadow-orange-500/20 whitespace-nowrap border border-transparent ring-1 ring-[#ff5722] ring-offset-2">
-                    All Event
+                    Tất Cả
                 </button>
                 <button className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white border border-gray-200 text-gray-600 text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm">
-                    BrithDay
+                    Sinh Nhật
                 </button>
                 <button className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white border border-gray-200 text-gray-600 text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm">
-                    Company
+                    Công Ty
                 </button>
                 <button className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white border border-gray-200 text-gray-600 text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm">
-                    Family
+                    Gia Đình
                 </button>
             </div>
 
             {/* Timeline Feed */}
-            <div className="px-4 sm:px-6 mt-8 sm:mt-10 pb-32 sm:pb-40">
+            <div className="px-4 sm:px-6 mt-12 sm:mt-16 pb-32 sm:pb-40">
                 {events.map((event, idx) => (
                     <EventCard key={event.id} event={event} index={idx} onEventClick={onEventClick} />
                 ))}

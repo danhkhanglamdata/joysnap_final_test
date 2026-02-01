@@ -9,7 +9,7 @@ export const mockEvents = [
     {
         id: 1,
         date: '20',
-        month: 'Dec',
+        month: 'Thg 12',
         isNewMonth: true,
         title: 'Triển lãm Nghệ thuật Đương đại "Sắc Màu Cuộc Sống"',
         shortCode: 'ART2026',
@@ -28,7 +28,7 @@ export const mockEvents = [
     {
         id: 2,
         date: '24',
-        month: 'Dec',
+        month: 'Thg 12',
         isNewMonth: false,
         title: 'Tiệc Giáng Sinh Ngoài Trời - Acoustic & BBQ',
         shortCode: 'XMAS26',
@@ -54,7 +54,7 @@ export const mockEvents = [
     {
         id: 3,
         date: '31',
-        month: 'Dec',
+        month: 'Thg 12',
         isNewMonth: false,
         title: 'Khoảnh khắc Đếm ngược Pháo hoa 2027 🎆',
         shortCode: 'NYE27',
@@ -78,7 +78,7 @@ export const mockEvents = [
     {
         id: 4,
         date: '05',
-        month: 'Jan',
+        month: 'Thg 01',
         isNewMonth: true,
         title: 'Hội thảo: Ứng dụng Trí tuệ Nhân tạo (AI) trong Y học và Chăm sóc Sức khỏe Cộng đồng - Những thách thức và cơ hội trong kỷ nguyên số hóa toàn cầu',
         shortCode: 'AI_MED',
@@ -99,7 +99,7 @@ export const mockEvents = [
     {
         id: 5,
         date: '12',
-        month: 'Jan',
+        month: 'Thg 01',
         isNewMonth: false,
         title: 'Wedding Album: T & H - Trăm năm hạnh phúc',
         shortCode: 'WED_TH',
@@ -125,7 +125,7 @@ export const mockEvents = [
     {
         id: 6,
         date: '15',
-        month: 'Jan',
+        month: 'Thg 01',
         isNewMonth: false,
         title: '✍️ GÓC TÂM SỰ: Chuyện nghề lập trình',
         shortCode: 'DEV_LOG',
@@ -145,7 +145,7 @@ export const mockEvents = [
     {
         id: 7,
         date: '22',
-        month: 'Jan',
+        month: 'Thg 01',
         isNewMonth: false,
         title: 'Team Building 2026 - Vượt qua thử thách',
         shortCode: 'TEAM26',
@@ -166,7 +166,7 @@ export const mockEvents = [
     {
         id: 8,
         date: '30',
-        month: 'Jan',
+        month: 'Thg 01',
         isNewMonth: false,
         title: 'Coffee Talk: Khởi nghiệp 0 đồng',
         shortCode: 'STARTUP',
@@ -188,7 +188,7 @@ export const mockEvents = [
     {
         id: 9,
         date: '02',
-        month: 'Feb',
+        month: 'Thg 02',
         isNewMonth: true,
         title: 'Hành trình Tây Bắc - Mùa hoa mận nở',
         shortCode: 'TRAVEL_nw',
@@ -208,7 +208,7 @@ export const mockEvents = [
     {
         id: 10,
         date: '14',
-        month: 'Feb',
+        month: 'Thg 02',
         isNewMonth: false,
         title: 'Valentine Đỏ',
         shortCode: 'LOVE26',
@@ -226,7 +226,7 @@ export const mockEvents = [
     {
         id: 'TEST_GUEST',
         date: '25',
-        month: 'Jan',
+        month: 'Thg 01',
         isNewMonth: false,
         title: 'Sự Kiện Test Khách',
         shortCode: 'X7K9M2',
@@ -242,7 +242,7 @@ export const mockEvents = [
     {
         id: 7,
         date: '18',
-        month: 'Nov',
+        month: 'Thg 11',
         isNewMonth: false,
         title: 'Tiệc Sinh Nhật Bí Mật',
         shortCode: 'SECRET',

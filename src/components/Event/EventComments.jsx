@@ -399,7 +399,7 @@ const MasonryCard = ({ item, onClick, isHost, currentUserId, onLongPress }) => {
     const isVideo = item.type?.includes('video');
 
     return (
-        <div className="mb-2 break-inside-avoid select-none">
+        <div className="mb-0 break-inside-avoid select-none">
             <div
                 className={`bg-white rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer ${isMine ? 'border-2 border-[#ff5722]' : 'border border-gray-100'}`}
                 onClick={() => {
@@ -623,18 +623,18 @@ const EventComments = ({ onBack }) => {
             </div>
 
             {/* BODY: MASONRY GRID 3 COLUMNS */}
-            <div className="flex-1 overflow-y-auto px-2 py-4 no-scrollbar">
-                <div className="flex gap-3 items-start" style={{ alignItems: 'start' }}>
+            <div className="flex-1 overflow-y-auto px-1 py-4 no-scrollbar">
+                <div className="flex gap-1.5 items-start" style={{ alignItems: 'start' }}>
                     {/* CỘT 1 */}
-                    <div className="flex-1 min-w-0 flex flex-col gap-3">
+                    <div className="flex-1 min-w-0 flex flex-col gap-2">
                         {columns[0].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
                     </div>
                     {/* CỘT 2 */}
-                    <div className="flex-1 min-w-0 flex flex-col gap-3">
+                    <div className="flex-1 min-w-0 flex flex-col gap-2">
                         {columns[1].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
                     </div>
                     {/* CỘT 3 */}
-                    <div className="flex-1 min-w-0 flex flex-col gap-3">
+                    <div className="flex-1 min-w-0 flex flex-col gap-2">
                         {columns[2].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
                     </div>
                 </div>
@@ -644,9 +644,9 @@ const EventComments = ({ onBack }) => {
             </div>
 
             {/* Share Emotion Section */}
-            <div className="fixed bottom-4 left-0 right-0 z-50 px-4">
+            <div className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-6 pt-4 bg-gradient-to-t from-white via-white/90 to-transparent">
                 <button
-                    className="w-full flex items-center gap-3 bg-white/70 backdrop-blur-md rounded-xl sm:rounded-2xl px-4 py-3 cursor-text shadow-lg border border-white/50"
+                    className="w-full flex items-center gap-3 bg-gray-50/80 backdrop-blur-md rounded-xl sm:rounded-2xl px-4 py-3 cursor-text shadow-sm border border-gray-200"
                     onClick={handleShareClick}
                 >
                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">

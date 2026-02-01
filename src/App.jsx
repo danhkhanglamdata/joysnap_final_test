@@ -206,7 +206,7 @@ function App() {
                         <Route
                           path="/event/create"
                           element={
-                            <AnimatedPage>
+                            <AnimatedPage variant="bottom">
                               <CreateEvent
                                 onBack={() => navigate(-1)}
                                 onHomeClick={() => navigate('/home')}
@@ -272,11 +272,12 @@ function App() {
                                 const nextState = location.state?.nextState;
 
                                 if (nextPath) {
-                                  navigate(nextPath, { state: nextState });
+                                  navigate(nextPath, { state: nextState, replace: true });
                                 } else {
                                   // Default fallback (e.g. for Host preview)
                                   navigate('/event/share', {
-                                    state: { eventData: location.state?.eventData }
+                                    state: { eventData: location.state?.eventData },
+                                    replace: true
                                   });
                                 }
                               }}
@@ -291,7 +292,7 @@ function App() {
                         <Route
                           path="/event/share"
                           element={
-                            <AnimatedPage>
+                            <AnimatedPage variant="bottom">
                               <EventShareScreen
                                 eventData={location.state?.eventData}
                                 onBack={() => navigate(-1)}
@@ -333,7 +334,7 @@ function App() {
                         <Route
                           path="/scan"
                           element={
-                            <AnimatedPage>
+                            <AnimatedPage variant="bottom">
                               <ScanQRScreen
                                 onBack={() => navigate(-1)}
                                 onScanSuccess={(qrData) => {
@@ -383,7 +384,7 @@ function App() {
                         <Route
                           path="/event/share-comment"
                           element={
-                            <AnimatedPage>
+                            <AnimatedPage variant="bottom">
                               <ShareCommentPage
                                 onBack={() => navigate(-1)}
                               />
@@ -464,7 +465,7 @@ function App() {
                         <Route
                           path="/event/comments"
                           element={
-                            <AnimatedPage>
+                            <AnimatedPage variant="bottom">
                               <EventComments
                                 onBack={() => navigate(-1)}
                               />
