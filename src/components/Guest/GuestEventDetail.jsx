@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPi
 import { motion, AnimatePresence } from 'framer-motion';
 import EventComments from '../Event/EventComments';
 import TabBar from '../Common/TabBar';
+import AuthRequiredModal from '../Auth/AuthRequiredModal';
 
 /**
  * GuestEventDetail
@@ -23,6 +24,7 @@ const GuestEventDetail = () => {
     const [isExpanded, setIsExpanded] = useState(false);
     const [isTitleExpanded, setIsTitleExpanded] = useState(false);
     const [showComments, setShowComments] = useState(false);
+    const [showAuthModal, setShowAuthModal] = useState(false);
 
     // Get images array
     const eventImages = event?.images || (event?.image ? [event.image] : []);
@@ -198,8 +200,14 @@ const GuestEventDetail = () => {
                 activeTab="home" // Or leave undefined
                 onHomeClick={() => navigate('/guest/home')}
                 onScanClick={() => navigate('/scan')}
-                onCreateEvent={() => alert('Vui lòng đăng nhập để tạo sự kiện!')}
-                onProfileClick={() => alert('Vui lòng đăng nhập để xem hồ sơ!')}
+                onCreateEvent={() => setShowAuthModal(true)}
+                onProfileClick={() => setShowAuthModal(true)}
+            />
+
+            {/* Auth Required Modal */}
+            <AuthRequiredModal
+                isOpen={showAuthModal}
+                onClose={() => setShowAuthModal(false)}
             />
         </div>
     );

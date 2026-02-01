@@ -124,7 +124,10 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
                         <p className="text-gray-500 text-sm mb-3">@khanghehe</p>
 
                         {/* Edit Profile Button */}
-                        <button className="self-start px-5 py-2 border-2 border-[#ff5722] text-[#ff5722] rounded-full font-semibold text-sm hover:bg-[#ff5722] hover:text-white transition-all">
+                        <button
+                            onClick={() => navigate('/profile/edit')}
+                            className="self-start px-5 py-2 border-2 border-[#ff5722] text-[#ff5722] rounded-full font-semibold text-sm hover:bg-[#ff5722] hover:text-white transition-all"
+                        >
                             Edit Profile
                         </button>
                     </div>

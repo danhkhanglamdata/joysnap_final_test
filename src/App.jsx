@@ -29,11 +29,14 @@ const EventShareScreen = React.lazy(() => import('./components/Event/EventShareS
 const EventDetailCompleted = React.lazy(() => import('./components/Event/EventDetailCompleted'));
 const ScanQRScreen = React.lazy(() => import('./components/Common/ScanQRScreen'));
 const ProfileScreen = React.lazy(() => import('./components/Profile/ProfileScreen'));
+const EditProfileScreen = React.lazy(() => import('./components/Profile/EditProfileScreen'));
 const ShareCommentPage = React.lazy(() => import('./components/Event/ShareCommentPage'));
 const SettingsScreen = React.lazy(() => import('./components/Profile/SettingsScreen'));
 const NotificationScreen = React.lazy(() => import('./components/Notification/NotificationScreen'));
 const EventComments = React.lazy(() => import('./components/Event/EventComments'));
 const CommentDetailScreen = React.lazy(() => import('./components/Notification/CommentDetailScreen'));
+const ChangePasswordScreen = React.lazy(() => import('./components/Profile/ChangePasswordScreen'));
+const ForgotPasswordScreen = React.lazy(() => import('./components/Profile/ForgotPasswordScreen'));
 
 // ============ GUEST COMPONENTS (Lazy Load) ============
 const JoinEventScreen = React.lazy(() => import('./components/Guest/JoinEventScreen'));
@@ -331,6 +334,10 @@ function App() {
                           />
                         }
                       />
+                      <Route
+                        path="/profile/edit"
+                        element={<EditProfileScreen />}
+                      />
 
                       {/*
                   SHARE COMMENT - Guest comment/share page
@@ -354,6 +361,14 @@ function App() {
                       <Route
                         path="/settings"
                         element={<SettingsScreen />}
+                      />
+                      <Route
+                        path="/settings/change-password"
+                        element={<ChangePasswordScreen />}
+                      />
+                      <Route
+                        path="/settings/forgot-password"
+                        element={<ForgotPasswordScreen />}
                       />
 
                       {/*

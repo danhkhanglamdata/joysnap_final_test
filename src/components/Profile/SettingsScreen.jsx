@@ -48,8 +48,7 @@ const SettingsScreen = () => {
      * Placeholder handlers for other buttons
      */
     const handleResetPassword = () => {
-        // TODO: Navigate to reset password screen
-        alert('Tính năng đặt lại mật khẩu đang được phát triển');
+        navigate('/settings/change-password');
     };
 
     const handleLanguage = () => {
