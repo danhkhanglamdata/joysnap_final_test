@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bell, Image as ImageIcon, FileVideo } from 'lucide-react';
 import TabBar from '../Common/TabBar';
 import AuthRequiredModal from '../Auth/AuthRequiredModal';
+import LogoHeader from '../../assets/logo_header.png';
 
 /**
  * GuestHomeScreen
@@ -28,7 +29,9 @@ const GuestHomeScreen = () => {
             {/* Header */}
             <div className="bg-white sticky top-0 z-40 px-4 sm:px-6 pb-3 sm:pb-4" style={{ paddingTop: 'max(1.5rem, calc(env(safe-area-inset-top) + 1.5rem))' }}>
                 <div className="flex justify-between items-center mb-4 sm:mb-6">
-                    <img src="/logo.png" alt="joySnap" className="h-10 sm:h-12 object-contain" />
+                    <button onClick={() => window.location.reload()} className="focus:outline-none transition-transform active:scale-95 -ml-2">
+                        <img src={LogoHeader} alt="joySnap" className="h-14 sm:h-16 object-contain" />
+                    </button>
                     <div className="flex items-center gap-2 sm:gap-3">
                         <button
                             onClick={handleAuthRequiredAction}
