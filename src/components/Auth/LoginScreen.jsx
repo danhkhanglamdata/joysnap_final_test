@@ -211,15 +211,17 @@ const LoginScreen = () => {
                                     type="text"
                                     value={identifier}
                                     onChange={(e) => setIdentifier(e.target.value)}
-                                    className="w-full bg-[#1c1c1e] text-white pl-12 pr-4 py-4 rounded-2xl border border-white/5 focus:border-[#ff5722] focus:ring-1 focus:ring-[#ff5722] outline-none transition-all font-medium placeholder-gray-600"
+                                    className="w-full bg-[#1c1c1e] text-white pl-12 pr-4 py-4 rounded-2xl border border-white/5 focus:border-[#ff5722] outline-none transition-all font-medium placeholder-gray-600"
                                     placeholder="Nhập username hoặc email"
                                 />
-                                {identifier.length > 3 && (
-                                    <div className="absolute inset-y-0 right-0 pr-4 flex items-center">
-                                        <CheckCircle2 className="h-5 w-5 text-green-500 animate-scale-in" />
-                                    </div>
-                                )}
                             </div>
+                            {/* Inline Validation */}
+                            {identifier.length > 3 && (
+                                <div className="flex items-center gap-2 px-1 animate-fade-in">
+                                    <CheckCircle2 className="h-4 w-4 text-green-500" />
+                                    <span className="text-xs text-green-500 font-medium">Hợp lệ</span>
+                                </div>
+                            )}
                         </div>
 
                         {/* Password Input */}
@@ -233,7 +235,7 @@ const LoginScreen = () => {
                                     type={showPassword ? "text" : "password"}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full bg-[#1c1c1e] text-white pl-12 pr-12 py-4 rounded-2xl border border-white/5 focus:border-[#ff5722] focus:ring-1 focus:ring-[#ff5722] outline-none transition-all font-medium placeholder-gray-600"
+                                    className="w-full bg-[#1c1c1e] text-white pl-12 pr-12 py-4 rounded-2xl border border-white/5 focus:border-[#ff5722] outline-none transition-all font-medium placeholder-gray-600"
                                     placeholder="Nhập mật khẩu"
                                 />
                                 <button

@@ -151,8 +151,14 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
                             />
                         ))
                     ) : (
-                        <div className="text-center py-12">
-                            <p className="text-gray-400">Bạn chưa tạo sự kiện nào</p>
+                        <div className="text-center py-12 flex flex-col items-center">
+                            <p className="text-gray-400 mb-4">Bạn chưa tạo sự kiện nào</p>
+                            <button
+                                onClick={onCreateEvent}
+                                className="px-6 py-2.5 bg-[#ff5722] hover:bg-[#f4511e] text-white text-sm font-bold rounded-full shadow-lg shadow-orange-500/20 active:scale-95 transition-all"
+                            >
+                                Tạo sự kiện ngay
+                            </button>
                         </div>
                     )}
                 </div>

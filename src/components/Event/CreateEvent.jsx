@@ -45,6 +45,10 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
         handleSubmit
     } = useCreateEvent(onEventCreated, onBack, editEvent);
 
+
+
+    const [isFocused, setIsFocused] = React.useState(false);
+
     // ============ EFFECTS ============
 
     useEffect(() => {
@@ -105,6 +109,8 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                         autoFocus
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
+                        onFocus={() => setIsFocused(true)}
+                        onBlur={() => setTimeout(() => setIsFocused(false), 200)}
                         placeholder="Bạn đang nghĩ gì?"
                         className="w-full h-full bg-transparent text-base text-gray-900 placeholder-gray-400 border-none outline-none resize-none"
                     />
@@ -115,7 +121,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
 
     // ============ MAIN RENDER ============
     return (
-        <div className="min-h-screen bg-white pb-20 sm:pb-24">
+        <div className="min-h-screen bg-white pb-32 sm:pb-40">
             {/* H E A D E R */}
             <div className="sticky top-0 bg-white border-b border-gray-100 z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
                 <div className="flex items-center justify-between px-4 py-3">
@@ -241,6 +247,8 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                         }}
                         placeholder="Nhập tiêu đề"
                         rows={1}
+                        onFocus={() => setIsFocused(true)}
+                        onBlur={() => setTimeout(() => setIsFocused(false), 200)}
                         className={`w-full px-4 py-3 bg-gray-50 border ${titleError ? 'border-red-500' : 'border-gray-200'} rounded-xl text-base text-gray-900 outline-none focus:border-[#ff5722] resize-none overflow-hidden`}
                     />
                     {titleError && <p className="text-red-500 text-sm mt-1">{titleError}</p>}
@@ -259,63 +267,82 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                     </button>
                 </div>
 
-                {/* Submit */}
-                <button
-                    onClick={handleSubmit}
-                    className={`w-full py-4 text-white font-bold text-lg rounded-2xl shadow-lg transition-all ${title.trim() ? 'bg-[#ff5722] hover:bg-[#f4511e]' : 'bg-gray-300'}`}
-                >
-                    {editEvent ? 'Lưu thay đổi' : 'Đăng'}
-                </button>
+                {/* Fixed Bottom Action Bar (Only shows when focused) */}
+                {isFocused && (
+                    <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100 z-50" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+                        <button
+                            onMouseDown={(e) => e.preventDefault()} // Prevent focus loss on click
+                            onClick={handleSubmit}
+                            className={`w-full py-3.5 text-white font-bold text-lg rounded-full shadow-lg transition-all active:scale-[0.98] ${title.trim() ? 'bg-[#ff5722] hover:bg-[#f4511e] shadow-orange-500/25' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                        >
+                            {editEvent ? 'Lưu thay đổi' : 'Đăng'}
+                        </button>
+                    </div>
+                )}
+
+                {/* Inline Submit Button (Always visible in flow) */}
+                <div className={`px-4 pb-6 ${isFocused ? 'opacity-0 pointer-events-none h-0' : ''}`}>
+                    <button
+                        onClick={handleSubmit}
+                        className={`w-full py-4 text-white font-bold text-lg rounded-2xl shadow-lg transition-all ${title.trim() ? 'bg-[#ff5722] hover:bg-[#f4511e]' : 'bg-gray-300'}`}
+                    >
+                        {editEvent ? 'Lưu thay đổi' : 'Đăng'}
+                    </button>
+                </div>
+
+                {/* Hidden Inputs */}
+
+                {/* Hidden Inputs */}
+                {/* Thư viện ảnh */}
+                <input
+                    ref={imageLibraryInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={(e) => handleFileSelect(e, 'image')}
+                    className="hidden"
+                />
+                {/* Camera - User có thể chuyển front/back trong app camera native */}
+                <input
+                    ref={cameraInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture
+                    onChange={(e) => handleFileSelect(e, 'image')}
+                    className="hidden"
+                />
+                {/* Video */}
+                <input
+                    ref={videoInputRef}
+                    type="file"
+                    accept="video/*"
+                    multiple
+                    onChange={(e) => handleFileSelect(e, 'video')}
+                    className="hidden"
+                />
+
+                {/* Shared Components */}
+                <MediaPickerSheet
+                    isOpen={showMediaSheet}
+                    onClose={() => setShowMediaSheet(false)}
+                    onSelectLibrary={() => { setShowMediaSheet(false); imageLibraryInputRef.current?.click(); }}
+                    onSelectCamera={() => { setShowMediaSheet(false); cameraInputRef.current?.click(); }}
+                    onSelectVideo={() => { setShowMediaSheet(false); videoInputRef.current?.click(); }}
+                />
+
+                {/* TabBar (Only when NOT focused) */}
+                {!isFocused && (
+                    <TabBar
+                        activeTab="create"
+                        onCreateEvent={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                        onHomeClick={onHomeClick}
+                        onScanClick={onScanClick}
+                        onProfileClick={() => window.location.href = '/profile'}
+                    />
+                )}
+
             </div>
-
-            {/* Hidden Inputs */}
-            {/* Thư viện ảnh */}
-            <input
-                ref={imageLibraryInputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={(e) => handleFileSelect(e, 'image')}
-                className="hidden"
-            />
-            {/* Camera - User có thể chuyển front/back trong app camera native */}
-            <input
-                ref={cameraInputRef}
-                type="file"
-                accept="image/*"
-                capture
-                onChange={(e) => handleFileSelect(e, 'image')}
-                className="hidden"
-            />
-            {/* Video */}
-            <input
-                ref={videoInputRef}
-                type="file"
-                accept="video/*"
-                multiple
-                onChange={(e) => handleFileSelect(e, 'video')}
-                className="hidden"
-            />
-
-            {/* Shared Components */}
-            <MediaPickerSheet
-                isOpen={showMediaSheet}
-                onClose={() => setShowMediaSheet(false)}
-                onSelectLibrary={() => { setShowMediaSheet(false); imageLibraryInputRef.current?.click(); }}
-                onSelectCamera={() => { setShowMediaSheet(false); cameraInputRef.current?.click(); }}
-                onSelectVideo={() => { setShowMediaSheet(false); videoInputRef.current?.click(); }}
-            />
-
-            {/* TabBar */}
-            <TabBar
-                activeTab="create"
-                onCreateEvent={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                onHomeClick={onHomeClick}
-                onScanClick={onScanClick}
-                onProfileClick={() => window.location.href = '/profile'}
-            />
-        </div>
-    );
+            );
 };
 
-export default CreateEvent;
+            export default CreateEvent;

@@ -41,7 +41,7 @@ const EventCard = React.memo(({ event, onEventClick }) => {
             {/* ============ CARD CONTENT ============ */}
             <div
                 onClick={() => onEventClick && onEventClick(event)}
-                className="flex-1 rounded-[1.25rem] sm:rounded-[1.5rem] overflow-hidden relative shadow-sm border border-gray-800 bg-[#1c1c1e] cursor-pointer hover:shadow-lg transition-shadow"
+                className="flex-1 rounded-[1.25rem] sm:rounded-[1.5rem] overflow-hidden relative shadow-sm bg-[#1c1c1e] cursor-pointer hover:shadow-lg transition-shadow"
             >
                 {/* Image Section - Fixed height 160px */}
                 {hasImage && (

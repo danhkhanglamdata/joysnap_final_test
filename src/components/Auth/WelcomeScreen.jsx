@@ -4,6 +4,10 @@ const WelcomeScreen = ({ onStart, onLogin, onGuest }) => {
     // Scroll to top khi component mount
     useEffect(() => {
         window.scrollTo(0, 0);
+        // Ensure keyboard is dismissed on Welcome screen
+        if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+        }
     }, []);
     // Placeholder images for the collage
     const images = [

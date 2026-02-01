@@ -2,12 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 
+import { useAuth } from '../../hooks/useAuth';
+
 const ForgotPasswordScreen = () => {
     const navigate = useNavigate();
+    const { user } = useAuth();
 
     // Forgot Password State
     const [step, setStep] = useState(1); // 1: Email, 2: OTP
     const [email, setEmail] = useState('');
+    const [error, setError] = useState(''); // New error state
     const [otp, setOtp] = useState(['', '', '', '', '', '']);
     const [timer, setTimer] = useState(30);
     const [isLoading, setIsLoading] = useState(false);
@@ -24,10 +28,24 @@ const ForgotPasswordScreen = () => {
     }, [step, timer]);
 
     const handleSendResetEmail = () => {
+        setError('');
         if (!email.includes('@')) {
-            alert('Vui lòng nhập email hợp lệ');
+            setError('Vui lòng nhập email hợp lệ');
             return;
         }
+
+        // Validate against registered email
+        const savedUser = user || JSON.parse(localStorage.getItem('joysnap_user'));
+        const registeredEmail = savedUser?.email;
+
+        // If we have a registered email, check against it. 
+        // If not (guest/dev mode?), maybe skip or use a default logic. 
+        // Assuming normal flow where user is logged in to access Settings.
+        if (registeredEmail && email.trim() !== registeredEmail) {
+            setError('Bạn cần nhập đúng email khi tạo tài khoản');
+            return;
+        }
+
         setIsLoading(true);
         // Simulate API
         setTimeout(() => {
@@ -93,10 +111,19 @@ const ForgotPasswordScreen = () => {
                             <input
                                 type="email"
                                 value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                className="w-full bg-gray-50 text-gray-900 px-4 py-3.5 rounded-xl border border-gray-200 focus:border-[#ff5722] focus:ring-1 focus:ring-[#ff5722] outline-none transition-all font-medium"
+                                onChange={(e) => {
+                                    setEmail(e.target.value);
+                                    if (error) setError('');
+                                }}
+                                className={`w-full bg-gray-50 text-gray-900 px-4 py-3.5 rounded-xl border outline-none transition-all font-medium ${error
+                                        ? 'border-red-500 focus:border-red-500 focus:ring-red-200 bg-red-50/50'
+                                        : 'border-gray-200 focus:border-[#ff5722] focus:ring-[#ff5722]'
+                                    }`}
                                 placeholder="name@example.com"
                             />
+                            {error && (
+                                <p className="text-xs text-red-500 mt-1.5 font-medium animate-in slide-in-from-top-1">{error}</p>
+                            )}
                         </div>
                         <button
                             onClick={handleSendResetEmail}
