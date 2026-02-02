@@ -106,7 +106,7 @@ const EditProfileScreen = () => {
 
     // Initial Data Load
     useEffect(() => {
-        const savedUser = user || JSON.parse(localStorage.getItem('joysnap_user'));
+        const savedUser = user || JSON.parse(localStorage.getItem('Joysnap_user'));
 
         if (savedUser) {
             setFirstName(savedUser.firstName || 'Danh');
@@ -163,14 +163,14 @@ const EditProfileScreen = () => {
         setIsLoading(true);
         setTimeout(() => {
             const updatedUser = {
-                ...(user || JSON.parse(localStorage.getItem('joysnap_user'))),
+                ...(user || JSON.parse(localStorage.getItem('Joysnap_user'))),
                 firstName,
                 lastName,
                 dob: displayDob,
                 avatar
             };
 
-            localStorage.setItem('joysnap_user', JSON.stringify(updatedUser));
+            localStorage.setItem('Joysnap_user', JSON.stringify(updatedUser));
             setIsLoading(false);
             navigate(-1);
         }, 800);
@@ -195,100 +195,84 @@ const EditProfileScreen = () => {
                 <div className="w-10 h-10"></div>
             </div>
 
-            <div className="px-4 py-6 pb-24">
-                {/* AVATAR */}
-                <div className="flex flex-col items-center mb-8">
-                    <div className="relative w-24 h-24 mb-3">
-                        <img
-                            src={avatar}
-                            alt="Profile"
-                            className="w-full h-full rounded-full object-cover border-4 border-white shadow-lg"
-                        />
-                        <button
-                            onClick={() => avatarInputRef.current?.click()}
-                            className="absolute bottom-0 right-0 w-8 h-8 bg-[#ff5722] rounded-full flex items-center justify-center shadow-md hover:bg-[#f4511e]"
-                        >
-                            <Camera className="w-4 h-4 text-white" />
-                        </button>
-                        <input
-                            ref={avatarInputRef}
-                            type="file"
-                            accept="image/*"
-                            onChange={handleAvatarChange}
-                            className="hidden"
-                        />
-                    </div>
-                </div>
+            {/* FORM CONTENT - Scrollable với padding bottom cho button */}
+            <div className="px-4 sm:px-6 py-6 pb-28 overflow-y-auto" style={{ paddingBottom: 'max(7rem, calc(env(safe-area-inset-bottom) + 7rem))' }}>
 
-                {/* FORM */}
-                <div className="space-y-6">
+                {/* FORM - Balanced & Responsive Layout */}
+                <div className="space-y-5 max-w-md mx-auto">
 
-                    {/* HỌ & TÊN */}
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-1.5">
-                            <label className="text-sm font-semibold text-gray-700 ml-1">Họ</label>
+                    {/* HỌ & TÊN - Responsive Grid */}
+                    <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                        <div className="space-y-2">
+                            <label className="text-sm sm:text-base font-semibold text-gray-700 ml-1 block">Họ</label>
                             <input
                                 type="text"
                                 value={lastName}
                                 onChange={(e) => setLastName(e.target.value)}
-                                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#ff5722]/20 focus:border-[#ff5722] transition-all font-medium text-gray-900"
+                                placeholder="Nhập họ"
+                                className="w-full h-12 sm:h-14 px-3 sm:px-4 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#ff5722]/20 focus:border-[#ff5722] transition-all font-medium text-gray-900 text-[15px] sm:text-base"
                             />
                         </div>
-                        <div className="space-y-1.5">
-                            <label className="text-sm font-semibold text-gray-700 ml-1">Tên</label>
+                        <div className="space-y-2">
+                            <label className="text-sm sm:text-base font-semibold text-gray-700 ml-1 block">Tên</label>
                             <input
                                 type="text"
                                 value={firstName}
                                 onChange={(e) => setFirstName(e.target.value)}
-                                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#ff5722]/20 focus:border-[#ff5722] transition-all font-medium text-gray-900"
+                                placeholder="Nhập tên"
+                                className="w-full h-12 sm:h-14 px-3 sm:px-4 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#ff5722]/20 focus:border-[#ff5722] transition-all font-medium text-gray-900 text-[15px] sm:text-base"
                             />
                         </div>
                     </div>
 
-                    {/* USERNAME (READONLY) */}
-                    <div className="space-y-1.5">
-                        <label className="text-sm font-semibold text-gray-700 ml-1">Tên đăng nhập</label>
-                        <div className="w-full px-4 py-3 bg-gray-100 border border-gray-200 rounded-xl text-gray-900 font-medium select-none">
+                    {/* USERNAME (READONLY) - Responsive */}
+                    <div className="space-y-2">
+                        <label className="text-sm sm:text-base font-semibold text-gray-700 ml-1 block">Tên đăng nhập</label>
+                        <div className="w-full h-12 sm:h-14 px-3 sm:px-4 bg-gray-100 border border-gray-200 rounded-xl text-gray-900 font-medium select-none flex items-center text-[15px] sm:text-base">
                             {username}
                         </div>
                     </div>
 
-                    {/* DOB */}
-                    <div className="space-y-1.5">
-                        <label className="text-sm font-semibold text-gray-700 ml-1">Ngày sinh</label>
+                    {/* DOB - Responsive */}
+                    <div className="space-y-2">
+                        <label className="text-sm sm:text-base font-semibold text-gray-700 ml-1 block">Ngày sinh</label>
                         <div className="relative" onClick={() => setShowDobPicker(true)}>
-                            <div className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-gray-900 font-medium flex items-center justify-between active:bg-gray-50 transition-colors cursor-pointer">
+                            <div className="w-full h-12 sm:h-14 px-3 sm:px-4 bg-white border border-gray-200 rounded-xl text-gray-900 font-medium flex items-center justify-between active:bg-gray-50 transition-colors cursor-pointer text-[15px] sm:text-base">
                                 <span>{displayDob}</span>
-                                <Calendar className="text-gray-400 w-5 h-5" />
+                                <Calendar className="text-gray-400 w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0" />
                             </div>
                         </div>
                     </div>
 
-                    {/* PASSWORD (READONLY) */}
-                    <div className="space-y-1.5">
-                        <label className="text-sm font-semibold text-gray-700 ml-1">Mật khẩu</label>
+                    {/* PASSWORD (READONLY) - Responsive */}
+                    <div className="space-y-2">
+                        <label className="text-sm sm:text-base font-semibold text-gray-700 ml-1 block">Mật khẩu</label>
                         <div className="relative">
-                            <div className="w-full px-4 py-3 bg-gray-100 border border-gray-200 rounded-xl text-gray-900 font-medium pr-12 select-none overflow-hidden text-ellipsis whitespace-nowrap">
-                                {showPassword ? password : '••••••••••••'}
+                            <div className="w-full h-12 sm:h-14 px-3 sm:px-4 bg-gray-100 border border-gray-200 rounded-xl text-gray-900 font-medium pr-12 sm:pr-14 select-none flex items-center text-[15px] sm:text-base">
+                                <span className="overflow-hidden text-ellipsis whitespace-nowrap flex-1">
+                                    {showPassword ? password : '••••••••••••'}
+                                </span>
                             </div>
                             <button
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-0 top-0 bottom-0 px-4 flex items-center justify-center text-gray-400 hover:text-gray-600"
+                                className="absolute right-0 top-0 bottom-0 px-3 sm:px-4 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
                             >
                                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                             </button>
                         </div>
-                        <p className="text-xs text-gray-400 ml-1">Mật khẩu không thể thay đổi ở đây.</p>
+                        <p className="text-xs sm:text-sm text-gray-400 ml-1 mt-1.5">Mật khẩu không thể thay đổi ở đây.</p>
                     </div>
 
                 </div>
+            </div>
 
-                {/* SAVE BUTTON */}
-                <div className="mt-10">
+            {/* SAVE BUTTON - Fixed Bottom (Always Visible) */}
+            <div className="fixed bottom-0 left-0 right-0 px-4 sm:px-6 pb-6 z-50" style={{ paddingBottom: 'max(1.5rem, calc(env(safe-area-inset-bottom) + 1.5rem))' }}>
+                <div className="max-w-md mx-auto">
                     <button
                         onClick={handleSave}
                         disabled={isLoading}
-                        className="w-full bg-[#ff5722] hover:bg-[#f4511e] text-white font-bold py-4 rounded-2xl shadow-lg shadow-orange-500/30 transition-all transform active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="w-full bg-[#ff5722] hover:bg-[#f4511e] active:bg-[#e64a19] text-white font-bold py-4 rounded-full transition-all transform active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-base"
                     >
                         {isLoading ? (
                             <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>

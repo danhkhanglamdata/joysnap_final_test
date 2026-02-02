@@ -40,15 +40,17 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
         }
     };
 
-    // Swipe detection - Facebook-style: Sensitive and fast
-    const swipeConfidenceThreshold = 3000; // Giảm xuống 3000 cho cực kỳ nhạy
+    // Swipe detection - Sensitive for quick navigation
+    const swipeConfidenceThreshold = 3000;
     const swipePower = (offset, velocity) => Math.abs(offset) * velocity;
 
-    // Animation variants - Facebook-style: Fast tween, no bounce
+    // Animation variants - Instagram-style slide (continuous flow)
     const variants = {
         enter: (direction) => ({
+            // Swipe left (next) → New comment vào từ phải
+            // Swipe right (prev) → New comment vào từ trái
             x: direction > 0 ? '100%' : '-100%',
-            opacity: 0.7
+            opacity: 0
         }),
         center: {
             zIndex: 1,
@@ -56,9 +58,11 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
             opacity: 1
         },
         exit: (direction) => ({
+            // Swipe left (next) → Old comment ra sang trái
+            // Swipe right (prev) → Old comment ra sang phải
             zIndex: 0,
-            x: direction < 0 ? '100%' : '-100%',
-            opacity: 0.7
+            x: direction > 0 ? '-100%' : '100%',  // ✨ FIX: Đảo ngược direction
+            opacity: 0
         })
     };
 
@@ -92,8 +96,8 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
                 <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
             </div>
 
-            {/* SWIPEABLE FULL AREA - Smooth slide transition */}
-            <AnimatePresence initial={false} custom={direction} mode="sync">
+            {/* SWIPEABLE FULL AREA - Instagram-style continuous slide */}
+            <AnimatePresence initial={false} custom={direction}>
                 <motion.div
                     key={item.id}
                     custom={direction}
@@ -102,14 +106,12 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
                     animate="center"
                     exit="exit"
                     transition={{
-                        x: { type: "tween", duration: 0.35, ease: [0.25, 0.1, 0.25, 1] },
-                        opacity: { duration: 0.3, ease: "easeInOut" }
+                        x: { type: "spring", stiffness: 350, damping: 35, restDelta: 0.5 },
+                        opacity: { duration: 0.25 }
                     }}
                     drag="x"
                     dragConstraints={{ left: 0, right: 0 }}
-                    dragElastic={0.1}
-                    dragMomentum={false}
-                    dragTransition={{ power: 0.2, timeConstant: 200 }}
+                    dragElastic={0.7}
                     onDragEnd={(e, { offset, velocity }) => {
                         const swipe = swipePower(offset.x, velocity.x);
                         if (swipe < -swipeConfidenceThreshold) {

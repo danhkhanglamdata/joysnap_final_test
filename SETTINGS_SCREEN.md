@@ -63,7 +63,7 @@ SettingsScreen
 2. Hiện confirm dialog: "Bạn có chắc muốn đăng xuất?"
 3. Nếu confirm:
    - Gọi `logout()` từ AuthContext
-   - Clear localStorage (`joysnap_user`)
+   - Clear localStorage (`Joysnap_user`)
    - Redirect đến `/welcome` với `replace: true`
 
 ## Screenshots Reference

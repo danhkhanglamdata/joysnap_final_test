@@ -89,7 +89,7 @@ define(['./workbox-137dedbd'], (function (workbox) { 'use strict';
     allowlist: [/^\/$/],
     denylist: [/^\/api/]
   }));
-  workbox.registerRoute(/^https:\/\/api\.joysnap\.com\/.*$/, new workbox.NetworkFirst({
+  workbox.registerRoute(/^https:\/\/api\.Joysnap\.com\/.*$/, new workbox.NetworkFirst({
     "cacheName": "api-cache",
     plugins: [new workbox.ExpirationPlugin({
       maxEntries: 50,

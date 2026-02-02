@@ -54,7 +54,7 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
 
             // Save to localStorage
             const updatedUser = { ...user, avatar: reader.result };
-            localStorage.setItem('joysnap_user', JSON.stringify(updatedUser));
+            localStorage.setItem('Joysnap_user', JSON.stringify(updatedUser));
         };
         reader.readAsDataURL(file);
     };

@@ -34,6 +34,7 @@ const ProfileScreen = React.lazy(() => import('./components/Profile/ProfileScree
 const EditProfileScreen = React.lazy(() => import('./components/Profile/EditProfileScreen'));
 const ShareCommentPage = React.lazy(() => import('./components/Event/ShareCommentPage'));
 const SettingsScreen = React.lazy(() => import('./components/Profile/SettingsScreen'));
+const FeedbackScreen = React.lazy(() => import('./components/Profile/FeedbackScreen'));
 const NotificationScreen = React.lazy(() => import('./components/Notification/NotificationScreen'));
 const EventComments = React.lazy(() => import('./components/Event/EventComments'));
 const CommentDetailScreen = React.lazy(() => import('./components/Notification/CommentDetailScreen'));
@@ -434,6 +435,14 @@ function App() {
                           element={
                             <AnimatedPage>
                               <UserPolicy />
+                            </AnimatedPage>
+                          }
+                        />
+                        <Route
+                          path="/settings/feedback"
+                          element={
+                            <AnimatedPage>
+                              <FeedbackScreen />
                             </AnimatedPage>
                           }
                         />

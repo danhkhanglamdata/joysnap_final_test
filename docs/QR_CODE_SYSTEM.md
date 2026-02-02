@@ -23,7 +23,7 @@ User tạo event → Backend tạo shortCode → Generate QR code
                                               ↓
                     ┌─────────────────────────┴─────────────────────────┐
                     ↓                                                   ↓
-        Quét bằng camera thường                          Quét trong app joySnap
+        Quét bằng camera thường                          Quét trong app Joysnap
                     ↓                                                   ↓
         Mở link trong browser                            Deep link → Mở app ngay
                     ↓                                                   ↓
@@ -32,9 +32,9 @@ User tạo event → Backend tạo shortCode → Generate QR code
 
 ### QR Code Format
 ```
-Link trong QR code: https://appjoysnap.com/gh/{shortCode}
+Link trong QR code: https://appJoysnap.com/gh/{shortCode}
 
-Ví dụ: https://appjoysnap.com/gh/ghashajds
+Ví dụ: https://appJoysnap.com/gh/ghashajds
 
 - gh = viết tắt của "go here" hoặc "guest here"
 - shortCode = mã ngắn gọn được generate từ eventId
@@ -117,8 +117,8 @@ const EventShareScreen = ({ eventData, onBack, onComplete }) => {
     const [loading, setLoading] = useState(true);
 
     const eventLink = eventData?.shortCode
-        ? `appjoysnap.com/gh/${eventData.shortCode}`
-        : `appjoysnap.com/gh/ghashajds`;
+        ? `appJoysnap.com/gh/${eventData.shortCode}`
+        : `appJoysnap.com/gh/ghashajds`;
 
     useEffect(() => {
         const generateQR = async () => {
@@ -186,9 +186,9 @@ const CustomQRCode = ({ value, size = 300, logo }) => {
 
 // Sử dụng:
 <CustomQRCode
-    value={`https://appjoysnap.com/gh/${shortCode}`}
+    value={`https://appJoysnap.com/gh/${shortCode}`}
     size={300}
-    logo="/joysnap-logo.png"
+    logo="/Joysnap-logo.png"
 />
 ```
 
@@ -232,10 +232,10 @@ const QRScanner = ({ onScan, onClose }) => {
             console.log('QR Scanned:', scannedData);
 
             // Validate URL format
-            if (scannedData.includes('appjoysnap.com/gh/')) {
+            if (scannedData.includes('appJoysnap.com/gh/')) {
                 onScan(scannedData);
             } else {
-                setError('QR code không hợp lệ. Vui lòng quét mã QR của joySnap event.');
+                setError('QR code không hợp lệ. Vui lòng quét mã QR của Joysnap event.');
                 setTimeout(() => setError(''), 3000);
             }
         }
@@ -375,7 +375,7 @@ const HomeScreen = ({ onEventClick, onCreateEvent }) => {
 
     const handleQRScan = (scannedUrl) => {
         // Parse URL để lấy shortCode
-        // Format: https://appjoysnap.com/gh/{shortCode}
+        // Format: https://appJoysnap.com/gh/{shortCode}
         const match = scannedUrl.match(/\/gh\/([a-zA-Z0-9]+)/);
         if (match && match[1]) {
             const shortCode = match[1];
@@ -411,7 +411,7 @@ const HomeScreen = ({ onEventClick, onCreateEvent }) => {
             {/* Header với QR scan button */}
             <header className="sticky top-0 bg-white border-b border-gray-100 z-40">
                 <div className="flex items-center justify-between px-4 py-3">
-                    <h1 className="text-xl font-bold">joySnap</h1>
+                    <h1 className="text-xl font-bold">Joysnap</h1>
                     <button
                         onClick={() => setShowScanner(true)}
                         className="w-10 h-10 rounded-full bg-[#ff5722] flex items-center justify-center"
@@ -645,7 +645,7 @@ router.post('/', authenticateUser, async (req, res) => {
                 title: event.title,
                 description: event.description,
                 shortCode: event.short_code,
-                shareUrl: `https://appjoysnap.com/gh/${event.short_code}`,
+                shareUrl: `https://appJoysnap.com/gh/${event.short_code}`,
                 coverImageUrl: event.cover_image_url,
                 location: event.location,
                 isPublic: event.is_public,
@@ -791,7 +791,7 @@ Deep link cho phép mở app trực tiếp từ link thay vì mở browser.
         "apps": [],
         "details": [
             {
-                "appID": "TEAM_ID.com.joysnap.app",
+                "appID": "TEAM_ID.com.Joysnap.app",
                 "paths": [
                     "/gh/*",
                     "/event/*"
@@ -811,7 +811,7 @@ Deep link cho phép mở app trực tiếp từ link thay vì mở browser.
         "relation": ["delegate_permission/common.handle_all_urls"],
         "target": {
             "namespace": "android_app",
-            "package_name": "com.joysnap.app",
+            "package_name": "com.Joysnap.app",
             "sha256_cert_fingerprints": [
                 "YOUR_APP_SHA256_FINGERPRINT"
             ]
@@ -835,7 +835,7 @@ function App() {
             console.log('Deep link received:', url);
 
             // Parse URL
-            // Format: https://appjoysnap.com/gh/{shortCode}
+            // Format: https://appJoysnap.com/gh/{shortCode}
             if (url.includes('/gh/')) {
                 const match = url.match(/\/gh\/([a-zA-Z0-9]+)/);
                 if (match && match[1]) {
@@ -864,7 +864,7 @@ function App() {
         try {
             // Fetch event data
             const response = await fetch(
-                `https://api.appjoysnap.com/api/events/by-shortcode/${shortCode}`
+                `https://api.appJoysnap.com/api/events/by-shortcode/${shortCode}`
             );
             const data = await response.json();
 
@@ -902,7 +902,7 @@ export const requestCameraPermission = async () => {
         if (permission === 'denied') {
             Alert.alert(
                 'Cần quyền truy cập camera',
-                'joySnap cần quyền truy cập camera để quét mã QR. Vui lòng cấp quyền trong Cài đặt.',
+                'Joysnap cần quyền truy cập camera để quét mã QR. Vui lòng cấp quyền trong Cài đặt.',
                 [
                     { text: 'Huỷ', style: 'cancel' },
                     {
@@ -964,14 +964,14 @@ const QRScannerScreen = ({ navigation, route }) => {
                 const qrData = codes[0].value;
                 console.log('QR Scanned:', qrData);
 
-                // Validate joySnap QR code
-                if (qrData.includes('appjoysnap.com/gh/')) {
+                // Validate Joysnap QR code
+                if (qrData.includes('appJoysnap.com/gh/')) {
                     setScanned(true);
                     handleQRScanned(qrData);
                 } else {
                     Alert.alert(
                         'QR code không hợp lệ',
-                        'Vui lòng quét mã QR của joySnap event.'
+                        'Vui lòng quét mã QR của Joysnap event.'
                     );
                 }
             }
@@ -1316,10 +1316,10 @@ const trackQRScan = async (eventId, userId, metadata) => {
 ### Flow hoàn chỉnh:
 
 1. **User tạo event** → Backend tạo shortCode → Trả về event data với shortCode
-2. **Frontend hiển thị QR** → Generate QR code từ link `https://appjoysnap.com/gh/{shortCode}`
+2. **Frontend hiển thị QR** → Generate QR code từ link `https://appJoysnap.com/gh/{shortCode}`
 3. **User khác quét QR**:
    - **Camera thường**: Hiện link → Mở browser → Deep link mở app (nếu có)
-   - **Trong app joySnap**: Scanner → Parse shortCode → Navigate trực tiếp vào event
+   - **Trong app Joysnap**: Scanner → Parse shortCode → Navigate trực tiếp vào event
 
 ### Ưu điểm của hệ thống:
 

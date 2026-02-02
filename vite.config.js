@@ -21,8 +21,8 @@ export default defineConfig({
       includeAssets: ['favicon.ico', 'icons/*.png'],
 
       manifest: {
-        name: 'joySnap - Make Your Memory Become Memorable',
-        short_name: 'joySnap',
+        name: 'Joysnap - Make Your Memory Become Memorable',
+        short_name: 'Joysnap',
         description: 'Chia sẻ khoảnh khắc đáng nhớ với bạn bè và gia đình',
         theme_color: '#ff5722',
         background_color: '#faf9f9',
@@ -52,7 +52,7 @@ export default defineConfig({
 
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/api\.joysnap\.com\/.*$/,
+            urlPattern: /^https:\/\/api\.Joysnap\.com\/.*$/,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api-cache',

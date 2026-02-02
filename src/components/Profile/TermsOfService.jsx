@@ -7,16 +7,15 @@ const TermsOfService = () => {
 
     return (
         <div className="min-h-screen bg-white text-gray-900 pb-10">
-            {/* Header */}
-            <div className="sticky top-0 z-50 bg-white border-b border-gray-100 flex items-center px-4 py-3" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
+            {/* Header - Left Aligned */}
+            <div className="sticky top-0 z-50 bg-white border-b border-gray-100 flex items-center px-4 py-4" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button
                     onClick={() => navigate(-1)}
-                    className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center hover:bg-gray-100 transition-all mr-3"
+                    className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-all mr-3"
                 >
                     <ChevronLeft className="w-6 h-6 text-gray-900" />
                 </button>
-                <h1 className="text-base font-bold flex-1">Điều Khoản Dịch Vụ</h1>
-                <div className="w-10"></div>
+                <h1 className="text-base font-bold text-gray-900">Điều Khoản Dịch Vụ</h1>
             </div>
 
             {/* Content */}
@@ -28,9 +27,9 @@ const TermsOfService = () => {
                 </div>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">1. Chào mừng bạn đến với ngôi nhà chung JoySnap</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-800">1. Chào mừng bạn đến với ngôi nhà chung Joysnap</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Chúng tôi rất vinh dự khi được bạn tin chọn là nơi lưu giữ những khoảnh khắc quý giá trong cuộc sống. Mục tiêu của JoySnap là kiến tạo một không gian số ấm áp, nơi mọi kỷ niệm đều được nâng niu và trân trọng.
+                        Chúng tôi rất vinh dự khi được bạn tin chọn là nơi lưu giữ những khoảnh khắc quý giá trong cuộc sống. Mục tiêu của Joysnap là kiến tạo một không gian số ấm áp, nơi mọi kỷ niệm đều được nâng niu và trân trọng.
                         <br /><br />
                         Khi sử dụng dịch vụ của chúng tôi, đồng nghĩa với việc bạn đã thấu hiểu và đồng hành cùng các nguyên tắc dưới đây để cùng xây dựng một cộng đồng văn minh.
                     </p>
@@ -39,7 +38,7 @@ const TermsOfService = () => {
                 <section>
                     <h2 className="text-lg font-bold mb-3 text-gray-800">2. Giá trị chúng tôi mang lại</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        JoySnap cung cấp nền tảng công nghệ giúp kết nối và sẻ chia cảm xúc thông qua các tính năng ưu việt:
+                        Joysnap cung cấp nền tảng công nghệ giúp kết nối và sẻ chia cảm xúc thông qua các tính năng ưu việt:
                     </p>
                     <ul className="text-gray-600 text-sm leading-relaxed mt-2 space-y-1 ml-4">
                         <li>• <strong>Kiến tạo sự kiện:</strong> Dễ dàng tổ chức và mời bạn bè tham gia chỉ với một thao tác quét QR.</li>
@@ -52,9 +51,9 @@ const TermsOfService = () => {
                 <section>
                     <h2 className="text-lg font-bold mb-3 text-gray-800">3. Quyền sở hữu và Bảo vệ tác quyền</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Tại JoySnap, mỗi bức ảnh và dòng chữ bạn chia sẻ đều là tài sản trí tuệ và tinh thần của riêng bạn.
+                        Tại Joysnap, mỗi bức ảnh và dòng chữ bạn chia sẻ đều là tài sản trí tuệ và tinh thần của riêng bạn.
                         <br /><br />
-                        Chúng tôi khẳng định bạn nắm giữ toàn quyền sở hữu đối với nội dung mình tạo ra. JoySnap chỉ đóng vai trò là "chiếc rương bảo mật" giúp lưu trữ an toàn và truyền tải trọn vẹn những cảm xúc đó đến đúng những người bạn yêu thương.
+                        Chúng tôi khẳng định bạn nắm giữ toàn quyền sở hữu đối với nội dung mình tạo ra. Joysnap chỉ đóng vai trò là "chiếc rương bảo mật" giúp lưu trữ an toàn và truyền tải trọn vẹn những cảm xúc đó đến đúng những người bạn yêu thương.
                     </p>
                 </section>
 
@@ -87,7 +86,7 @@ const TermsOfService = () => {
                 <section>
                     <h2 className="text-lg font-bold mb-3 text-gray-800">6. Bảo mật tài khoản</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Tài khoản JoySnap là chìa khóa định danh của bạn trong thế giới số. Chúng tôi khuyến nghị bạn bảo quản thông tin đăng nhập cẩn thận.
+                        Tài khoản Joysnap là chìa khóa định danh của bạn trong thế giới số. Chúng tôi khuyến nghị bạn bảo quản thông tin đăng nhập cẩn thận.
                         <br /><br />
                         Đội ngũ hỗ trợ của chúng tôi luôn túc trực để trợ giúp bạn ngay lập tức khi phát hiện bất kỳ dấu hiệu bất thường nào.
                     </p>
@@ -104,7 +103,7 @@ const TermsOfService = () => {
                 <section>
                     <h2 className="text-lg font-bold mb-3 text-gray-800">8. Đồng hành và Phát triển</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        JoySnap luôn lắng nghe và đổi mới mỗi ngày để phục vụ bạn tốt hơn.
+                        Joysnap luôn lắng nghe và đổi mới mỗi ngày để phục vụ bạn tốt hơn.
                         Mọi sự thay đổi về chính sách hay tính năng đều hướng đến mục tiêu duy nhất: Tối ưu hóa trải nghiệm của người dùng.
                     </p>
                 </section>
@@ -113,7 +112,7 @@ const TermsOfService = () => {
                     <h2 className="text-lg font-bold mb-3 text-gray-800">9. Liên hệ</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Nếu có bất kỳ thắc mắc nào, đừng ngần ngại liên hệ với chúng tôi qua email:
-                        <span className="text-[#ff5722] font-medium"> support@joysnap.app</span>
+                        <span className="text-[#ff5722] font-medium"> support@Joysnap.app</span>
                     </p>
                 </section>
 

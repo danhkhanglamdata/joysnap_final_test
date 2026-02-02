@@ -30,7 +30,7 @@ const GuestHomeScreen = () => {
             <div className="bg-white sticky top-0 z-40 px-4 sm:px-6 pb-4 sm:pb-6" style={{ paddingTop: 'max(1.5rem, calc(env(safe-area-inset-top) + 1.5rem))' }}>
                 <div className="flex justify-between items-center mb-6 sm:mb-8">
                     <button onClick={() => window.location.reload()} className="focus:outline-none transition-transform active:scale-95 -ml-1">
-                        <img src={LogoHeaderFinal} alt="joySnap" className="h-10 sm:h-12 object-contain" />
+                        <img src={LogoHeaderFinal} alt="Joysnap" className="h-10 sm:h-12 object-contain" />
                     </button>
                     <div className="flex items-center gap-3 sm:gap-4">
                         <button

@@ -7,16 +7,15 @@ const UserPolicy = () => {
 
     return (
         <div className="min-h-screen bg-white text-gray-900 pb-10">
-            {/* Header */}
-            <div className="sticky top-0 z-50 bg-white border-b border-gray-100 flex items-center px-4 py-3" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
+            {/* Header - Left Aligned */}
+            <div className="sticky top-0 z-50 bg-white border-b border-gray-100 flex items-center px-4 py-4" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button
                     onClick={() => navigate(-1)}
-                    className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center hover:bg-gray-100 transition-all mr-3"
+                    className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-all mr-3"
                 >
                     <ChevronLeft className="w-6 h-6 text-gray-900" />
                 </button>
-                <h1 className="text-base font-bold flex-1">Chính Sách Bảo Mật</h1>
-                <div className="w-10"></div>
+                <h1 className="text-base font-bold text-gray-900">Chính Sách Bảo Mật</h1>
             </div>
 
             {/* Content */}
@@ -30,7 +29,7 @@ const UserPolicy = () => {
                 <section>
                     <h2 className="text-lg font-bold mb-3 text-gray-800">1. Sự minh bạch trong thu thập dữ liệu</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Tại JoySnap, chúng tôi đề cao sự minh bạch. Để đảm bảo trải nghiệm dịch vụ tốt nhất, chúng tôi chỉ thu thập những thông tin cần thiết và tối thiểu:
+                        Tại Joysnap, chúng tôi đề cao sự minh bạch. Để đảm bảo trải nghiệm dịch vụ tốt nhất, chúng tôi chỉ thu thập những thông tin cần thiết và tối thiểu:
                     </p>
                     <ul className="text-gray-600 text-sm leading-relaxed mt-2 space-y-1 ml-4">
                         <li>• <strong>Hồ sơ người dùng:</strong> Các thông tin cơ bản giúp định danh và kết nối bạn với sự kiện.</li>
@@ -54,7 +53,7 @@ const UserPolicy = () => {
                 <section>
                     <h2 className="text-lg font-bold mb-3 text-gray-800">3. Cam kết bảo mật tuyệt đối</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Bảo vệ dữ liệu cá nhân của khách hàng là tôn chỉ hoạt động của JoySnap. Chúng tôi hiểu rằng sự an tâm của bạn là vô giá.
+                        Bảo vệ dữ liệu cá nhân của khách hàng là tôn chỉ hoạt động của Joysnap. Chúng tôi hiểu rằng sự an tâm của bạn là vô giá.
                         <br /><br />
                         <strong className="text-gray-800">Chúng tôi cam kết tuyệt đối không thương mại hóa dữ liệu người dùng dưới bất kỳ hình thức nào.</strong>
                         <br /><br />
@@ -65,7 +64,7 @@ const UserPolicy = () => {
                 <section>
                     <h2 className="text-lg font-bold mb-3 text-gray-800">4. Tiêu chuẩn an toàn khắt khe</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Hệ thống JoySnap được xây dựng dựa trên các tiêu chuẩn bảo mật tiên tiến nhất. Đội ngũ kỹ thuật của chúng tôi làm việc không ngừng nghỉ để thiết lập những hàng rào bảo vệ vững chắc:
+                        Hệ thống Joysnap được xây dựng dựa trên các tiêu chuẩn bảo mật tiên tiến nhất. Đội ngũ kỹ thuật của chúng tôi làm việc không ngừng nghỉ để thiết lập những hàng rào bảo vệ vững chắc:
                     </p>
                     <ul className="text-gray-600 text-sm leading-relaxed mt-2 space-y-1 ml-4">
                         <li>• Mã hóa toàn trình dữ liệu truyền tải (HTTPS).</li>
@@ -77,7 +76,7 @@ const UserPolicy = () => {
                 <section>
                     <h2 className="text-lg font-bold mb-3 text-gray-800">5. Tôn trọng quyền làm chủ</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        Tại JoySnap, bạn là người sở hữu duy nhất đối với dữ liệu của mình. Chúng tôi tôn trọng tuyệt đối quyền kiểm soát của bạn:
+                        Tại Joysnap, bạn là người sở hữu duy nhất đối với dữ liệu của mình. Chúng tôi tôn trọng tuyệt đối quyền kiểm soát của bạn:
                     </p>
                     <ul className="text-gray-600 text-sm leading-relaxed mt-2 space-y-1 ml-4">
                         <li>• Bạn có quyền truy cập, chỉnh sửa hoặc xóa thông tin cá nhân bất cứ lúc nào.</li>
@@ -89,7 +88,7 @@ const UserPolicy = () => {
                 <section>
                     <h2 className="text-lg font-bold mb-3 text-gray-800">6. Độ tuổi sử dụng</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
-                        JoySnap dành cho người dùng từ 13 tuổi trở lên. Nếu bạn là phụ huynh và phát hiện con mình sử dụng dịch vụ mà chưa đủ tuổi, vui lòng liên hệ với chúng tôi.
+                        Joysnap dành cho người dùng từ 13 tuổi trở lên. Nếu bạn là phụ huynh và phát hiện con mình sử dụng dịch vụ mà chưa đủ tuổi, vui lòng liên hệ với chúng tôi.
                     </p>
                 </section>
 
@@ -97,7 +96,7 @@ const UserPolicy = () => {
                     <h2 className="text-lg font-bold mb-3 text-gray-800">7. Liên hệ</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Nếu có bất kỳ câu hỏi nào về quyền riêng tư, đừng ngần ngại liên hệ với chúng tôi qua email:
-                        <span className="text-[#ff5722] font-medium"> support@joysnap.app</span>
+                        <span className="text-[#ff5722] font-medium"> support@Joysnap.app</span>
                     </p>
                 </section>
 

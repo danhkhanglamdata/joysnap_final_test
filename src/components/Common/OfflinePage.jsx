@@ -13,7 +13,7 @@ const OfflinePage = ({ onRetry }) => {
             </h1>
 
             <p className="text-gray-600 mb-8 max-w-xs mx-auto">
-                Vui lòng kiểm tra lại đường truyền internet của bạn để tiếp tục sử dụng joySnap.
+                Vui lòng kiểm tra lại đường truyền internet của bạn để tiếp tục sử dụng Joysnap.
             </p>
 
             <button

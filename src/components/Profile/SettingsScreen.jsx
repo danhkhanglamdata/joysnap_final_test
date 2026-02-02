@@ -65,8 +65,7 @@ const SettingsScreen = () => {
     };
 
     const handleFeedback = () => {
-        // TODO: Navigate to feedback screen
-        alert('Tính năng phản hồi đang được phát triển');
+        navigate('/settings/feedback');
     };
 
     return (

@@ -81,7 +81,7 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
                     const url = URL.createObjectURL(blob);
                     const link = document.createElement('a');
                     link.href = url;
-                    link.download = `joysnap-${eventData?.shortCode || 'event'}.png`;
+                    link.download = `Joysnap-${eventData?.shortCode || 'event'}.png`;
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
@@ -309,7 +309,7 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
                                 </div>
                                 <div className="flex-1">
                                     <h4 className="font-semibold text-gray-900 text-sm mb-1">
-                                        Quét trong app joySnap
+                                        Quét trong app Joysnap
                                     </h4>
                                     <p className="text-gray-600 text-xs leading-relaxed">
                                         Tự động chuyển vào event mà không cần mở trình duyệt

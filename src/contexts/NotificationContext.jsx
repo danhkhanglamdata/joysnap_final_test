@@ -18,7 +18,7 @@ export const NotificationProvider = ({ children }) => {
 
     // Load notifications from localStorage on mount
     useEffect(() => {
-        const savedNotifications = localStorage.getItem('joysnap_notifications');
+        const savedNotifications = localStorage.getItem('Joysnap_notifications');
         if (savedNotifications) {
             try {
                 const notificationsData = JSON.parse(savedNotifications);
@@ -29,7 +29,7 @@ export const NotificationProvider = ({ children }) => {
                 if (needsMigration) {
                     // console.log('NotificationContext - Migrating old notification data...');
                     // Clear old data and reinitialize
-                    localStorage.removeItem('joysnap_notifications');
+                    localStorage.removeItem('Joysnap_notifications');
                     initializeMockNotifications();
                 } else {
                     setNotifications(notificationsData);
@@ -40,7 +40,7 @@ export const NotificationProvider = ({ children }) => {
                 }
             } catch (error) {
                 console.error('Error parsing saved notifications:', error);
-                localStorage.removeItem('joysnap_notifications');
+                localStorage.removeItem('Joysnap_notifications');
                 // Initialize with mock data
                 initializeMockNotifications();
             }
@@ -159,7 +159,7 @@ export const NotificationProvider = ({ children }) => {
         setNotifications(mockNotifications);
         const unread = mockNotifications.filter(n => !n.isRead).length;
         setUnreadCount(unread);
-        localStorage.setItem('joysnap_notifications', JSON.stringify(mockNotifications));
+        localStorage.setItem('Joysnap_notifications', JSON.stringify(mockNotifications));
     };
 
     /**
@@ -181,7 +181,7 @@ export const NotificationProvider = ({ children }) => {
         setUnreadCount(unread);
 
         // Save to localStorage
-        localStorage.setItem('joysnap_notifications', JSON.stringify(updatedNotifications));
+        localStorage.setItem('Joysnap_notifications', JSON.stringify(updatedNotifications));
     };
 
     /**
@@ -197,7 +197,7 @@ export const NotificationProvider = ({ children }) => {
         setUnreadCount(0);
 
         // Save to localStorage
-        localStorage.setItem('joysnap_notifications', JSON.stringify(updatedNotifications));
+        localStorage.setItem('Joysnap_notifications', JSON.stringify(updatedNotifications));
     };
 
     /**
@@ -217,7 +217,7 @@ export const NotificationProvider = ({ children }) => {
         setUnreadCount(unreadCount + 1);
 
         // Save to localStorage
-        localStorage.setItem('joysnap_notifications', JSON.stringify(updatedNotifications));
+        localStorage.setItem('Joysnap_notifications', JSON.stringify(updatedNotifications));
     };
 
     const value = {

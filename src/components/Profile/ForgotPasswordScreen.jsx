@@ -35,7 +35,7 @@ const ForgotPasswordScreen = () => {
         }
 
         // Validate against registered email
-        const savedUser = user || JSON.parse(localStorage.getItem('joysnap_user'));
+        const savedUser = user || JSON.parse(localStorage.getItem('Joysnap_user'));
         const registeredEmail = savedUser?.email;
 
         // If we have a registered email, check against it. 

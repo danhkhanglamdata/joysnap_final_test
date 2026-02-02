@@ -40,7 +40,7 @@ const ChangePasswordScreen = () => {
         if (!currentPassword) return;
 
         const timer = setTimeout(() => {
-            const savedUser = user || JSON.parse(localStorage.getItem('joysnap_user'));
+            const savedUser = user || JSON.parse(localStorage.getItem('Joysnap_user'));
             const actualCurrentPass = savedUser?.password || 'password123';
 
             if (currentPassword !== actualCurrentPass) {
@@ -84,7 +84,7 @@ const ChangePasswordScreen = () => {
 
     // Validate for Submit (Instant Check)
     const validateForSubmit = () => {
-        const savedUser = user || JSON.parse(localStorage.getItem('joysnap_user'));
+        const savedUser = user || JSON.parse(localStorage.getItem('Joysnap_user'));
         const actualCurrentPass = savedUser?.password || 'password123';
         let isValid = true;
         const submitErrors = { ...debouncedErrors }; // Start with existing messages
@@ -123,10 +123,10 @@ const ChangePasswordScreen = () => {
 
         setIsLoading(true);
         setTimeout(() => {
-            const savedUser = user || JSON.parse(localStorage.getItem('joysnap_user'));
+            const savedUser = user || JSON.parse(localStorage.getItem('Joysnap_user'));
             if (savedUser) {
                 const updatedUser = { ...savedUser, password: newPassword };
-                localStorage.setItem('joysnap_user', JSON.stringify(updatedUser)); // Update Local
+                localStorage.setItem('Joysnap_user', JSON.stringify(updatedUser)); // Update Local
             }
             setIsLoading(false);
             alert('Đổi mật khẩu thành công!');

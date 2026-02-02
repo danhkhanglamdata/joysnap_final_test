@@ -24,8 +24,8 @@ export const AuthProvider = ({ children }) => {
 
     // Load user from localStorage on mount
     useEffect(() => {
-        const savedUser = localStorage.getItem('joysnap_user');
-        const savedGuest = localStorage.getItem('joysnap_is_guest'); // Check guest session
+        const savedUser = localStorage.getItem('Joysnap_user');
+        const savedGuest = localStorage.getItem('Joysnap_is_guest'); // Check guest session
 
         if (savedUser) {
             try {
@@ -38,7 +38,7 @@ export const AuthProvider = ({ children }) => {
                 setIsAuthenticated(true);
             } catch (error) {
                 console.error('Error parsing saved user:', error);
-                localStorage.removeItem('joysnap_user');
+                localStorage.removeItem('Joysnap_user');
             }
         } else if (savedGuest === 'true') {
             setIsGuest(true);
@@ -54,8 +54,8 @@ export const AuthProvider = ({ children }) => {
         setIsGuest(true);
         setIsAuthenticated(false);
         setUser(null);
-        localStorage.setItem('joysnap_is_guest', 'true');
-        localStorage.removeItem('joysnap_user');
+        localStorage.setItem('Joysnap_is_guest', 'true');
+        localStorage.removeItem('Joysnap_user');
     };
 
     /**
@@ -85,7 +85,7 @@ export const AuthProvider = ({ children }) => {
 
             setUser(userData);
             setIsAuthenticated(true);
-            localStorage.setItem('joysnap_user', JSON.stringify(userData));
+            localStorage.setItem('Joysnap_user', JSON.stringify(userData));
 
             return true;
         } catch (error) {
@@ -100,7 +100,7 @@ export const AuthProvider = ({ children }) => {
     const logout = () => {
         setUser(null);
         setIsAuthenticated(false);
-        localStorage.removeItem('joysnap_user');
+        localStorage.removeItem('Joysnap_user');
     };
 
     /**
@@ -128,7 +128,7 @@ export const AuthProvider = ({ children }) => {
 
             setUser(newUser);
             setIsAuthenticated(true);
-            localStorage.setItem('joysnap_user', JSON.stringify(newUser));
+            localStorage.setItem('Joysnap_user', JSON.stringify(newUser));
 
             return true;
         } catch (error) {

@@ -4,7 +4,7 @@
  */
 
 // App Information
-export const APP_NAME = 'joySnap';
+export const APP_NAME = 'Joysnap';
 export const APP_TAGLINE = 'Make Your Memory Become Memorable';
 export const APP_VERSION = '1.0.0';
 
@@ -15,10 +15,10 @@ export const API_TIMEOUT = 30000; // 30 seconds
 
 // Storage Keys
 export const STORAGE_KEYS = {
-    USER: 'joysnap_user',
-    AUTH_TOKEN: 'joysnap_token',
-    INSTALL_BANNER_DISMISSED: 'joysnap_install_dismissed',
-    THEME: 'joysnap_theme'
+    USER: 'Joysnap_user',
+    AUTH_TOKEN: 'Joysnap_token',
+    INSTALL_BANNER_DISMISSED: 'Joysnap_install_dismissed',
+    THEME: 'Joysnap_theme'
 };
 
 // UI Constants

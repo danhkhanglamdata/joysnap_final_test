@@ -7,7 +7,7 @@
 const EXISTING_EMAILS = [
     'test@gmail.com',
     'admin@gmail.com',
-    'joysnap@gmail.com',
+    'Joysnap@gmail.com',
     'user@gmail.com'
 ];
 

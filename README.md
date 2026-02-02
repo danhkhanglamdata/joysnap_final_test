@@ -1,6 +1,6 @@
-# JoySnap - Nền Tảng Chia Sẻ Khoảnh Khắc Sự Kiện
+# Joysnap - Nền Tảng Chia Sẻ Khoảnh Khắc Sự Kiện
 
-JoySnap giải quyết bài toán "lưu giữ cảm xúc" tại các sự kiện. Thay vì chỉ chụp ảnh và lưu riêng lẻ, JoySnap cho phép mọi người tham gia sự kiện cùng chia sẻ hình ảnh, video và cảm xúc vào một "dòng thời gian chung" (timeline), tạo nên một cuốn album kỹ thuật số sống động và đầy ý nghĩa.
+Joysnap giải quyết bài toán "lưu giữ cảm xúc" tại các sự kiện. Thay vì chỉ chụp ảnh và lưu riêng lẻ, Joysnap cho phép mọi người tham gia sự kiện cùng chia sẻ hình ảnh, video và cảm xúc vào một "dòng thời gian chung" (timeline), tạo nên một cuốn album kỹ thuật số sống động và đầy ý nghĩa.
 
 Dự án được xây dựng dưới dạng **Ứng Dụng Web Tiến Bộ (PWA)**, tập trung vào trải nghiệm người dùng di động (Mobile First), mượt mà và hiện đại.
 
@@ -24,7 +24,7 @@ Dự án được xây dựng dưới dạng **Ứng Dụng Web Tiến Bộ (PWA
 
 ## 🚀 Luồng Sản Phẩm
 
-JoySnap chia làm 2 luồng người dùng chính: **Người Tổ Chức** (Host) và **Khách Mời** (Guest).
+Joysnap chia làm 2 luồng người dùng chính: **Người Tổ Chức** (Host) và **Khách Mời** (Guest).
 
 ### 1. Luồng Người Tổ Chức
 Dành cho người muốn tổ chức sự kiện và mời bạn bè tham gia chia sẻ.

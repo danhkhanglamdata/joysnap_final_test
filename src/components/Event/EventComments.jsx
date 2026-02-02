@@ -470,8 +470,8 @@ const EventComments = ({ onBack }) => {
     // Check if user is Guest Logic
     // Priority: If user exists -> Logged in user (NOT Guest UI)
     // If no user AND guest flag -> Guest UI
-    const isRealUser = localStorage.getItem('joysnap_user');
-    const isGuestSession = localStorage.getItem('joysnap_is_guest') === 'true';
+    const isRealUser = localStorage.getItem('Joysnap_user');
+    const isGuestSession = localStorage.getItem('Joysnap_is_guest') === 'true';
     const isGuest = isGuestSession && !isRealUser;
 
     // Get event data from location state (passed from Detail Page)

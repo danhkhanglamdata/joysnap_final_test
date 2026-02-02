@@ -25,4 +25,4 @@ For now, you can use placeholder icons or copy from:
 - https://www.pwabuilder.com/imageGenerator
 
 ## Note
-Replace these placeholder files with actual joySnap branded icons before production deployment.
+Replace these placeholder files with actual Joysnap branded icons before production deployment.

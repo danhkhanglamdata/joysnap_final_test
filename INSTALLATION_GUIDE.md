@@ -64,13 +64,13 @@ npm run dev
 ## 📱 Tính Năng Mới Trong EventShareScreen
 
 ### 1. **QR Code Generation với qrcode.react**
-- Generate QR code từ URL: `https://appjoysnap.com/join/{shortCode}`
+- Generate QR code từ URL: `https://appJoysnap.com/join/{shortCode}`
 - SVG native, sắc nét trên mọi kích thước màn hình
 - Error correction level: **H (High - 30%)** - cho phép thêm logo sau này
 
 ### 2. **URL Format Mới**
-- **Cũ**: `https://appjoysnap.com/gh/{shortCode}`
-- **Mới**: `https://appjoysnap.com/join/{shortCode}` (rõ nghĩa hơn)
+- **Cũ**: `https://appJoysnap.com/gh/{shortCode}`
+- **Mới**: `https://appJoysnap.com/join/{shortCode}` (rõ nghĩa hơn)
 - Dynamic URL: Tự động detect `localhost` hoặc production domain
 
 ### 3. **Giao Diện Mới**
@@ -152,7 +152,7 @@ Bỏ comment trong EventShareScreen.jsx:
     size={280}
     level="H"
     imageSettings={{
-        src: "/joysnap-logo.png", // Đường dẫn logo
+        src: "/Joysnap-logo.png", // Đường dẫn logo
         x: undefined,
         y: undefined,
         height: 50,
@@ -188,4 +188,4 @@ Nếu gặp vấn đề, tham khảo:
 
 - **qrcode.react**: https://github.com/zpao/qrcode.react
 - **Approach by**: Gemini AI + Claude AI collaboration
-- **Design**: joySnap Team
+- **Design**: Joysnap Team
