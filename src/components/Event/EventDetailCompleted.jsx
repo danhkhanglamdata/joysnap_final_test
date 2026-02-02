@@ -54,8 +54,8 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
         }
     };
 
-    // Swipe detection
-    const swipeConfidenceThreshold = 10000;
+    // Swipe detection - Facebook-style: Fast and sensitive
+    const swipeConfidenceThreshold = 3000; // Cực kỳ nhạy như Facebook
     const swipePower = (offset, velocity) => {
         return Math.abs(offset) * velocity;
     };
@@ -63,8 +63,8 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
     const variants = {
         enter: (direction) => {
             return {
-                x: direction > 0 ? 300 : -300,
-                opacity: 0
+                x: direction > 0 ? '100%' : '-100%',
+                opacity: 0.7
             };
         },
         center: {
@@ -75,8 +75,8 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
         exit: (direction) => {
             return {
                 zIndex: 0,
-                x: direction < 0 ? 300 : -300,
-                opacity: 0
+                x: direction < 0 ? '100%' : '-100%',
+                opacity: 0.7
             };
         }
     };
@@ -109,12 +109,14 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                             animate="center"
                             exit="exit"
                             transition={{
-                                x: { type: "spring", stiffness: 300, damping: 30 },
-                                opacity: { duration: 0.2 }
+                                x: { type: "tween", duration: 0.2, ease: "easeOut" },
+                                opacity: { duration: 0.15, ease: "easeOut" }
                             }}
                             drag="x"
                             dragConstraints={{ left: 0, right: 0 }}
-                            dragElastic={1}
+                            dragElastic={0.1}
+                            dragMomentum={false}
+                            dragTransition={{ power: 0.2, timeConstant: 200 }}
                             onDragEnd={(e, { offset, velocity }) => {
                                 const swipe = swipePower(offset.x, velocity.x);
 
@@ -125,6 +127,7 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                                 }
                             }}
                             className="absolute w-full h-full object-contain cursor-grab active:cursor-grabbing"
+                            style={{ touchAction: 'pan-y' }}
                         />
                     </AnimatePresence>
 

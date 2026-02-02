@@ -1,4 +1,5 @@
 import React, { useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ChevronLeft, Globe, Lock, Tag, ImageIcon, X, Play } from 'lucide-react';
 import { useCreateEvent } from '../../hooks/useCreateEvent';
 import MediaPickerSheet from '../Common/MediaPickerSheet';
@@ -17,6 +18,16 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
     const videoInputRef = useRef(null);
     const titleTextareaRef = useRef(null);
 
+    // Get Edit Data
+    const location = useLocation(); // Make sure to import useLocation if not already there, but file shows it imported React, useRef, useEffect. Need to check imports.
+    // Wait, CreateEvent snippet didn't show useLocation import. I need to add it.
+
+    // Actually, let's check imports first. File content (from earlier view) had:
+    // import React, { useRef, useEffect } from 'react';
+    // It DOES NOT have useLocation. I need to add it.
+
+    const editEvent = location?.state?.editEvent;
+
     // Use Custom Hook
     const {
         privacy, setPrivacy,
@@ -32,7 +43,11 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
         handleFileSelect,
         handleRemoveFile,
         handleSubmit
-    } = useCreateEvent(onEventCreated, onBack);
+    } = useCreateEvent(onEventCreated, onBack, editEvent);
+
+
+
+    const [isFocused, setIsFocused] = React.useState(false);
 
     // ============ EFFECTS ============
 
@@ -94,6 +109,8 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                         autoFocus
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
+                        onFocus={() => setIsFocused(true)}
+                        onBlur={() => setTimeout(() => setIsFocused(false), 200)}
                         placeholder="Bạn đang nghĩ gì?"
                         className="w-full h-full bg-transparent text-base text-gray-900 placeholder-gray-400 border-none outline-none resize-none"
                     />
@@ -104,14 +121,14 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
 
     // ============ MAIN RENDER ============
     return (
-        <div className="min-h-screen bg-white pb-20 sm:pb-24">
+        <div className="min-h-screen bg-white pb-32 sm:pb-40">
             {/* H E A D E R */}
             <div className="sticky top-0 bg-white border-b border-gray-100 z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
                 <div className="flex items-center justify-between px-4 py-3">
                     <button onClick={onBack} className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
                         <ChevronLeft className="w-6 h-6 text-gray-900" />
                     </button>
-                    <h1 className="text-lg font-bold text-gray-900">Tạo Event</h1>
+                    <h1 className="text-base font-bold text-gray-900">{editEvent ? 'Chỉnh sửa Event' : 'Tạo Event'}</h1>
                     <div className="w-10 h-10"></div>
                 </div>
             </div>
@@ -230,6 +247,8 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                         }}
                         placeholder="Nhập tiêu đề"
                         rows={1}
+                        onFocus={() => setIsFocused(true)}
+                        onBlur={() => setTimeout(() => setIsFocused(false), 200)}
                         className={`w-full px-4 py-3 bg-gray-50 border ${titleError ? 'border-red-500' : 'border-gray-200'} rounded-xl text-base text-gray-900 outline-none focus:border-[#ff5722] resize-none overflow-hidden`}
                     />
                     {titleError && <p className="text-red-500 text-sm mt-1">{titleError}</p>}
@@ -248,14 +267,32 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                     </button>
                 </div>
 
-                {/* Submit */}
-                <button
-                    onClick={handleSubmit}
-                    className={`w-full py-4 text-white font-bold text-lg rounded-2xl shadow-lg transition-all ${title.trim() ? 'bg-[#ff5722] hover:bg-[#f4511e]' : 'bg-gray-300'}`}
-                >
-                    Đăng
-                </button>
+                {/* Fixed Bottom Action Bar (Only shows when focused) */}
+                {isFocused && (
+                    <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100 z-50" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+                        <button
+                            onMouseDown={(e) => e.preventDefault()} // Prevent focus loss on click
+                            onClick={handleSubmit}
+                            className={`w-full py-3.5 text-white font-bold text-lg rounded-full shadow-lg transition-all active:scale-[0.98] ${title.trim() ? 'bg-[#ff5722] hover:bg-[#f4511e] shadow-orange-500/25' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                        >
+                            {editEvent ? 'Lưu thay đổi' : 'Đăng'}
+                        </button>
+                    </div>
+                )}
+
+                {/* Inline Submit Button (Always visible in flow) */}
+                <div className={`px-4 pb-6 ${isFocused ? 'opacity-0 pointer-events-none h-0' : ''}`}>
+                    <button
+                        onClick={handleSubmit}
+                        className={`w-full py-3.5 text-white font-bold text-lg rounded-full shadow-lg transition-all active:scale-[0.98] ${title.trim() ? 'bg-[#ff5722] hover:bg-[#f4511e] shadow-orange-500/25' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                    >
+                        {editEvent ? 'Lưu thay đổi' : 'Đăng'}
+                    </button>
+                </div>
+
             </div>
+
+            {/* Hidden Inputs */}
 
             {/* Hidden Inputs */}
             {/* Thư viện ảnh */}
@@ -295,14 +332,17 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                 onSelectVideo={() => { setShowMediaSheet(false); videoInputRef.current?.click(); }}
             />
 
-            {/* TabBar */}
-            <TabBar
-                activeTab="create"
-                onCreateEvent={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                onHomeClick={onHomeClick}
-                onScanClick={onScanClick}
-                onProfileClick={() => window.location.href = '/profile'}
-            />
+            {/* TabBar (Only when NOT focused) */}
+            {!isFocused && (
+                <TabBar
+                    activeTab="create"
+                    onCreateEvent={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                    onHomeClick={onHomeClick}
+                    onScanClick={onScanClick}
+                    onProfileClick={() => window.location.href = '/profile'}
+                />
+            )}
+
         </div>
     );
 };

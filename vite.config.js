@@ -1,9 +1,19 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import tailwindcss from 'tailwindcss'
+import autoprefixer from 'autoprefixer'
 
 // https://vite.dev/config/
 export default defineConfig({
+  css: {
+    postcss: {
+      plugins: [
+        tailwindcss,
+        autoprefixer,
+      ],
+    },
+  },
   plugins: [
     react(),
     VitePWA({
@@ -11,8 +21,8 @@ export default defineConfig({
       includeAssets: ['favicon.ico', 'icons/*.png'],
 
       manifest: {
-        name: 'joySnap - Make Your Memory Become Memorable',
-        short_name: 'joySnap',
+        name: 'Joysnap - Make Your Memory Become Memorable',
+        short_name: 'Joysnap',
         description: 'Chia sẻ khoảnh khắc đáng nhớ với bạn bè và gia đình',
         theme_color: '#ff5722',
         background_color: '#faf9f9',
@@ -42,7 +52,7 @@ export default defineConfig({
 
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/api\.joysnap\.com\/.*$/,
+            urlPattern: /^https:\/\/api\.Joysnap\.com\/.*$/,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api-cache',
@@ -98,7 +108,7 @@ export default defineConfig({
       },
 
       devOptions: {
-        enabled: true,
+        enabled: false,
         type: 'module'
       }
     })

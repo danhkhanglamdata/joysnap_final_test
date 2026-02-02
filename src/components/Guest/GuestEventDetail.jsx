@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPi
 import { motion, AnimatePresence } from 'framer-motion';
 import EventComments from '../Event/EventComments';
 import TabBar from '../Common/TabBar';
+import AuthRequiredModal from '../Auth/AuthRequiredModal';
 
 /**
  * GuestEventDetail
@@ -23,6 +24,7 @@ const GuestEventDetail = () => {
     const [isExpanded, setIsExpanded] = useState(false);
     const [isTitleExpanded, setIsTitleExpanded] = useState(false);
     const [showComments, setShowComments] = useState(false);
+    const [showAuthModal, setShowAuthModal] = useState(false);
 
     // Get images array
     const eventImages = event?.images || (event?.image ? [event.image] : []);
@@ -46,14 +48,25 @@ const GuestEventDetail = () => {
         }
     };
 
-    // Swipe detection
-    const swipeConfidenceThreshold = 10000;
+    // Swipe detection - Facebook-style: Fast and sensitive
+    const swipeConfidenceThreshold = 3000; // Cực kỳ nhạy như Facebook
     const swipePower = (offset, velocity) => Math.abs(offset) * velocity;
 
     const variants = {
-        enter: (direction) => ({ x: direction > 0 ? 300 : -300, opacity: 0 }),
-        center: { zIndex: 1, x: 0, opacity: 1 },
-        exit: (direction) => ({ zIndex: 0, x: direction < 0 ? 300 : -300, opacity: 0 })
+        enter: (direction) => ({
+            x: direction > 0 ? '100%' : '-100%',
+            opacity: 0.7
+        }),
+        center: {
+            zIndex: 1,
+            x: 0,
+            opacity: 1
+        },
+        exit: (direction) => ({
+            zIndex: 0,
+            x: direction < 0 ? '100%' : '-100%',
+            opacity: 0.7
+        })
     };
 
     return (
@@ -72,10 +85,10 @@ const GuestEventDetail = () => {
                 </div>
             </div>
 
-            {/* Image Carousel */}
+            {/* Image Carousel - Smooth Mobile Swipe */}
             {hasImages && (
                 <div className="relative w-full h-[35vh] sm:h-[40vh] overflow-hidden bg-black">
-                    <AnimatePresence initial={false} custom={direction}>
+                    <AnimatePresence initial={false} custom={direction} mode="popLayout">
                         <motion.img
                             key={page}
                             src={eventImages[currentImageIndex]}
@@ -85,10 +98,15 @@ const GuestEventDetail = () => {
                             initial="enter"
                             animate="center"
                             exit="exit"
-                            transition={{ x: { type: "spring", stiffness: 300, damping: 30 }, opacity: { duration: 0.2 } }}
+                            transition={{
+                                x: { type: "tween", duration: 0.2, ease: "easeOut" },
+                                opacity: { duration: 0.15, ease: "easeOut" }
+                            }}
                             drag="x"
                             dragConstraints={{ left: 0, right: 0 }}
-                            dragElastic={1}
+                            dragElastic={0.1}
+                            dragMomentum={false}
+                            dragTransition={{ power: 0.2, timeConstant: 200 }}
                             onDragEnd={(e, { offset, velocity }) => {
                                 const swipe = swipePower(offset.x, velocity.x);
                                 if (swipe < -swipeConfidenceThreshold) paginate(1);
@@ -198,8 +216,14 @@ const GuestEventDetail = () => {
                 activeTab="home" // Or leave undefined
                 onHomeClick={() => navigate('/guest/home')}
                 onScanClick={() => navigate('/scan')}
-                onCreateEvent={() => alert('Vui lòng đăng nhập để tạo sự kiện!')}
-                onProfileClick={() => alert('Vui lòng đăng nhập để xem hồ sơ!')}
+                onCreateEvent={() => setShowAuthModal(true)}
+                onProfileClick={() => setShowAuthModal(true)}
+            />
+
+            {/* Auth Required Modal */}
+            <AuthRequiredModal
+                isOpen={showAuthModal}
+                onClose={() => setShowAuthModal(false)}
             />
         </div>
     );

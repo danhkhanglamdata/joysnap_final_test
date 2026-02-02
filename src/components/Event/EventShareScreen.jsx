@@ -81,7 +81,7 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
                     const url = URL.createObjectURL(blob);
                     const link = document.createElement('a');
                     link.href = url;
-                    link.download = `joysnap-${eventData?.shortCode || 'event'}.png`;
+                    link.download = `Joysnap-${eventData?.shortCode || 'event'}.png`;
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
@@ -140,7 +140,7 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
                     >
                         <ChevronLeft className="w-6 h-6 text-gray-900" />
                     </button>
-                    <h1 className="text-lg font-bold text-gray-900">Chia Sẻ Event</h1>
+                    <h1 className="text-base font-bold text-gray-900">Chia Sẻ Event</h1>
                     <div className="w-10"></div>
                 </div>
             </div>
@@ -205,42 +205,39 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
                         </button>
                     </div>
 
-                    {/* ACCESS CODE SECTION - Simple white design matching app theme */}
+                    {/* ACCESS CODE SECTION - Moved up for better visibility */}
                     {isPrivate && accessCode && (
-                        <div className="w-full mb-2">
+                        <div className="w-full mb-3">
                             {/* Simple white card matching link display style */}
-                            <div className="border border-gray-200 bg-white rounded-xl p-3">
+                            <div className="border border-orange-200 bg-orange-50 rounded-xl p-3">
                                 {/* Title */}
-                                <p className="text-gray-600 text-[10px] font-semibold mb-2 text-center uppercase tracking-wide">
-                                    Mã Truy Cập
+                                <p className="text-[#ff5722] text-[10px] font-bold mb-1 text-center uppercase tracking-wide">
+                                    Mã Sự Kiện Riêng Tư
                                 </p>
 
                                 {/* Code display with copy button */}
-                                <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center justify-center gap-3">
                                     {/* Access code */}
                                     <span
-                                        className="text-lg font-bold text-gray-900 tracking-[0.2em] select-all flex-1 text-center"
-                                        style={{ fontFamily: 'monospace' }}
+                                        className="text-2xl font-black text-gray-900 tracking-[0.3em] font-mono"
                                     >
                                         {accessCode}
                                     </span>
 
-                                    {/* Copy button - orange theme */}
+                                    {/* Simple Copy Icon */}
                                     <button
                                         onClick={handleCopyCode}
-                                        className="px-2 py-1 bg-orange-100 hover:bg-orange-200 active:scale-95 rounded-md transition-all flex items-center gap-1"
+                                        className="w-8 h-8 flex items-center justify-center bg-white rounded-full shadow-sm border border-gray-100 active:scale-95 transition-all"
                                     >
                                         {codeCopied ? (
-                                            <Check className="w-3 h-3 text-orange-600" />
+                                            <Check className="w-4 h-4 text-green-600" />
                                         ) : (
-                                            <Copy className="w-3 h-3 text-orange-600" />
+                                            <Copy className="w-4 h-4 text-gray-500" />
                                         )}
                                     </button>
                                 </div>
-
-                                {/* Info text */}
-                                <p className="text-gray-500 text-[9px] text-center mt-2 leading-tight">
-                                    Người tham gia cần nhập mã này để xem event riêng tư
+                                <p className="text-gray-500 text-[10px] text-center mt-1">
+                                    Nhập mã này sau khi quét QR
                                 </p>
                             </div>
                         </div>
@@ -312,7 +309,7 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
                                 </div>
                                 <div className="flex-1">
                                     <h4 className="font-semibold text-gray-900 text-sm mb-1">
-                                        Quét trong app joySnap
+                                        Quét trong app Joysnap
                                     </h4>
                                     <p className="text-gray-600 text-xs leading-relaxed">
                                         Tự động chuyển vào event mà không cần mở trình duyệt

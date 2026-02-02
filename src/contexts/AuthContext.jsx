@@ -11,6 +11,9 @@ import React, { createContext, useState, useEffect } from 'react';
  * - logout: Function to logout user
  * - register: Function to register new user
  */
+// Default White Avatar (SVG Base64)
+export const DEFAULT_AVATAR = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEyIDEyQzE0Ljc2MTQgMTIgMTcgOS43NjE0MiAxNyA3QzE3IDQuMjM4NTggMTQuNzYxNCAyIDEyIDJDOTLjIzODU4IDIgNyA0LjIzODU4IDcgN0M3IDkuNzYxNDIgOS4yMzg1OCAxMiAxMiAxMloiIGZpbGw9IiNFNUU3RUIiLz4KPHBhdGggZD0iTTEyLjAwMDIgMTQuNUM2Ljk5MDE2IDE0LjUgMi45MTAxNiAxNy44NiAyLjkxMDE2IDIySDIxLjA5MDJDMjEuMDkwMiAxNy44NiAxNy4wMTAyIDE0LjUgMTIuMDAwMiAxNC41WiIgZmlsbD0iI0U1RTdFQiIvPgo8L3N2Zz4=";
+
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -21,17 +24,21 @@ export const AuthProvider = ({ children }) => {
 
     // Load user from localStorage on mount
     useEffect(() => {
-        const savedUser = localStorage.getItem('joysnap_user');
-        const savedGuest = localStorage.getItem('joysnap_is_guest'); // Check guest session
+        const savedUser = localStorage.getItem('Joysnap_user');
+        const savedGuest = localStorage.getItem('Joysnap_is_guest'); // Check guest session
 
         if (savedUser) {
             try {
                 const userData = JSON.parse(savedUser);
+                // Ensure avatar has default
+                if (!userData.avatar) {
+                    userData.avatar = DEFAULT_AVATAR;
+                }
                 setUser(userData);
                 setIsAuthenticated(true);
             } catch (error) {
                 console.error('Error parsing saved user:', error);
-                localStorage.removeItem('joysnap_user');
+                localStorage.removeItem('Joysnap_user');
             }
         } else if (savedGuest === 'true') {
             setIsGuest(true);
@@ -47,8 +54,8 @@ export const AuthProvider = ({ children }) => {
         setIsGuest(true);
         setIsAuthenticated(false);
         setUser(null);
-        localStorage.setItem('joysnap_is_guest', 'true');
-        localStorage.removeItem('joysnap_user');
+        localStorage.setItem('Joysnap_is_guest', 'true');
+        localStorage.removeItem('Joysnap_user');
     };
 
     /**
@@ -72,13 +79,13 @@ export const AuthProvider = ({ children }) => {
                 id: 1,
                 email,
                 name: 'Danh Khang',
-                avatar: null,
+                avatar: DEFAULT_AVATAR,
                 createdAt: new Date().toISOString()
             };
 
             setUser(userData);
             setIsAuthenticated(true);
-            localStorage.setItem('joysnap_user', JSON.stringify(userData));
+            localStorage.setItem('Joysnap_user', JSON.stringify(userData));
 
             return true;
         } catch (error) {
@@ -93,7 +100,7 @@ export const AuthProvider = ({ children }) => {
     const logout = () => {
         setUser(null);
         setIsAuthenticated(false);
-        localStorage.removeItem('joysnap_user');
+        localStorage.removeItem('Joysnap_user');
     };
 
     /**
@@ -115,12 +122,13 @@ export const AuthProvider = ({ children }) => {
             const newUser = {
                 id: Date.now(),
                 ...userData,
+                avatar: DEFAULT_AVATAR,
                 createdAt: new Date().toISOString()
             };
 
             setUser(newUser);
             setIsAuthenticated(true);
-            localStorage.setItem('joysnap_user', JSON.stringify(newUser));
+            localStorage.setItem('Joysnap_user', JSON.stringify(newUser));
 
             return true;
         } catch (error) {

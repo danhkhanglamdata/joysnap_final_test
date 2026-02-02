@@ -54,7 +54,7 @@ const InstallBanner = () => {
 
                     <div className="flex-1">
                         <h3 className="font-bold text-gray-900 mb-1">
-                            Cài đặt joySnap
+                            Cài đặt Joysnap
                         </h3>
                         <p className="text-sm text-gray-600 mb-3">
                             Truy cập nhanh hơn, sử dụng offline, trải nghiệm như app native

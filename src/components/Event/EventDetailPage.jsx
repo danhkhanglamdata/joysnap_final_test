@@ -1,20 +1,32 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share, Image as ImageIcon, FileVideo } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share, Image as ImageIcon, FileVideo, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from '../Common/TabBar';
 // import EventComments from './EventComments'; // Unused in this file
+import { AuthContext, DEFAULT_AVATAR } from '../../contexts/AuthContext';
 
 const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClick }) => {
     const navigate = useNavigate();
+    const { user } = useContext(AuthContext);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [[page, direction], setPage] = useState([0, 0]);
     const [isExpanded, setIsExpanded] = useState(false);
     const [isTitleExpanded, setIsTitleExpanded] = useState(false);
+    const [showMenu, setShowMenu] = useState(false);
     // const carouselRef = useRef(null); // No longer needed for CSS scroll snap
 
     // Get images array (prioritize images array, fallback to single image)
-    const eventImages = event?.images || (event?.image ? [event.image] : []);
+    // --- DATA PROCESSING (Unified Media) ---
+    const rawImages = event?.images || (event?.image ? [event.image] : []);
+    const rawVideos = event?.videos || [];
+
+    // Combine into uniform media objects: { type: 'image' | 'video', url: string }
+    const eventImages = [
+        ...rawImages.map(url => ({ type: 'image', url })),
+        ...rawVideos.map(url => ({ type: 'video', url }))
+    ];
+
     const hasImages = eventImages.length > 0;
 
     // --- CAROUSEL LOGIC ---
@@ -26,13 +38,44 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
         }
     };
 
-    const swipeConfidenceThreshold = 10000;
+    const swipeConfidenceThreshold = 3000; // Facebook-style: Cực kỳ nhạy
     const swipePower = (offset, velocity) => Math.abs(offset) * velocity;
 
     const variants = {
-        enter: (direction) => ({ x: direction > 0 ? 300 : -300, opacity: 0 }),
-        center: { zIndex: 1, x: 0, opacity: 1 },
-        exit: (direction) => ({ zIndex: 0, x: direction < 0 ? 300 : -300, opacity: 0 })
+        enter: (direction) => ({
+            x: direction > 0 ? '100%' : '-100%',
+            opacity: 0.7
+        }),
+        center: {
+            zIndex: 1,
+            x: 0,
+            opacity: 1
+        },
+        exit: (direction) => ({
+            zIndex: 0,
+            x: direction < 0 ? '100%' : '-100%',
+            opacity: 0.7
+        })
+    };
+
+    const handleDeleteEvent = () => {
+        setShowMenu(false);
+        // Simulate API Delete
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-black/80 text-white px-4 py-2 rounded-full text-sm z-[100] animate-fade-in-up';
+        toast.innerText = 'Đã xóa sự kiện';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+
+        // Navigate Home
+        setTimeout(() => {
+            onHomeClick ? onHomeClick() : navigate('/home');
+        }, 500);
+    };
+
+    const handleEditEvent = () => {
+        setShowMenu(false);
+        navigate('/event/create', { state: { editEvent: event } });
     };
 
 
@@ -44,7 +87,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
     if (!event) {
         return (
             <div className="min-h-screen bg-white flex items-center justify-center">
-                <p className="text-gray-500">Event not found</p>
+                <p className="text-gray-500">Không tìm thấy sự kiện</p>
             </div>
         );
     }
@@ -54,42 +97,105 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
     return (
         <div className="min-h-screen bg-white text-gray-900 pb-20 sm:pb-24">
             {/* Header - Always Visible */}
-            <div className={`${hasImages ? 'absolute' : 'sticky'} top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 pb-3 sm:pb-4 ${hasImages ? '' : 'bg-white border-b border-gray-100'}`} style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
+            <div className={`${hasImages ? 'absolute' : 'sticky'} top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 pb-4 sm:pb-6 ${hasImages ? '' : 'bg-white border-b border-gray-100'}`} style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button
                     onClick={onBack}
-                    className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
+                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
                 >
-                    <ChevronLeft className={`w-6 h-6 sm:w-7 sm:h-7 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
+                    <ChevronLeft className={`w-5 h-5 sm:w-6 sm:h-6 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
                 </button>
-                <h1 className={`text-base sm:text-lg font-bold ${hasImages ? 'text-white drop-shadow-lg' : 'text-gray-900'}`}>Event Details</h1>
-                <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
+                <h1 className={`text-base sm:text-lg font-bold ${hasImages ? 'text-white drop-shadow-lg' : 'text-gray-900'}`}>Chi Tiết Sự Kiện</h1>
+
+                {/* 3-DOT MENU BUTTON */}
+                <div className="relative z-50">
+                    <button
+                        onClick={() => setShowMenu(!showMenu)}
+                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
+                    >
+                        <MoreHorizontal className={`w-5 h-5 sm:w-6 sm:h-6 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
+                    </button>
+
+                    {/* DROPDOWN MENU */}
+                    <AnimatePresence>
+                        {showMenu && (
+                            <>
+                                <div
+                                    className="fixed inset-0 z-40 bg-transparent"
+                                    onClick={() => setShowMenu(false)}
+                                />
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.9, y: 10 }}
+                                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                                    exit={{ opacity: 0, scale: 0.9, y: 10 }}
+                                    className="absolute right-0 top-full mt-2 w-40 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50 flex flex-col"
+                                >
+                                    <button
+                                        onClick={handleEditEvent}
+                                        className="px-4 py-3 text-left text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-2 border-b border-gray-50"
+                                    >
+                                        <Edit className="w-4 h-4" />
+                                        Chỉnh sửa
+                                    </button>
+                                    <button
+                                        onClick={handleDeleteEvent}
+                                        className="px-4 py-3 text-left text-sm font-medium text-red-600 hover:bg-red-50 flex items-center gap-2"
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                        Xóa Sự Kiện
+                                    </button>
+                                </motion.div>
+                            </>
+                        )}
+                    </AnimatePresence>
+                </div>
             </div>
 
             {/* Optimized CSS Scroll Snap Carousel */}
-            {/* Optimized Framer Motion Carousel (Swipeable) */}
+            {/* Optimized Framer Motion Carousel (Swipeable) - Smooth Mobile Experience */}
             {hasImages && (
-                <div className="relative w-full h-[35vh] sm:h-[40vh] bg-black overflow-hidden">
-                    <AnimatePresence initial={false} custom={direction}>
-                        <motion.img
+                <div className="relative w-full h-[35vh] sm:h-[40vh] bg-black overflow-hidden group touch-pan-y">
+                    <AnimatePresence initial={false} custom={direction} mode="popLayout">
+                        <motion.div
                             key={page}
-                            src={eventImages[currentImageIndex]}
-                            alt={event.title}
                             custom={direction}
                             variants={variants}
                             initial="enter"
                             animate="center"
                             exit="exit"
-                            transition={{ x: { type: "spring", stiffness: 300, damping: 30 }, opacity: { duration: 0.2 } }}
+                            transition={{
+                                x: { type: "tween", duration: 0.2, ease: "easeOut" },
+                                opacity: { duration: 0.15, ease: "easeOut" }
+                            }}
                             drag="x"
                             dragConstraints={{ left: 0, right: 0 }}
-                            dragElastic={1}
+                            dragElastic={0.1}
+                            dragMomentum={false}
+                            dragTransition={{ power: 0.2, timeConstant: 200 }}
                             onDragEnd={(e, { offset, velocity }) => {
                                 const swipe = swipePower(offset.x, velocity.x);
                                 if (swipe < -swipeConfidenceThreshold) paginate(1);
                                 else if (swipe > swipeConfidenceThreshold) paginate(-1);
                             }}
-                            className="absolute w-full h-full object-contain cursor-grab active:cursor-grabbing"
-                        />
+                            className="absolute w-full h-full flex items-center justify-center cursor-grab active:cursor-grabbing"
+                            style={{ touchAction: 'pan-y' }}
+                        >
+                            {eventImages[currentImageIndex].type === 'video' ? (
+                                <video
+                                    src={eventImages[currentImageIndex].url}
+                                    controls
+                                    className="w-full h-full object-contain"
+                                    playsInline
+                                    draggable="false"
+                                />
+                            ) : (
+                                <img
+                                    src={eventImages[currentImageIndex].url}
+                                    alt={event.title}
+                                    className="w-full h-full object-contain"
+                                    draggable="false"
+                                />
+                            )}
+                        </motion.div>
                     </AnimatePresence>
 
                     {/* Arrow Navigation Buttons - Show on Hover/Touch */}
@@ -182,8 +288,8 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                 </div>
 
                 {/* Author Info */}
-                <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3">
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 shadow-sm flex-shrink-0">
+                <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 shadow-sm flex-shrink-0">
                         <img
                             src="https://i.pravatar.cc/150?img=12"
                             alt={event.author}
@@ -214,7 +320,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                         {/* Privacy & Category */}
                         <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
                             <Globe className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
-                            <span className="text-gray-900 font-medium">Public</span>
+                            <span className="text-gray-900 font-medium">Công Khai</span>
                             <span className="text-gray-300">•</span>
                             <MapPin className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">Du lịch</span>
@@ -235,13 +341,13 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                 </div>
 
                 {/* Share Emotion Section */}
-                <div className="mt-5 sm:mt-6">
+                <div className="mt-6 sm:mt-8">
                     <button
                         className="w-full flex items-center gap-3 bg-gray-100 hover:bg-gray-200 rounded-xl sm:rounded-2xl px-4 py-3 transition-colors"
                         onClick={() => navigate('/event/share-comment', { state: { eventData: event } })}
                     >
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
-                            <img src="https://i.pravatar.cc/150?img=8" alt="User" className="w-full h-full object-cover" />
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
+                            <img src={user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
                         </div>
                         <span className="flex-1 text-left text-sm sm:text-base text-gray-600 font-medium">
                             Chia sẻ cảm xúc của bạn...

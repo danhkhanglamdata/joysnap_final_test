@@ -6,6 +6,7 @@ import { Bell, Image as ImageIcon, FileVideo } from 'lucide-react';
 import { useNotifications } from '../../hooks/useNotifications';
 import { useAuth } from '../../hooks/useAuth';
 import { mockEvents } from '../../data/mockEvents';
+import LogoHeaderFinal from '../../assets/logo_header_final.png';
 
 const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
     const navigate = useNavigate();
@@ -18,15 +19,17 @@ const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
     return (
         <div className="min-h-screen bg-white text-gray-900 pb-20 sm:pb-24 font-sans">
             {/* Header */}
-            <div className="bg-white sticky top-0 z-40 px-4 sm:px-6 pb-3 sm:pb-4" style={{ paddingTop: 'max(1.5rem, calc(env(safe-area-inset-top) + 1.5rem))' }}>
-                <div className="flex justify-between items-center mb-4 sm:mb-6">
-                    <img src="/logo.png" alt="joySnap" className="h-10 sm:h-12 object-contain" />
-                    <div className="flex items-center gap-2 sm:gap-3">
+            <div className="bg-white sticky top-0 z-40 px-4 sm:px-6 pb-4 sm:pb-6" style={{ paddingTop: 'max(1.5rem, calc(env(safe-area-inset-top) + 1.5rem))' }}>
+                <div className="flex justify-between items-center mb-6 sm:mb-8">
+                    <button onClick={() => window.location.reload()} className="focus:outline-none transition-transform active:scale-95 -ml-1">
+                        <img src={LogoHeaderFinal} alt="Joysnap" className="h-10 sm:h-12 object-contain" />
+                    </button>
+                    <div className="flex items-center gap-3 sm:gap-4">
                         <button
                             onClick={() => navigate('/notifications')}
-                            className="relative p-1.5 sm:p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors"
+                            className="relative p-2 sm:p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors"
                         >
-                            <Bell className="w-5 h-5 sm:w-5 sm:h-5 text-gray-600" />
+                            <Bell className="w-5 h-5 sm:w-6 sm:h-6 text-gray-600" />
                             {/* Unread Badge */}
                             {unreadCount > 0 && (
                                 <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#ff5722] rounded-full flex items-center justify-center">
@@ -39,18 +42,10 @@ const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
                     </div>
                 </div>
 
-                {/* Greeting */}
-                <div className="mb-4 sm:mb-6">
-                    <h2 className="text-xl sm:text-2xl font-bold leading-tight text-gray-800">
-                        Hello! {user?.name || 'Guest'} <br />
-                        <span className="text-gray-500 text-base sm:text-xl">Have a Good Day. 👋</span>
-                    </h2>
-                </div>
-
                 {/* Create Post Input */}
-                <div className="flex items-center justify-between mb-2 mt-2">
-                    <div className="flex items-center gap-2.5 sm:gap-3 flex-1">
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
+                <div className="flex items-center justify-between mt-2 mb-2">
+                    <div className="flex items-center gap-3 sm:gap-4 flex-1">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
                             <img src="https://i.pravatar.cc/150?img=12" alt="Me" className="w-full h-full object-cover" />
                         </div>
                         <button
@@ -74,21 +69,21 @@ const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
             {/* Categories */}
             <div className="px-4 sm:px-6 py-2 overflow-x-auto no-scrollbar flex gap-2 sm:gap-3 sticky top-[155px] sm:top-[165px] z-30 bg-white/95 backdrop-blur-sm pb-3 sm:pb-4 pt-2 sm:pt-3">
                 <button className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-[#ff5722] text-white text-xs sm:text-sm font-bold shadow-lg shadow-orange-500/20 whitespace-nowrap border border-transparent ring-1 ring-[#ff5722] ring-offset-2">
-                    All Event
+                    Tất Cả
                 </button>
                 <button className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white border border-gray-200 text-gray-600 text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm">
-                    BrithDay
+                    Sinh Nhật
                 </button>
                 <button className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white border border-gray-200 text-gray-600 text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm">
-                    Company
+                    Công Ty
                 </button>
                 <button className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white border border-gray-200 text-gray-600 text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm">
-                    Family
+                    Gia Đình
                 </button>
             </div>
 
             {/* Timeline Feed */}
-            <div className="px-4 sm:px-6 mt-8 sm:mt-10 pb-32 sm:pb-40">
+            <div className="px-4 sm:px-6 mt-12 sm:mt-16 pb-32 sm:pb-40">
                 {events.map((event, idx) => (
                     <EventCard key={event.id} event={event} index={idx} onEventClick={onEventClick} />
                 ))}

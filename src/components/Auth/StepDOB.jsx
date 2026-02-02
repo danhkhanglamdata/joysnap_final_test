@@ -1,88 +1,73 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-const ITEM_HEIGHT = 40; // Height of each item in px
-const VISIBLE_ITEMS = 5; // Number of items visible at once (odd number)
-const RADIUS = 120; // Radius of the 3D cylinder
+const ITEM_HEIGHT = 40;
 
-const WheelColumn = ({ items, selected, onSelect, label }) => {
+const WheelColumn = ({ items, selected, onSelect, label, loop = false }) => {
     const containerRef = useRef(null);
-    const [scrollTop, setScrollTop] = useState(0);
+    const initialScrollRef = useRef(false);
 
-    // Initial scroll
+    // Create a large list for looping effect
+    const loopedItems = loop
+        ? Array.from({ length: 40 }).flatMap(() => items)
+        : items;
+
     useEffect(() => {
-        if (containerRef.current) {
-            const index = items.indexOf(selected);
-            if (index !== -1) {
-                containerRef.current.scrollTop = index * ITEM_HEIGHT;
-                setScrollTop(index * ITEM_HEIGHT);
+        if (containerRef.current && !initialScrollRef.current) {
+            let targetIndex;
+
+            if (loop) {
+                const middleSet = 20;
+                const baseIndex = items.indexOf(selected);
+                targetIndex = (middleSet * items.length) + baseIndex;
+            } else {
+                targetIndex = items.indexOf(selected);
+            }
+
+            if (targetIndex !== -1) {
+                containerRef.current.scrollTop = targetIndex * ITEM_HEIGHT;
+                initialScrollRef.current = true;
             }
         }
     }, []);
 
-    // Handle Scroll Interaction
-    // We use a separate state 'scrollTop' to trigger re-renders for the 3D effect
     const handleScroll = (e) => {
-        setScrollTop(e.target.scrollTop);
-
-        // Debounce selection update to avoid state thrashing
         if (webTimeout.current) clearTimeout(webTimeout.current);
+
+        const scrollTop = e.target.scrollTop;
+        const index = Math.round(scrollTop / ITEM_HEIGHT);
+
         webTimeout.current = setTimeout(() => {
-            const index = Math.round(e.target.scrollTop / ITEM_HEIGHT);
-            const clampedIndex = Math.max(0, Math.min(index, items.length - 1));
-            if (items[clampedIndex] !== selected) {
-                onSelect(items[clampedIndex]);
+            const actualItem = loopedItems[index];
+            if (actualItem && actualItem !== selected) {
+                onSelect(actualItem);
             }
-        }, 150);
+        }, 100);
     };
 
     const webTimeout = useRef(null);
 
     return (
-        <div className="h-48 relative flex-1 overflow-hidden cursor-grab active:cursor-grabbing perspective-1000">
-            {/* Selection Highlight (Glass Bar) */}
-            <div className="absolute top-1/2 left-2 right-2 h-10 -mt-5 rounded-lg bg-black/5 border-y border-black/10 z-10 pointer-events-none" />
-
-            {/* Scroll Container (Invisible but handles interaction) */}
+        <div className="h-[200px] relative flex-1 overflow-hidden cursor-grab active:cursor-grabbing z-10 w-full">
             <div
                 ref={containerRef}
                 onScroll={handleScroll}
-                className="absolute inset-0 overflow-y-auto snap-y snap-mandatory no-scrollbar wheel-container z-20 py-[calc(50%-20px)]"
+                className="absolute inset-0 overflow-y-auto snap-y snap-mandatory no-scrollbar z-20 py-[80px]"
             >
-                {items.map((item, i) => (
-                    <div key={item} className="h-[40px] snap-center" /> // Spacer items
-                ))}
-            </div>
-
-            {/* 3D Rendering Layer */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none preserve-3d">
-                {items.map((item, i) => {
-                    // Calculate relative position to center
-                    const offset = (i * ITEM_HEIGHT) - scrollTop;
-                    const maxDistance = (VISIBLE_ITEMS * ITEM_HEIGHT) / 2;
-
-                    // Only render visible items for performance
-                    if (Math.abs(offset) > maxDistance + ITEM_HEIGHT) return null;
-
-                    // Calculate rotation angle based on scroll
-                    const angle = (offset / ITEM_HEIGHT) * -20; // 20 degrees per item
-                    const isSelected = Math.abs(offset) < ITEM_HEIGHT / 2;
-
-                    return (
-                        <div
-                            key={item}
-                            className="absolute flex items-center justify-center w-full h-10 transition-colors duration-100"
-                            style={{
-                                transform: `translateY(${offset}px) rotateX(${angle}deg) translateZ(${RADIUS - Math.abs(offset / 2)}px)`,
-                                opacity: 1 - Math.abs(offset / (maxDistance + 50)),
-                                color: isSelected ? '#ff5722' : '#9ca3af',
-                                fontWeight: isSelected ? '700' : '400',
-                                fontSize: isSelected ? '20px' : '16px',
-                            }}
+                {loopedItems.map((item, i) => (
+                    <div
+                        key={i}
+                        className="h-[40px] flex items-center justify-center snap-center w-full"
+                    >
+                        <span
+                            className={`transition-all duration-200 ${item === selected
+                                ? 'text-gray-900 font-bold text-xl scale-110'
+                                : 'text-gray-400 font-medium text-base'
+                                }`}
                         >
                             {label ? `${label} ${item}` : item}
-                        </div>
-                    );
-                })}
+                        </span>
+                    </div>
+                ))}
             </div>
         </div>
     );
@@ -95,7 +80,6 @@ const StepDOB = ({ onNext, initialData }) => {
     const currentYear = new Date().getFullYear();
     const years = Array.from({ length: 100 }, (_, i) => currentYear - i);
 
-    // Initial State Parsing
     const parseInitial = () => {
         if (initialData?.dob) {
             const [d, m, y] = initialData.dob.split('/');
@@ -109,59 +93,82 @@ const StepDOB = ({ onNext, initialData }) => {
     const [month, setMonth] = useState(initial.m);
     const [year, setYear] = useState(initial.y);
 
+    // Track if user has interacted/selected (Initial load empty logic)
+    // If initialData exists (returning to step), we consider it selected
+    const [hasSelected, setHasSelected] = useState(!!initialData?.dob);
+
+    // Selection wrappers
+    const handleDaySelect = (val) => { setDay(val); setHasSelected(true); };
+    const handleMonthSelect = (val) => { setMonth(val); setHasSelected(true); };
+    const handleYearSelect = (val) => { setYear(val); setHasSelected(true); };
+
+    // Dismiss keyboard on mount (Aggressive approach)
+    useEffect(() => {
+        // Force blur immediately
+        if (document.activeElement && document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+        }
+
+        // Double tap blur for stubborn mobile browsers
+        const timer = setTimeout(() => {
+            if (document.activeElement && document.activeElement instanceof HTMLElement) {
+                document.activeElement.blur();
+            }
+            window.scrollTo(0, 0); // Reset scroll to prevent keyboard adjustments
+        }, 100);
+
+        return () => clearTimeout(timer);
+    }, []);
+
     const handleNext = () => {
+        // If not selected, maybe default to what's in state? 
+        // Or if we want to force selection, we could check !hasSelected.
+        // For now, assuming state values are valid defaults (1/1/2000) if user just clicks next,
+        // BUT visually we want them to see what they are submitting.
+        // User request was purely visual "initially empty".
         const formattedDOB = `${day}/${month}/${year}`;
         onNext({ dob: formattedDOB });
     };
 
     return (
-        <div className="flex flex-col h-full animate-fade-in bg-white text-black p-4 rounded-3xl">
-            <div className="flex-1 mt-4">
-                <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider text-center">Ngày tháng năm sinh</label>
+        <div className="flex flex-col h-full animate-fade-in relative">
+            <div className="space-y-4 mt-4 px-1">
+                <label className="block text-[11px] sm:text-xs font-bold text-gray-400 mb-1.5 sm:mb-2 ml-1 uppercase tracking-wider">Ngày Sinh</label>
 
-                {/* Display Field */}
-                <div className="text-center mb-8">
-                    <span className="text-3xl font-bold text-[#ff5722]">{day}</span>
-                    <span className="text-gray-300 mx-2">/</span>
-                    <span className="text-3xl font-bold text-[#ff5722]">{month}</span>
-                    <span className="text-gray-300 mx-2">/</span>
-                    <span className="text-3xl font-bold text-[#ff5722]">{year}</span>
+                {/* Read-Only Display Div (Replaces Input to ensure no keyboard) */}
+                <div className={`w-full px-4 py-3.5 rounded-xl text-lg outline-none border border-gray-200 font-medium cursor-default focus:border-[#ff5722] ${hasSelected ? 'text-gray-900' : 'text-gray-400'}`}>
+                    {hasSelected ? `ngày ${parseInt(day)} tháng ${month}, ${year}` : 'Chọn ngày sinh'}
                 </div>
 
-                {/* 3D Wheel Picker Container */}
-                <div className="flex justify-center items-center gap-1 h-56 bg-gradient-to-b from-gray-50 via-white to-gray-50 rounded-2xl relative shadow-inner overflow-hidden border border-gray-100">
-                    <WheelColumn items={days} selected={day} onSelect={setDay} />
-                    <WheelColumn items={months} selected={month} onSelect={setMonth} label="Tháng" />
-                    <WheelColumn items={years} selected={year} onSelect={setYear} />
 
-                    {/* Gradient Fade Overlay for depth effect */}
-                    <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white to-transparent pointer-events-none z-30" />
-                    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent pointer-events-none z-30" />
+            </div>
+
+            <div className="flex-1" />
+
+            {/* Picker Container - Bottom / Keyboard style */}
+            <div className="relative flex justify-center h-[200px] pb-4">
+                {/* Selection Highlight Bar */}
+                <div className="absolute top-1/2 left-0 right-0 h-[40px] -mt-[20px] bg-gray-100/50 rounded-lg pointer-events-none z-0 mx-4" />
+
+                <div className="flex w-full z-10 px-4">
+                    <WheelColumn items={days} selected={day} onSelect={handleDaySelect} loop={true} />
+                    <div className="w-2"></div>
+                    <WheelColumn items={months} selected={month} onSelect={handleMonthSelect} label="tháng" loop={true} />
+                    <div className="w-2"></div>
+                    <WheelColumn items={years} selected={year} onSelect={handleYearSelect} loop={false} />
                 </div>
             </div>
 
-            <button
-                onClick={handleNext}
-                className="mt-auto w-full py-4 rounded-full font-bold text-lg text-white bg-[#ff5722] hover:bg-[#f4511e] shadow-lg shadow-orange-500/20 transition-all active:scale-[0.98] mb-2"
-            >
-                Tiếp Tục
-            </button>
+            {/* Continue Button - Bottom */}
+            <div className="px-1 mt-4 mb-2">
+                <button
+                    onClick={handleNext}
+                    className="w-full py-3.5 sm:py-4 rounded-full font-bold text-lg text-white bg-[#ff5722] hover:bg-[#f4511e] shadow-lg shadow-orange-500/30 transition-all active:scale-[0.98]"
+                >
+                    Tiếp Tục
+                </button>
+            </div>
 
-            <style jsx>{`
-                .perspective-1000 {
-                    perspective: 1000px;
-                }
-                .preserve-3d {
-                    transform-style: preserve-3d;
-                }
-                .wheel-container {
-                    scrollbar-width: none; /* Firefox */
-                    -ms-overflow-style: none;  /* IE 10+ */
-                }
-                .wheel-container::-webkit-scrollbar { 
-                    display: none; /* Chrome/Safari */
-                }
-            `}</style>
         </div>
     );
 };

@@ -48,8 +48,7 @@ const SettingsScreen = () => {
      * Placeholder handlers for other buttons
      */
     const handleResetPassword = () => {
-        // TODO: Navigate to reset password screen
-        alert('Tính năng đặt lại mật khẩu đang được phát triển');
+        navigate('/settings/change-password');
     };
 
     const handleLanguage = () => {
@@ -58,18 +57,15 @@ const SettingsScreen = () => {
     };
 
     const handleTerms = () => {
-        // TODO: Navigate to terms of service screen
-        alert('Tính năng điều khoản dịch vụ đang được phát triển');
+        navigate('/settings/terms');
     };
 
     const handleUserPolicy = () => {
-        // TODO: Navigate to user policy screen
-        alert('Tính năng chính sách người dùng đang được phát triển');
+        navigate('/settings/policy');
     };
 
     const handleFeedback = () => {
-        // TODO: Navigate to feedback screen
-        alert('Tính năng phản hồi đang được phát triển');
+        navigate('/settings/feedback');
     };
 
     return (
@@ -79,7 +75,7 @@ const SettingsScreen = () => {
                 className="sticky top-0 left-0 right-0 z-50 bg-white border-b border-gray-100"
                 style={{ paddingTop: 'env(safe-area-inset-top)' }}
             >
-                <div className="flex items-center justify-center px-4 py-3 relative">
+                <div className="flex items-center justify-center px-4 py-4 relative">
                     {/* Back button - Absolute left */}
                     <button
                         onClick={handleBack}
@@ -89,7 +85,7 @@ const SettingsScreen = () => {
                     </button>
 
                     {/* Title - Center */}
-                    <h1 className="text-base font-bold text-gray-900">Settings</h1>
+                    <h1 className="text-base font-bold text-gray-900">Cài Đặt</h1>
                 </div>
             </div>
 
@@ -122,7 +118,7 @@ const SettingsScreen = () => {
                 <SettingButton
                     onClick={handleLanguage}
                     icon={<Globe className="w-5 h-5 text-gray-700" />}
-                    title="Language"
+                    title="Ngôn Ngữ"
                     hasChevron
                 />
 
@@ -130,7 +126,7 @@ const SettingsScreen = () => {
                 <SettingButton
                     onClick={handleTerms}
                     icon={<FileText className="w-5 h-5 text-gray-700" />}
-                    title="Terms Of Service"
+                    title="Điều Khoản Dịch Vụ"
                     hasChevron
                 />
 
@@ -138,7 +134,7 @@ const SettingsScreen = () => {
                 <SettingButton
                     onClick={handleUserPolicy}
                     icon={<Shield className="w-5 h-5 text-gray-700" />}
-                    title="User Policy"
+                    title="Chính Sách Bảo Mật"
                     hasChevron
                 />
 
@@ -146,7 +142,7 @@ const SettingsScreen = () => {
                 <SettingButton
                     onClick={handleFeedback}
                     icon={<MessageCircle className="w-5 h-5 text-gray-700" />}
-                    title="Feedback"
+                    title="Phản Hồi"
                     hasChevron
                 />
 

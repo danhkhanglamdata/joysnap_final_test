@@ -42,7 +42,7 @@ File: `src/contexts/NotificationContext.jsx`
 ```
 
 **Persistence:**
-- Lưu vào `localStorage.joysnap_notifications`
+- Lưu vào `localStorage.Joysnap_notifications`
 - Load khi app khởi động
 - Update realtime khi có thay đổi
 

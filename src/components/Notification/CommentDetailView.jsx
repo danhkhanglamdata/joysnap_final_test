@@ -40,15 +40,30 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
         }
     };
 
-    // Swipe detection
-    const swipeConfidenceThreshold = 10000;
+    // Swipe detection - Sensitive for quick navigation
+    const swipeConfidenceThreshold = 3000;
     const swipePower = (offset, velocity) => Math.abs(offset) * velocity;
 
-    // Animation variants
+    // Animation variants - Instagram-style slide (continuous flow)
     const variants = {
-        enter: (direction) => ({ x: direction > 0 ? 300 : -300, opacity: 0 }),
-        center: { zIndex: 1, x: 0, opacity: 1 },
-        exit: (direction) => ({ zIndex: 0, x: direction < 0 ? 300 : -300, opacity: 0 })
+        enter: (direction) => ({
+            // Swipe left (next) → New comment vào từ phải
+            // Swipe right (prev) → New comment vào từ trái
+            x: direction > 0 ? '100%' : '-100%',
+            opacity: 0
+        }),
+        center: {
+            zIndex: 1,
+            x: 0,
+            opacity: 1
+        },
+        exit: (direction) => ({
+            // Swipe left (next) → Old comment ra sang trái
+            // Swipe right (prev) → Old comment ra sang phải
+            zIndex: 0,
+            x: direction > 0 ? '-100%' : '100%',  // ✨ FIX: Đảo ngược direction
+            opacity: 0
+        })
     };
 
     // Keyboard navigation
@@ -81,7 +96,7 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
                 <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
             </div>
 
-            {/* SWIPEABLE FULL AREA */}
+            {/* SWIPEABLE FULL AREA - Instagram-style continuous slide */}
             <AnimatePresence initial={false} custom={direction}>
                 <motion.div
                     key={item.id}
@@ -91,12 +106,12 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
                     animate="center"
                     exit="exit"
                     transition={{
-                        x: { type: "spring", stiffness: 300, damping: 30 },
-                        opacity: { duration: 0.2 }
+                        x: { type: "spring", stiffness: 350, damping: 35, restDelta: 0.5 },
+                        opacity: { duration: 0.25 }
                     }}
                     drag="x"
                     dragConstraints={{ left: 0, right: 0 }}
-                    dragElastic={1}
+                    dragElastic={0.7}
                     onDragEnd={(e, { offset, velocity }) => {
                         const swipe = swipePower(offset.x, velocity.x);
                         if (swipe < -swipeConfidenceThreshold) {
@@ -105,12 +120,13 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
                             paginate(-1);
                         }
                     }}
-                    className="absolute inset-0 flex flex-col cursor-grab active:cursor-grabbing"
+                    className="absolute inset-0 flex flex-col cursor-grab active:cursor-grabbing touch-pan-y"
+                    style={{ touchAction: 'pan-y' }}
                 >
-                    {/* MAIN CONTENT - Giữ nguyên bố cục như trước */}
+                    {/* MAIN CONTENT - Flexible layout based on media presence */}
                     <div className="flex-1 overflow-y-auto flex flex-col">
 
-                        {/* MEDIA SECTION - Centered, pushed down */}
+                        {/* MEDIA SECTION - Centered, pushed down (only if media exists) */}
                         {hasMedia && (
                             <div className="flex-shrink-0 flex items-center justify-center min-h-[40vh] max-h-[60vh] w-full pt-32">
                                 {isVideo ? (
@@ -132,8 +148,13 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
                             </div>
                         )}
 
-                        {/* INFO SECTION - Below media */}
-                        <div className={`px-5 ${hasMedia ? 'pt-6' : 'pt-20'} pb-8`}>
+                        {/* SPACER - Push content down when no media */}
+                        {!hasMedia && (
+                            <div className="flex-shrink-0 h-[40vh]"></div>
+                        )}
+
+                        {/* INFO SECTION - Below media or below spacer */}
+                        <div className={`px-5 ${hasMedia ? 'pt-6' : 'pt-8'} pb-8`}>
 
                             {/* Sender Name - Bỏ chữ "From" */}
                             <h2 className="text-white text-lg font-semibold mb-1">

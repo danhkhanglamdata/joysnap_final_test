@@ -1,18 +1,20 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useContext } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, Image as ImageIcon, FileVideo, Play, MessageCircle, Heart, MoreHorizontal, Lock } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ChevronLeft, Image as ImageIcon, FileVideo, Play, MessageCircle, Heart, MoreHorizontal, Lock, Trash2, Edit } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import CommentDetailView from '../Notification/CommentDetailView';
+import { AuthContext, DEFAULT_AVATAR } from '../../contexts/AuthContext';
+import { getCommentsByEventId } from '../../data/mockComments';
+
 /**
- * MOCK DATA - Dữ liệu giả lập (Updated with Real Media)
- */
-const MOCK_COMMENTS = [
+ * Component hiển thị từng thẻ Comment (Card)
     {
         id: 1,
         type: 'image_text',
         content: 'Rất đẹp, tôi rất thích! very good. Tôi sẽ tham gia.',
         mediaUrl: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?q=80&w=600&auto=format&fit=crop', // Cocktail/Party
-        user: { name: 'Misapprehend...', avatar: 'https://i.pravatar.cc/150?img=1' }
+        user: { name: 'Misapprehend...', avatar: 'https://i.pravatar.cc/150?img=1' },
+        userId: 1 // Simulate logged-in user comment
     },
     {
         id: 2,
@@ -321,7 +323,7 @@ const MOCK_COMMENTS = [
  * - Text -> Hiển thị bên dưới media hoặc chỉ hiện text nếu không có media.
  * - Line-clamp -> Cắt chữ nếu quá dài 4 dòng.
  */
-const MasonryCard = ({ item, onClick, isHost, currentUserId }) => {
+const MasonryCard = ({ item, onClick, isHost, currentUserId, onLongPress }) => {
     // Logic check visibility
     // 1. If public -> Show
     // 2. If host-only -> Show only if (isHost OR isAuthor)
@@ -332,8 +334,51 @@ const MasonryCard = ({ item, onClick, isHost, currentUserId }) => {
     // If visibility === 'host-only' AND !isMine AND !isHost -> HIDE CONTENT
 
     const isPrivate = item.visibility === 'host-only';
-    const isMine = item.isMine;
+
+    // Check if I am the author
+    const isMine = item.isMine || (currentUserId && item.userId === currentUserId);
     const isVisible = !isPrivate || isMine || isHost;
+
+    const longPressTimer = React.useRef(null);
+    const isLongPress = React.useRef(false);
+
+    const handleTouchStart = (e) => {
+        isLongPress.current = false;
+        longPressTimer.current = setTimeout(() => {
+            isLongPress.current = true;
+            // Get touch position
+            const touch = e.touches[0];
+            onLongPress && onLongPress(item, { x: touch.clientX, y: touch.clientY });
+        }, 500); // 500ms for long press
+    };
+
+    const handleTouchEnd = () => {
+        if (longPressTimer.current) {
+            clearTimeout(longPressTimer.current);
+        }
+    };
+
+    const handleTouchMove = () => {
+        // If moved significantly, cancel long press
+        if (longPressTimer.current) {
+            clearTimeout(longPressTimer.current);
+        }
+    };
+
+    // For Desktop Mouse
+    const handleMouseDown = (e) => {
+        isLongPress.current = false;
+        longPressTimer.current = setTimeout(() => {
+            isLongPress.current = true;
+            onLongPress && onLongPress(item, { x: e.clientX, y: e.clientY });
+        }, 500);
+    };
+
+    const handleMouseUp = () => {
+        if (longPressTimer.current) {
+            clearTimeout(longPressTimer.current);
+        }
+    };
 
     if (!isVisible) {
         return (
@@ -353,10 +398,23 @@ const MasonryCard = ({ item, onClick, isHost, currentUserId }) => {
     const isVideo = item.type?.includes('video');
 
     return (
-        <div className="mb-2 break-inside-avoid">
+        <div className="mb-0 break-inside-avoid select-none">
             <div
-                className="bg-white rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer"
-                onClick={() => onClick && onClick(item)}
+                className={`bg-white rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer ${isMine ? 'border-2 border-[#ff5722]' : 'border border-gray-100'}`}
+                onClick={() => {
+                    if (!isLongPress.current) {
+                        onClick && onClick(item);
+                    }
+                }}
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
+                onTouchMove={handleTouchMove}
+                onMouseDown={handleMouseDown}
+                onMouseUp={handleMouseUp}
+                onContextMenu={(e) => {
+                    // Prevent default context menu on long press if desired, mostly for mobile
+                    // e.preventDefault(); 
+                }}
             >
 
                 {/* MEDIA (Ảnh/Video/Gif) - Nếu có */}
@@ -407,19 +465,29 @@ const MasonryCard = ({ item, onClick, isHost, currentUserId }) => {
 const EventComments = ({ onBack }) => {
     const location = useLocation();
     const navigate = useNavigate();
+    const { user } = useContext(AuthContext);
 
     // Check if user is Guest Logic
     // Priority: If user exists -> Logged in user (NOT Guest UI)
     // If no user AND guest flag -> Guest UI
-    const isRealUser = localStorage.getItem('joysnap_user');
-    const isGuestSession = localStorage.getItem('joysnap_is_guest') === 'true';
+    const isRealUser = localStorage.getItem('Joysnap_user');
+    const isGuestSession = localStorage.getItem('Joysnap_is_guest') === 'true';
     const isGuest = isGuestSession && !isRealUser;
 
-    // State cho comment được chọn để xem chi tiết
-    const [selectedComment, setSelectedComment] = useState(null);
+    // Get event data from location state (passed from Detail Page)
+    const event = location.state?.event || {};
 
-    // State for comments list (starting with MOCK)
-    const [comments, setComments] = useState(MOCK_COMMENTS);
+    // State for comments list - Filter by eventId
+    const [comments, setComments] = useState(() => getCommentsByEventId(event.id || 0));
+
+    // Updated Comment from Edit
+    useEffect(() => {
+        if (location.state?.updatedComment) {
+            setComments(prev => prev.map(c =>
+                c.id === location.state.updatedComment.id ? location.state.updatedComment : c
+            ));
+        }
+    }, [location.state?.updatedComment]);
 
     // Effect to add new comment from navigation state
     useEffect(() => {
@@ -427,7 +495,9 @@ const EventComments = ({ onBack }) => {
             const newComment = {
                 ...location.state.newComment,
                 // Ensure ID is passed or safely fallback, though logic above guarantees ID
-                user: location.state.newComment.user || { name: 'You', avatar: 'https://i.pravatar.cc/150?img=99' }
+                user: location.state.newComment.user || { name: 'You', avatar: user?.avatar || DEFAULT_AVATAR },
+                userId: user?.id, // Attach user ID
+                isMine: true // Explicitly mark as mine
             };
 
             setComments(prev => {
@@ -438,7 +508,7 @@ const EventComments = ({ onBack }) => {
                 return [newComment, ...prev];
             });
         }
-    }, [location.state]);
+    }, [location.state?.newComment, user]);
 
     // Auto-open comment detail view if commentId provided from notification
     useEffect(() => {
@@ -471,12 +541,56 @@ const EventComments = ({ onBack }) => {
         return cols;
     }, [comments]); // Re-calc when comments change
 
-    // Get event data from location state (passed from Detail Page)
-    const event = location.state?.event || {};
+    // State cho comment được chọn để xem chi tiết
+    const [selectedComment, setSelectedComment] = useState(null);
 
     // Handler khi click vào 1 comment
-    const handleCommentClick = (comment) => {
-        setSelectedComment(comment);
+    const [menuData, setMenuData] = useState(null); // { item, x, y }
+
+    const handleLongPress = (item, coords) => {
+        const isMine = item.isMine || (user?.id && item.userId === user?.id);
+        // Only allow action if it's my comment
+        if (isMine) {
+            // Vibrate if mobile
+            if (navigator.vibrate) navigator.vibrate(50);
+            setMenuData({ item, ...coords });
+        }
+    };
+
+    const handleDeleteComment = () => {
+        if (menuData) {
+            setComments(prev => prev.filter(c => c.id !== menuData.item.id));
+            setMenuData(null);
+            // Simulate Toast
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-black/80 text-white px-4 py-2 rounded-full text-sm z-[100] animate-fade-in-up';
+            toast.innerText = 'Đã xóa chia sẻ';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+    };
+
+    const handleEditComment = () => {
+        if (menuData) {
+            const isGuestUser = isGuest;
+            setMenuData(null);
+            navigate(isGuestUser ? '/guest/share-comment' : '/event/share-comment', {
+                state: {
+                    eventData: event,
+                    isHost: false, // Comment editing for normal user/guest
+                    editComment: menuData.item
+                }
+            });
+        }
+    };
+
+    const handleCommentClick = (item) => {
+        // Prevent click if menu is opening or just closed
+        if (menuData) {
+            setMenuData(null);
+            return;
+        }
+        navigate(`/comment/${item.id}`, { state: { comment: item } });
     };
 
     // Handle Share Input Click
@@ -490,63 +604,65 @@ const EventComments = ({ onBack }) => {
 
 
     return (
-        <div className="fixed inset-0 z-[60] bg-[#faf9f9] flex flex-col">
+        <div className="fixed inset-0 z-[60] bg-white flex flex-col">
 
             {/* HEADER */}
-            <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 pb-3 sm:pb-4 shadow-sm" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
+            <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 pb-4 sm:pb-6 shadow-sm" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button
                     onClick={() => {
-                        // Explicit Navigation Logic
-                        if (event?.id || event?.eventId) {
-                            const eventId = event.id || event.eventId;
-                            if (isGuest) {
-                                navigate(`/guest/event/${eventId}`, { state: { event } });
-                            } else {
-                                // For Host/User, go back to Event Detail
-                                navigate(`/event/${eventId}`, { state: { event } });
-                            }
-                        } else {
-                            // Fallback if no event data
-                            onBack ? onBack() : navigate(-1);
-                        }
+                        // Always use Back navigation to avoid history loops
+                        onBack ? onBack() : navigate(-1);
                     }}
                     className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-all shadow-lg"
                 >
                     <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-gray-900" />
                 </button>
-                <h1 className="text-base sm:text-lg font-bold text-gray-900">Lời Chia Sẻ ({MOCK_COMMENTS.length})</h1>
+                <h1 className="text-base sm:text-lg font-bold text-gray-900">Lời Chia Sẻ ({comments.length})</h1>
                 <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
             </div>
 
-            {/* BODY: MASONRY GRID 3 COLUMNS */}
-            <div className="flex-1 overflow-y-auto px-2 py-4 no-scrollbar">
-                <div className="flex gap-2 items-start" style={{ alignItems: 'start' }}>
-                    {/* CỘT 1 */}
-                    <div className="flex-1 min-w-0 flex flex-col gap-0">
-                        {columns[0].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} />)}
+            {/* BODY: MASONRY GRID 3 COLUMNS or EMPTY STATE */}
+            <div className="flex-1 overflow-y-auto px-1 py-4 no-scrollbar">
+                {comments.length === 0 ? (
+                    /* EMPTY STATE */
+                    <div className="flex flex-col items-center justify-center h-full px-6">
+                        <MessageCircle className="w-16 h-16 text-gray-300 mb-4" />
+                        <p className="text-gray-400 text-base font-medium text-center">
+                            Hãy là người chia sẻ đầu tiên
+                        </p>
                     </div>
-                    {/* CỘT 2 */}
-                    <div className="flex-1 min-w-0 flex flex-col gap-0">
-                        {columns[1].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} />)}
-                    </div>
-                    {/* CỘT 3 */}
-                    <div className="flex-1 min-w-0 flex flex-col gap-0">
-                        {columns[2].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} />)}
-                    </div>
-                </div>
+                ) : (
+                    /* MASONRY GRID */
+                    <>
+                        <div className="flex gap-1.5 items-start" style={{ alignItems: 'start' }}>
+                            {/* CỘT 1 */}
+                            <div className="flex-1 min-w-0 flex flex-col gap-2">
+                                {columns[0].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
+                            </div>
+                            {/* CỘT 2 */}
+                            <div className="flex-1 min-w-0 flex flex-col gap-2">
+                                {columns[1].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
+                            </div>
+                            {/* CỘT 3 */}
+                            <div className="flex-1 min-w-0 flex flex-col gap-2">
+                                {columns[2].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
+                            </div>
+                        </div>
 
-                {/* Spacer dưới cùng để không bị che bởi FooterInput */}
-                <div className="h-28"></div>
+                        {/* Spacer dưới cùng để không bị che bởi FooterInput */}
+                        <div className="h-28"></div>
+                    </>
+                )}
             </div>
 
             {/* Share Emotion Section */}
-            <div className="fixed bottom-4 left-0 right-0 z-50 px-4">
+            <div className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-6 pt-4 bg-gradient-to-t from-white via-white/90 to-transparent">
                 <button
-                    className="w-full flex items-center gap-3 bg-white/70 backdrop-blur-md rounded-xl sm:rounded-2xl px-4 py-3 cursor-text shadow-lg border border-white/50"
+                    className="w-full flex items-center gap-3 bg-gray-50/80 backdrop-blur-md rounded-xl sm:rounded-2xl px-4 py-3 cursor-text shadow-sm border border-gray-200"
                     onClick={handleShareClick}
                 >
                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
-                        <img src="https://i.pravatar.cc/150?img=8" alt="User" className="w-full h-full object-cover" />
+                        <img src={user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
                     </div>
                     <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">
                         Hãy gửi lời chia sẻ!
@@ -569,12 +685,52 @@ const EventComments = ({ onBack }) => {
             {selectedComment && (
                 <CommentDetailView
                     item={selectedComment}
-                    allComments={MOCK_COMMENTS}
-                    currentIndex={MOCK_COMMENTS.findIndex(c => c.id === selectedComment.id)}
+                    allComments={comments}
+                    currentIndex={comments.findIndex(c => c.id === selectedComment.id)}
                     onClose={() => setSelectedComment(null)}
-                    onNavigate={(newIndex) => setSelectedComment(MOCK_COMMENTS[newIndex])}
+                    onNavigate={(newIndex) => setSelectedComment(comments[newIndex])}
                 />
             )}
+
+            {/* EDIT/DELETE MENU POPUP */}
+            <AnimatePresence>
+                {menuData && (
+                    <>
+                        <div
+                            className="fixed inset-0 z-[70] bg-transparent"
+                            onClick={() => setMenuData(null)}
+                            onTouchStart={() => setMenuData(null)}
+                        />
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.9, y: 10 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.9, y: 10 }}
+                            style={{
+                                position: 'fixed',
+                                top: Math.min(menuData.y - 80, window.innerHeight - 150), // Position above finger
+                                left: Math.min(Math.max(menuData.x - 75, 10), window.innerWidth - 160),
+                                zIndex: 80
+                            }}
+                            className="bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden w-[160px] flex flex-col"
+                        >
+                            <button
+                                onClick={handleEditComment}
+                                className="px-4 py-3.5 text-left text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-3 border-b border-gray-50 active:bg-gray-100"
+                            >
+                                <Edit className="w-4 h-4 text-gray-500" />
+                                Chỉnh sửa
+                            </button>
+                            <button
+                                onClick={handleDeleteComment}
+                                className="px-4 py-3.5 text-left text-sm font-medium text-red-600 hover:bg-red-50 flex items-center gap-3 active:bg-red-50"
+                            >
+                                <Trash2 className="w-4 h-4" />
+                                Xóa
+                            </button>
+                        </motion.div>
+                    </>
+                )}
+            </AnimatePresence>
 
         </div>
     );

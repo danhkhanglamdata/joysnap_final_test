@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { CheckCircle2, XCircle, Loader2, Eye, EyeOff, User } from 'lucide-react';
+import { checkUsernameAvailability, validatePasswordStrength } from '../../services/mockAuthService';
 
 const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
     // State
@@ -11,27 +12,42 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
     const [isAvailable, setIsAvailable] = useState(null); // null, true, false
     const [checkMessage, setCheckMessage] = useState('');
 
+    // Password Validation State
+    const [passwordError, setPasswordError] = useState('');
+    const [isPasswordValid, setIsPasswordValid] = useState(false);
+
     // Store the initial suggestion to compare later
     const initialSuggestionRef = useRef('');
 
     // Generate suggestion on mount
+    // Generate suggestion on mount
     useEffect(() => {
+        // Only generate if username is empty and we have at least a first name
         if (!username && (firstName || lastName)) {
-            // Remove Vietnamese accents and spaces
             const cleanName = (str) => {
                 if (!str) return '';
-                return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLowerCase();
+                // Remove accents, spaces, special chars, toLower
+                return str.normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .replace(/[^a-zA-Z0-9]/g, "")
+                    .toLowerCase();
             };
 
-            const suggestion = `${cleanName(lastName)}${cleanName(firstName)}${Math.floor(Math.random() * 100)}`;
-            setUsername(suggestion);
-            initialSuggestionRef.current = suggestion;
-            // Trigger check for suggestion
-            checkAvailability(suggestion, true);
-        }
-    }, []);
+            const f = cleanName(firstName);
+            const l = cleanName(lastName);
 
-    // Debounced Check
+            if (f || l) {
+                // Generate suggestion: last + first + random 2 digits
+                const suggestion = `${l}${f}${Math.floor(Math.random() * 90) + 10}`;
+                setUsername(suggestion);
+                initialSuggestionRef.current = suggestion;
+                // Immediate check
+                checkAvailability(suggestion, true);
+            }
+        }
+    }, [firstName, lastName, username]); // Added username to deps to ensure it doesn't loop (guarded by !username)
+
+    // Debounced Check Username
     useEffect(() => {
         const timer = setTimeout(() => {
             if (username.length >= 3) {
@@ -45,39 +61,47 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
         return () => clearTimeout(timer);
     }, [username]);
 
-    const checkAvailability = (val, isInitialCheck = false) => {
+    // Check Password on change
+    useEffect(() => {
+        // Simplified Validation: Only check length >= 8
+        const isValid = password.length >= 8;
+        setIsPasswordValid(isValid);
+
+        if (password.length > 0 && !isValid) {
+            setPasswordError('Mật khẩu phải có ít nhất 8 ký tự');
+        } else {
+            setPasswordError('');
+        }
+    }, [password]);
+
+    const checkAvailability = async (val, isInitialCheck = false) => {
         setIsChecking(true);
         setIsAvailable(null);
         setCheckMessage('Đang kiểm tra...');
 
-        // Simulate API delay
-        setTimeout(() => {
-            setIsChecking(false);
+        // Call Mock Service
+        const result = await checkUsernameAvailability(val);
 
-            // Mock logic for "taken" usernames
-            // In real app, call API here
-            const takenUsernames = ['admin', 'root', 'bot', 'user'];
+        setIsChecking(false);
+        setIsAvailable(result.isAvailable);
 
-            if (takenUsernames.includes(val)) {
-                setIsAvailable(false);
-                setCheckMessage('Tên đăng nhập đã tồn tại');
+        if (!result.isAvailable) {
+            setCheckMessage(result.message);
+        } else {
+            // Check if it matches the auto-suggestion pattern
+            if (val === initialSuggestionRef.current) {
+                setCheckMessage('Tên đăng nhập được gợi ý. Bạn có thể đổi.');
             } else {
-                setIsAvailable(true);
-                // Check if it matches the auto-suggestion pattern
-                if (val === initialSuggestionRef.current) {
-                    setCheckMessage('Tên đăng nhập được gợi ý từ hệ thống. Bạn có thể thay đổi');
-                } else {
-                    setCheckMessage('Tên đăng nhập hợp lệ');
-                }
+                setCheckMessage(result.message);
             }
-        }, 800);
+        }
     };
 
-    const isValid = isAvailable === true && password.length >= 8;
+    const isValid = isAvailable === true && isPasswordValid;
 
     return (
         <div className="flex flex-col h-full animate-slide-in">
-            <div className="flex-1 mt-6 sm:mt-8 space-y-6">
+            <div className="space-y-6 mt-4">
 
                 {/* Username Input */}
                 <div>
@@ -90,26 +114,25 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                             type="text"
                             value={username}
                             onChange={(e) => {
-                                setUsername(e.target.value.toLowerCase().replace(/\s/g, ''));
+                                setUsername(e.target.value.replace(/[^\x00-\x7F]/g, "").toLowerCase().replace(/\s/g, ''));
                                 setIsAvailable(null);
                             }}
                             placeholder="Chọn tên đăng nhập"
-                            className={`w-full bg-white text-black placeholder-gray-400 pl-12 pr-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none focus:ring-2 focus:ring-[#ff5722]/50 transition-all font-medium border-2 ${isAvailable === false ? 'border-red-500 focus:border-red-500' :
-                                isAvailable === true ? 'border-green-500 focus:border-green-500' : 'border-transparent'
-                                }`}
+                            className="w-full bg-white text-gray-900 placeholder-gray-400 pl-12 pr-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none transition-all font-medium border border-gray-200 focus:border-[#ff5722]"
                         />
-                        <div className="absolute inset-y-0 right-0 pr-4 flex items-center">
-                            {isChecking && <Loader2 className="h-5 w-5 text-gray-400 animate-spin" />}
-                            {!isChecking && isAvailable === true && <CheckCircle2 className="h-5 w-5 text-green-500 animate-scale-in" />}
-                            {!isChecking && isAvailable === false && <XCircle className="h-5 w-5 text-red-500 animate-scale-in" />}
-                        </div>
                     </div>
                     {/* Feedback Message */}
-                    <p className={`text-xs mt-2 ml-1 font-medium transition-all ${isAvailable === false ? 'text-red-500' :
-                        isAvailable === true ? 'text-green-500' : 'text-gray-500'
-                        }`}>
-                        {checkMessage || 'Tên đăng nhập là duy nhất trong hệ thống'}
-                    </p>
+                    <div className="flex items-center gap-2 mt-2 ml-1 min-h-[20px]">
+                        {isChecking && <Loader2 className="h-4 w-4 text-gray-400 animate-spin" />}
+                        {!isChecking && isAvailable === true && <CheckCircle2 className="h-4 w-4 text-green-500 animate-scale-in" />}
+                        {!isChecking && isAvailable === false && <XCircle className="h-4 w-4 text-red-500 animate-scale-in" />}
+
+                        <p className={`text-xs font-medium transition-all ${isAvailable === false ? 'text-red-500' :
+                            isAvailable === true ? 'text-green-500' : 'text-gray-500'
+                            }`}>
+                            {checkMessage || 'Tên đăng nhập là duy nhất trong hệ thống'}
+                        </p>
+                    </div>
                 </div>
 
                 {/* Password Input */}
@@ -122,9 +145,9 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                         <input
                             type={showPassword ? "text" : "password"}
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                            onChange={(e) => setPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
                             placeholder="Tạo mật khẩu"
-                            className="w-full bg-white text-black placeholder-gray-400 pl-4 pr-12 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none focus:ring-2 focus:ring-[#ff5722]/50 transition-all font-medium border-2 border-transparent"
+                            className={`w-full bg-white text-gray-900 placeholder-gray-400 pl-4 pr-12 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none focus:ring-2 focus:ring-[#ff5722]/50 transition-all font-medium border-2 border-gray-100 ${password.length > 0 && !isPasswordValid ? 'border-orange-200' : ''}`}
                         />
                         <button
                             type="button"
@@ -134,23 +157,24 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                             {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                         </button>
                     </div>
-                    {/* Password Strength/Validation */}
-                    <div className="mt-3">
-                        <span className={`text-[11px] font-medium transition-colors ${password.length >= 8 ? 'text-green-500' : 'text-gray-400'}`}>
-                            * Yêu cầu tối thiểu 8 ký tự
-                        </span>
+
+                    {/* Password Rules Feedback */}
+                    <div className="mt-3 space-y-1">
+                        <div className={`text-[11px] flex items-center gap-1.5 font-medium transition-colors ${password.length >= 8 ? 'text-green-600' : 'text-gray-400'}`}>
+                            {password.length >= 8 ? <CheckCircle2 className="w-3 h-3" /> : <div className="w-3 h-3 rounded-full border border-gray-300" />}
+                            <span>Tối thiểu 8 ký tự</span>
+                        </div>
                     </div>
                 </div>
 
             </div>
 
-            {/* Moved Button Down with mt-auto */}
             <button
                 onClick={() => onNext({ username, password })}
                 disabled={!isValid}
-                className={`mt-auto w-full py-3.5 sm:py-4 rounded-full font-bold text-base sm:text-lg transition-all transform active:scale-[0.98] mb-2 ${isValid
+                className={`w-full py-3.5 sm:py-4 rounded-full font-bold text-base sm:text-lg transition-all transform active:scale-[0.98] mt-8 ${isValid
                     ? 'bg-[#ff5722] text-white hover:bg-[#f4511e] shadow-lg shadow-orange-500/20'
-                    : 'bg-white/10 cursor-not-allowed text-gray-500'
+                    : 'bg-gray-100 cursor-not-allowed text-gray-400'
                     }`}
             >
                 Tiếp Tục

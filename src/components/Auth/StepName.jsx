@@ -14,7 +14,7 @@ const StepName = ({ onNext, initialData }) => {
 
     return (
         <div className="flex flex-col h-full animate-fade-in">
-            <div className="flex-1 space-y-5 sm:space-y-6 mt-8 sm:mt-10">
+            <div className="space-y-5 sm:space-y-6 mt-4">
                 <div>
                     <label className="block text-[11px] sm:text-xs font-bold text-gray-400 mb-1.5 sm:mb-2 ml-1 uppercase tracking-wider">Tên <span className="text-red-500">*</span></label>
                     <input
@@ -22,8 +22,7 @@ const StepName = ({ onNext, initialData }) => {
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
                         placeholder="Nhập tên của bạn"
-                        autoFocus
-                        className="w-full bg-white text-black placeholder-gray-400 px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none focus:ring-2 focus:ring-[#ff5722]/50 transition-all font-medium border-2 border-transparent focus:border-[#ff5722]"
+                        className="w-full bg-white text-gray-900 placeholder-gray-400 px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none transition-all font-medium border border-gray-200 focus:border-[#ff5722]"
                     />
                 </div>
 
@@ -34,7 +33,7 @@ const StepName = ({ onNext, initialData }) => {
                         value={lastName}
                         onChange={(e) => setLastName(e.target.value)}
                         placeholder="Nhập họ (tuỳ chọn)"
-                        className="w-full bg-white text-black placeholder-gray-400 px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none focus:ring-2 focus:ring-[#ff5722]/50 transition-all font-medium border-2 border-transparent focus:border-[#ff5722]"
+                        className="w-full bg-white text-gray-900 placeholder-gray-400 px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none transition-all font-medium border border-gray-200 focus:border-[#ff5722]"
                     />
                 </div>
             </div>
@@ -42,9 +41,9 @@ const StepName = ({ onNext, initialData }) => {
             <button
                 onClick={handleSubmit}
                 disabled={!isValid}
-                className={`mt-auto w-full py-3.5 sm:py-4 rounded-full font-bold text-base sm:text-lg transition-all transform active:scale-[0.98] mb-2 ${isValid
+                className={`w-full py-3.5 sm:py-4 rounded-full font-bold text-base sm:text-lg transition-all transform active:scale-[0.98] mt-8 ${isValid
                     ? 'bg-[#ff5722] text-white hover:bg-[#f4511e] shadow-lg shadow-orange-500/20'
-                    : 'bg-white/10 cursor-not-allowed text-gray-500'
+                    : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                     }`}
             >
                 Tiếp Tục

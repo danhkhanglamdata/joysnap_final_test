@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 
 const GifPicker = React.lazy(() => import('../Common/GifPicker'));
 import MediaPickerSheet from '../Common/MediaPickerSheet';
+import TabBar from '../Common/TabBar';
 import { useShareComment } from '../../hooks/useShareComment';
 
 /**
@@ -16,6 +17,7 @@ const ShareCommentPage = ({ onBack }) => {
     const location = useLocation();
     const eventData = location.state?.eventData || {};
     const isHost = location.state?.isHost;
+    const editComment = location.state?.editComment;
 
     // Use Custom Hook
     const {
@@ -33,7 +35,7 @@ const ShareCommentPage = ({ onBack }) => {
         handleGifSelect,
         handleRemoveMedia,
         handleSubmit
-    } = useShareComment(eventData, navigate, isHost);
+    } = useShareComment(eventData, navigate, isHost, editComment);
 
     // Refs
     const imageInputRef = useRef(null);
@@ -41,12 +43,12 @@ const ShareCommentPage = ({ onBack }) => {
     const videoInputRef = useRef(null);
 
     return (
-        <div className="min-h-screen bg-white flex flex-col">
+        <div className="min-h-screen bg-white flex flex-col pb-20">
             {/* Header */}
             <div className="sticky top-0 z-50 bg-white border-b border-gray-100 flex items-center justify-between px-4 py-3" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button onClick={() => navigate(-1)} className="text-gray-500 font-medium text-sm">Hủy</button>
-                <h1 className="font-bold text-gray-900">Chia sẻ cảm xúc</h1>
-                <button onClick={handleSubmit} className="text-[#ff5722] font-bold text-sm">Đăng</button>
+                <h1 className="font-bold text-gray-900">{editComment ? 'Chỉnh sửa chia sẻ' : 'Chia sẻ cảm xúc'}</h1>
+                <button onClick={handleSubmit} className="text-[#ff5722] font-bold text-sm">{editComment ? 'Lưu' : 'Đăng'}</button>
             </div>
 
             <div className="flex-1 overflow-y-auto py-2 flex flex-col gap-2">
@@ -161,11 +163,6 @@ const ShareCommentPage = ({ onBack }) => {
                         </motion.p>
                     )}
                 </div>
-
-                {/* 5. Bottom Button */}
-                <div className="px-4 pt-2 pb-6 mt-auto">
-                    <button onClick={handleSubmit} className="w-full py-3.5 bg-[#ff5722] text-white font-bold rounded-xl shadow-lg">Gửi chia sẻ</button>
-                </div>
             </div>
 
             {/* Hidden Inputs */}
@@ -184,6 +181,14 @@ const ShareCommentPage = ({ onBack }) => {
                 onSelectLibrary={() => { setShowMediaSheet(false); imageInputRef.current?.click(); }}
                 onSelectCamera={() => { setShowMediaSheet(false); cameraInputRef.current?.click(); }}
                 onSelectVideo={() => { setShowMediaSheet(false); videoInputRef.current?.click(); }}
+            />
+
+            <TabBar
+                activeTab="home"
+                onHomeClick={() => navigate('/home')}
+                onCreateEvent={() => navigate('/event/create')}
+                onScanClick={() => navigate('/home')}
+                onProfileClick={() => navigate('/profile')}
             />
         </div>
     );
