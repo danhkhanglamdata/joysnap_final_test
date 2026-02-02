@@ -38,13 +38,24 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
         }
     };
 
-    const swipeConfidenceThreshold = 10000;
+    const swipeConfidenceThreshold = 3000; // Facebook-style: Cực kỳ nhạy
     const swipePower = (offset, velocity) => Math.abs(offset) * velocity;
 
     const variants = {
-        enter: (direction) => ({ x: direction > 0 ? 300 : -300, opacity: 0 }),
-        center: { zIndex: 1, x: 0, opacity: 1 },
-        exit: (direction) => ({ zIndex: 0, x: direction < 0 ? 300 : -300, opacity: 0 })
+        enter: (direction) => ({
+            x: direction > 0 ? '100%' : '-100%',
+            opacity: 0.7
+        }),
+        center: {
+            zIndex: 1,
+            x: 0,
+            opacity: 1
+        },
+        exit: (direction) => ({
+            zIndex: 0,
+            x: direction < 0 ? '100%' : '-100%',
+            opacity: 0.7
+        })
     };
 
     const handleDeleteEvent = () => {
@@ -140,10 +151,10 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
             </div>
 
             {/* Optimized CSS Scroll Snap Carousel */}
-            {/* Optimized Framer Motion Carousel (Swipeable) */}
+            {/* Optimized Framer Motion Carousel (Swipeable) - Smooth Mobile Experience */}
             {hasImages && (
                 <div className="relative w-full h-[35vh] sm:h-[40vh] bg-black overflow-hidden group touch-pan-y">
-                    <AnimatePresence initial={false} custom={direction}>
+                    <AnimatePresence initial={false} custom={direction} mode="popLayout">
                         <motion.div
                             key={page}
                             custom={direction}
@@ -151,16 +162,22 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                             initial="enter"
                             animate="center"
                             exit="exit"
-                            transition={{ x: { type: "spring", stiffness: 300, damping: 30 }, opacity: { duration: 0.2 } }}
+                            transition={{
+                                x: { type: "tween", duration: 0.2, ease: "easeOut" },
+                                opacity: { duration: 0.15, ease: "easeOut" }
+                            }}
                             drag="x"
                             dragConstraints={{ left: 0, right: 0 }}
-                            dragElastic={1}
+                            dragElastic={0.1}
+                            dragMomentum={false}
+                            dragTransition={{ power: 0.2, timeConstant: 200 }}
                             onDragEnd={(e, { offset, velocity }) => {
                                 const swipe = swipePower(offset.x, velocity.x);
                                 if (swipe < -swipeConfidenceThreshold) paginate(1);
                                 else if (swipe > swipeConfidenceThreshold) paginate(-1);
                             }}
                             className="absolute w-full h-full flex items-center justify-center cursor-grab active:cursor-grabbing"
+                            style={{ touchAction: 'pan-y' }}
                         >
                             {eventImages[currentImageIndex].type === 'video' ? (
                                 <video

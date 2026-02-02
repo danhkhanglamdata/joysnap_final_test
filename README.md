@@ -17,6 +17,7 @@ Dự án được xây dựng dưới dạng **Ứng Dụng Web Tiến Bộ (PWA
 *   **Tích Hợp GIF**: Giphy SDK (`@giphy/js-fetch-api`, `@giphy/react-components`)
 *   **Mã QR**: html5-qrcode (quét), qrcode.react (tạo mã)
 *   **Camera**: react-webcam (chụp ảnh/video trong ứng dụng)
+*   **Xử Lý Ảnh**: heic2any (Chuyển đổi HEIC của iPhone sang JPEG), Canvas API (Resize, thumbnail, flip ảnh)
 *   **Cử Chỉ**: Xử lý vuốt/chạm thủ công và tích hợp Framer Motion drag gestures
 
 ---
@@ -80,7 +81,7 @@ src/
 │   ├── Event/          (11 tệp) - CreateEvent, EventDetailPage, ShareCommentPage, ThanksCard, EventComments
 │   ├── Guest/          (5 tệp)  - GuestHomeScreen, GuestEventDetail, GuestSharePage, JoinEventScreen
 │   ├── Notification/   (3 tệp)  - NotificationScreen, CommentDetailScreen, CommentDetailView
-│   └── Profile/        (2 tệp)  - ProfileScreen, SettingsScreen
+│   └── Profile/        (7 tệp)  - ProfileScreen, SettingsScreen, EditProfileScreen, ChangePasswordScreen, ServiceScreen, PolicyScreen, DeleteEventScreen
 ├── hooks/              (8 tệp)  - useCreateEvent, useShareComment, useAuth, useEvents, v.v.
 ├── contexts/           (4 tệp)  - AuthContext, EventContext, UIContext, NotificationContext
 ├── services/           - commentService (Backend giả lập LocalStorage)
@@ -98,21 +99,59 @@ src/
 
 ## 🌟 Tính Năng Nổi Bật
 
-1.  **Băng Chuyền Vuốt Tương Tác**: Slide ảnh sự kiện hỗ trợ vuốt chạm cảm ứng mượt mà (dùng Framer Motion), thay thế cho cuộn snap cứng nhắc.
-2.  **Bố Cục Masonry**: Hiển thị ảnh/video chia sẻ theo dạng lưới so le (tương tự Pinterest) tối ưu không gian hiển thị.
-3.  **Kiểm Soát Quyền Riêng Tư**:
+1.  **Quét QR Chuyên Nghiệp (Kiểu MoMo)**:
+    *   Đèn flash/torch để quét trong môi trường thiếu sáng
+    *   Rung phản hồi khi quét thành công
+    *   Hoạt ảnh quét với đường laser di chuyển
+    *   Hoạt ảnh thành công với dấu kiểm
+    *   Sửa lỗi iOS video controls với thuộc tính playsinline
+    *   Hỗ trợ chuyển đổi ảnh HEIC của iPhone
+    *   Tải QR từ thư viện với tự động chuyển đổi
+    *   Chế độ toàn màn hình với góc trang trí
+    *   Cấu hình camera nâng cao (độ phân giải 1920x1080, lấy nét liên tục)
+
+2.  **Camera Modal Thời Gian Thực**:
+    *   Chuyển đổi camera trước/sau
+    *   Chế độ giả lập cho phát triển/kiểm thử
+    *   Xem trước thời gian thực trước khi chụp
+    *   Hiệu ứng gương cho camera trước
+    *   Xử lý lỗi cho quyền truy cập camera bị thiếu
+
+3.  **Xử Lý Ảnh Kiểu Twitter**:
+    *   Tự động chuyển đổi JPEG cho tất cả ảnh (bao gồm HEIC của iPhone)
+    *   Tự động resize thông minh (tối đa 2048px) để tối ưu tốc độ tải lên
+    *   Tạo thumbnail video
+    *   Lật ảnh cho ảnh tự sướng được phản chiếu
+    *   Ngăn chặn rò rỉ bộ nhớ với dọn dẹp URL đúng cách
+
+4.  **Băng Chuyền Vuốt Tương Tác**: Slide ảnh sự kiện hỗ trợ vuốt chạm cảm ứng mượt mà (dùng Framer Motion), thay thế cho cuộn snap cứng nhắc.
+
+5.  **Bố Cục Masonry**: Hiển thị ảnh/video chia sẻ theo dạng lưới so le (tương tự Pinterest) tối ưu không gian hiển thị.
+
+6.  **Kiểm Soát Quyền Riêng Tư**:
     *   Sự kiện: Công khai vs Riêng tư (cần Mã Truy Cập)
     *   Bình luận: Mọi người thấy vs Chỉ chủ sự kiện thấy
     *   Danh tính: Công khai danh tính vs Ẩn danh
-4.  **Hỗ Trợ Đa Phương Tiện**: Hỗ trợ tải lên Ảnh, Video và chọn GIF từ thư viện Giphy.
-5.  **Trải Nghiệm Thiệp Cảm Ơn**: Luồng cảm ơn tự động giúp tăng tương tác và thiện cảm giữa người tổ chức và khách mời.
-6.  **Luồng Khách Mời (Không Cần Đăng Nhập)**: Khách tham gia có thể xem và chia sẻ mà không cần tạo tài khoản.
-7.  **Tối Ưu Hóa Hiệu Suất**:
+
+7.  **Hỗ Trợ Đa Phương Tiện**: Hỗ trợ tải lên Ảnh, Video và chọn GIF từ thư viện Giphy.
+
+8.  **Trải Nghiệm Thiệp Cảm Ơn**: Luồng cảm ơn tự động giúp tăng tương tác và thiện cảm giữa người tổ chức và khách mời.
+
+9.  **Luồng Khách Mời (Không Cần Đăng Nhập)**: Khách tham gia có thể xem và chia sẻ mà không cần tạo tài khoản.
+
+10. **Quản Lý Hồ Sơ & Sự Kiện**:
+    *   Chỉnh sửa hồ sơ người dùng
+    *   Đổi mật khẩu
+    *   Xóa và chỉnh sửa sự kiện
+    *   Trang Điều Khoản Dịch Vụ và Chính Sách Người Dùng
+
+11. **Tối Ưu Hóa Hiệu Suất**:
     *   **Tải Chậm (Lazy Loading)**: Các màn hình và component nặng (như GifPicker) chỉ tải khi cần thiết
     *   **Chia Nhỏ Mã (Code Splitting)**: Tách nhỏ bundle để tải trang nhanh hơn (30+ component lazy-loaded)
     *   **Quản Lý Bộ Nhớ**: Thu hồi Object URLs để tránh rò rỉ bộ nhớ
     *   **Tối Ưu Cuộn**: Native scroll listeners thay vì Framer Motion useScroll
-8.  **Tính Năng PWA**:
+
+12. **Tính Năng PWA**:
     *   Hỗ trợ ngoại tuyến với service worker
     *   Lời nhắc cài đặt (Thêm vào Màn hình chính)
     *   Thông báo cập nhật
@@ -216,10 +255,18 @@ Dự án đã được cấu hình sẵn cho Vercel:
 | Luồng Khách Mời | ✅ Hoàn Thành |
 | Thiệp Cảm Ơn | ✅ Hoàn Thành |
 | Tạo/Quét Mã QR | ✅ Hoàn Thành |
+| Quét QR Nâng Cao (Torch, Vibration, iOS Fix) | ✅ Hoàn Thành |
+| Camera Modal (Front/Back, Mock Mode) | ✅ Hoàn Thành |
+| Chuyển Đổi HEIC sang JPEG | ✅ Hoàn Thành |
+| Xử Lý Ảnh (Resize, Flip, Thumbnail) | ✅ Hoàn Thành |
 | Tích Hợp GIF | ✅ Hoàn Thành |
 | Bố Cục Bình Luận Masonry | ✅ Hoàn Thành |
+| Quản Lý Hồ Sơ (Edit, Change Password) | ✅ Hoàn Thành |
+| Xóa/Chỉnh Sửa Sự Kiện | ✅ Hoàn Thành |
+| Trang Pháp Lý (Terms/Policy) | ✅ Hoàn Thành |
 | Tính Năng PWA | ✅ Hoàn Thành |
 | Tối Ưu Hiệu Suất | ✅ Hoàn Thành |
+| Bản Địa Hóa Tiếng Việt | ✅ Hoàn Thành |
 | Tích Hợp Backend | ⏳ Đang Chờ |
 | Bộ Kiểm Thử | ⏳ Đang Chờ |
 
@@ -259,13 +306,40 @@ Tham khảo thêm:
 
 ## 🎯 Cải Tiến Gần Đây
 
-1. **Tối Ưu Frontend** - Code splitting, lazy loading, sửa lỗi rò rỉ bộ nhớ
-2. **Tổ Chức Lại Component** - Cấu trúc thư mục theo tính năng
-3. **Trải Nghiệm Khách Mời** - Điều hướng liền mạch với bảo vệ xác thực
-4. **Tinh Chỉnh Hiệu Suất** - Native scroll, tối ưu re-render
-5. **Nâng Cao Xác Thực** - Lỗi trực tiếp, UX tốt hơn
+### Phiên Bản Mới Nhất (02/02/2026)
+1. **Quét QR Chuyên Nghiệp**:
+   - Đèn flash/torch cho quét trong điều kiện thiếu sáng
+   - Rung phản hồi khi quét thành công (Vibration API)
+   - Hoạt ảnh quét với đường laser di chuyển mượt mà
+   - Sửa lỗi thanh điều khiển video iOS/Safari với MutationObserver
+   - Tải QR từ thư viện với hỗ trợ HEIC
+
+2. **Camera & Xử Lý Ảnh**:
+   - Modal camera thời gian thực với chuyển đổi trước/sau
+   - Chuyển đổi HEIC của iPhone sang JPEG tự động
+   - Tối ưu ảnh kiểu Twitter (auto-resize 2048px, JPEG conversion)
+   - Tạo thumbnail video và lật ảnh selfie
+   - Quản lý bộ nhớ với dọn dẹp URL đúng cách
+
+3. **Quản Lý Hồ Sơ & Sự Kiện**:
+   - Chỉnh sửa thông tin hồ sơ người dùng
+   - Đổi mật khẩu với xác thực
+   - Xóa và chỉnh sửa sự kiện đã tạo
+   - Trang Điều Khoản Dịch Vụ và Chính Sách
+
+4. **Bản Địa Hóa**:
+   - Hoàn thành tiếng Việt toàn ứng dụng
+   - Cập nhật logo và nhận diện thương hiệu
+   - Tinh chỉnh khoảng cách và tỉ lệ giao diện
+
+### Cải Tiến Trước Đó
+5. **Tối Ưu Frontend** - Code splitting, lazy loading, sửa lỗi rò rỉ bộ nhớ
+6. **Tổ Chức Lại Component** - Cấu trúc thư mục theo tính năng
+7. **Trải Nghiệm Khách Mời** - Điều hướng liền mạch với bảo vệ xác thực
+8. **Tinh Chỉnh Hiệu Suất** - Native scroll, tối ưu re-render
+9. **Nâng Cao Xác Thực** - Lỗi trực tiếp, UX tốt hơn
 
 ---
-đâsdasasadsdasd
-*Tài liệu được cập nhật lần cuối: 31/01/2026*  
-*Phiên bản: 1.0.0 (Sẵn Sàng Production)*
+
+*Tài liệu được cập nhật lần cuối: 02/02/2026*
+*Phiên bản: 1.1.0 (Sẵn Sàng Production)*
