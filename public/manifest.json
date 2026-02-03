@@ -10,7 +10,11 @@
   "scope": "/",
   "lang": "vi",
   "dir": "ltr",
-  "categories": ["social", "photo", "lifestyle"],
+  "categories": [
+    "social",
+    "photo",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "/icons/icon-72x72.png",
