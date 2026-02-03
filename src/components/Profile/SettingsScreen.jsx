@@ -109,7 +109,7 @@ const SettingsScreen = () => {
                 {/* Đặt Lại Mật Khẩu */}
                 <SettingButton
                     onClick={handleResetPassword}
-                    icon={<Lock className="w-5 h-5 text-gray-700" />}
+                    icon={<Lock className="w-5 h-5 text-gray-600" />}
                     title="Đặt Lại Mật Khẩu"
                     hasChevron
                 />
@@ -117,7 +117,7 @@ const SettingsScreen = () => {
                 {/* Language */}
                 <SettingButton
                     onClick={handleLanguage}
-                    icon={<Globe className="w-5 h-5 text-gray-700" />}
+                    icon={<Globe className="w-5 h-5 text-gray-600" />}
                     title="Ngôn Ngữ"
                     hasChevron
                 />
@@ -125,7 +125,7 @@ const SettingsScreen = () => {
                 {/* Terms of Service */}
                 <SettingButton
                     onClick={handleTerms}
-                    icon={<FileText className="w-5 h-5 text-gray-700" />}
+                    icon={<FileText className="w-5 h-5 text-gray-600" />}
                     title="Điều Khoản Dịch Vụ"
                     hasChevron
                 />
@@ -133,7 +133,7 @@ const SettingsScreen = () => {
                 {/* User Policy */}
                 <SettingButton
                     onClick={handleUserPolicy}
-                    icon={<Shield className="w-5 h-5 text-gray-700" />}
+                    icon={<Shield className="w-5 h-5 text-gray-600" />}
                     title="Chính Sách Bảo Mật"
                     hasChevron
                 />
@@ -141,7 +141,7 @@ const SettingsScreen = () => {
                 {/* Feedback */}
                 <SettingButton
                     onClick={handleFeedback}
-                    icon={<MessageCircle className="w-5 h-5 text-gray-700" />}
+                    icon={<MessageCircle className="w-5 h-5 text-gray-600" />}
                     title="Phản Hồi"
                     hasChevron
                 />

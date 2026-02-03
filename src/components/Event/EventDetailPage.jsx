@@ -87,7 +87,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
     if (!event) {
         return (
             <div className="min-h-screen bg-white flex items-center justify-center">
-                <p className="text-gray-500">Không tìm thấy sự kiện</p>
+                <p className="text-gray-600">Không tìm thấy sự kiện</p>
             </div>
         );
     }
@@ -102,7 +102,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                     onClick={onBack}
                     className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
                 >
-                    <ChevronLeft className={`w-5 h-5 sm:w-6 sm:h-6 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
+                    <ChevronLeft className={`w-5 h-5 sm:w-6 sm:h-6 ${hasImages ? 'text-gray-600' : 'text-gray-900'}`} />
                 </button>
                 <h1 className={`text-base sm:text-lg font-bold ${hasImages ? 'text-white drop-shadow-lg' : 'text-gray-900'}`}>Chi Tiết Sự Kiện</h1>
 
@@ -112,7 +112,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                         onClick={() => setShowMenu(!showMenu)}
                         className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
                     >
-                        <MoreHorizontal className={`w-5 h-5 sm:w-6 sm:h-6 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
+                        <MoreHorizontal className={`w-5 h-5 sm:w-6 sm:h-6 ${hasImages ? 'text-gray-600' : 'text-gray-900'}`} />
                     </button>
 
                     {/* DROPDOWN MENU */}
@@ -131,7 +131,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                                 >
                                     <button
                                         onClick={handleEditEvent}
-                                        className="px-4 py-3 text-left text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-2 border-b border-gray-50"
+                                        className="px-4 py-3 text-left text-sm font-medium text-gray-600 hover:bg-gray-50 flex items-center gap-2 border-b border-gray-50"
                                     >
                                         <Edit className="w-4 h-4" />
                                         Chỉnh sửa
@@ -307,22 +307,22 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                     <div className="flex-1 space-y-2 sm:space-y-2.5">
                         {/* Time */}
                         <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
-                            <Calendar className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
+                            <Calendar className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-600 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">09/01/2026 • 16:00 PM</span>
                         </div>
 
                         {/* Participants */}
                         <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
-                            <Users className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
+                            <Users className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-600 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">+12 người tham gia</span>
                         </div>
 
                         {/* Privacy & Category */}
                         <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
-                            <Globe className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
+                            <Globe className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-600 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">Công Khai</span>
-                            <span className="text-gray-300">•</span>
-                            <MapPin className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
+                            <span className="text-gray-200">•</span>
+                            <MapPin className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-600 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">Du lịch</span>
                         </div>
                     </div>
@@ -346,7 +346,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                         className="w-full flex items-center gap-3 bg-gray-100 hover:bg-gray-200 rounded-xl sm:rounded-2xl px-4 py-3 transition-colors"
                         onClick={() => navigate('/event/share-comment', { state: { eventData: event } })}
                     >
-                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
                             <img src={user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
                         </div>
                         <span className="flex-1 text-left text-sm sm:text-base text-gray-600 font-medium">

@@ -106,7 +106,7 @@ const JoinEventScreen = () => {
                                 setError('');
                             }}
                             placeholder="NHẬP MÃ TRUY CẬP"
-                            className="w-full px-4 py-3 text-center text-lg font-mono font-bold tracking-widest border border-gray-600 bg-gray-800 rounded-xl text-white focus:border-[#ff5722] focus:ring-2 focus:ring-orange-500/20 outline-none uppercase placeholder:text-gray-500 placeholder:text-base placeholder:tracking-normal placeholder:font-sans transition-all"
+                            className="w-full px-4 py-3 text-center text-lg font-mono font-bold tracking-widest border border-gray-600 bg-gray-900 rounded-xl text-white focus:border-[#ff5722] focus:ring-2 focus:ring-orange-500/20 outline-none uppercase placeholder:text-gray-400 placeholder:text-base placeholder:tracking-normal placeholder:font-sans transition-all"
                             maxLength={4}
                         />
                         {error && (
@@ -126,7 +126,7 @@ const JoinEventScreen = () => {
                     <div className="flex justify-center mt-2">
                         <button
                             onClick={() => setShowInstructions(true)}
-                            className="flex items-center gap-1.5 text-gray-500 hover:text-gray-700 text-xs py-2 px-3 transition-colors"
+                            className="flex items-center gap-1.5 text-gray-600 hover:text-gray-900 text-xs py-2 px-3 transition-colors"
                         >
                             <HelpCircle className="w-4 h-4" />
                             <span>Hướng dẫn sử dụng</span>

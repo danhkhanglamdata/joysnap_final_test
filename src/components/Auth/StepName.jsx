@@ -22,7 +22,7 @@ const StepName = ({ onNext, initialData }) => {
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
                         placeholder="Nhập tên của bạn"
-                        className="w-full bg-white text-gray-900 placeholder-gray-400 px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none transition-all font-medium border border-gray-200 focus:border-[#ff5722]"
+                        className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 px-4 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white"
                     />
                 </div>
 
@@ -33,7 +33,7 @@ const StepName = ({ onNext, initialData }) => {
                         value={lastName}
                         onChange={(e) => setLastName(e.target.value)}
                         placeholder="Nhập họ (tuỳ chọn)"
-                        className="w-full bg-white text-gray-900 placeholder-gray-400 px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none transition-all font-medium border border-gray-200 focus:border-[#ff5722]"
+                        className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 px-4 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white"
                     />
                 </div>
             </div>

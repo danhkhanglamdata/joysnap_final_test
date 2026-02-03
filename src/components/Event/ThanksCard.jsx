@@ -106,7 +106,7 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
                     <h1 className="text-base font-bold text-gray-900">Thiệp Cảm Ơn</h1>
                     <button
                         onClick={onSkip}
-                        className="text-gray-500 text-sm font-medium hover:text-gray-700 transition-colors"
+                        className="text-gray-600 text-sm font-medium hover:text-gray-900 transition-colors"
                     >
                         Bỏ qua
                     </button>
@@ -148,10 +148,10 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
                                 ) : (
                                     <button
                                         onClick={() => imageInputRef.current?.click()}
-                                        className="w-full h-full rounded-lg border-2 border-dashed border-gray-300/80 bg-white/60 flex flex-col items-center justify-center gap-0.5 hover:bg-white/80 transition-all"
+                                        className="w-full h-full rounded-lg border-2 border-dashed border-gray-200 bg-white/60 flex flex-col items-center justify-center gap-0.5 hover:bg-white/80 transition-all"
                                     >
                                         <ImagePlus className="w-4 h-4 text-gray-400" strokeWidth={1.5} />
-                                        <span className="text-[8px] text-gray-500">Thêm ảnh</span>
+                                        <span className="text-[8px] text-gray-400">Thêm ảnh</span>
                                     </button>
                                 )}
                             </div>
@@ -177,7 +177,7 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
                                     placeholder="Hãy gửi lời cảm ơn..."
                                     maxLength={MAX_CHARS}
                                     rows={1}
-                                    className={`w-full bg-transparent border ${error ? 'border-red-400' : 'border-gray-400/50'} rounded-lg px-2 py-1.5 text-gray-900 placeholder-gray-500 text-[12px] resize-none focus:outline-none focus:ring-2 ${error ? 'focus:ring-red-200' : 'focus:ring-orange-200/50'} transition-all overflow-hidden`}
+                                    className={`w-full bg-transparent border ${error ? 'border-red-400' : 'border-gray-400'} rounded-lg px-2 py-1.5 text-gray-900 placeholder-gray-400 text-[12px] resize-none focus:outline-none focus:ring-2 ${error ? 'focus:ring-red-200' : 'focus:ring-orange-200/50'} transition-all overflow-hidden`}
                                     style={{ minHeight: '28px' }}
                                 />
                                 <div className="flex justify-between items-center mt-0.5">
@@ -186,7 +186,7 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
                                     ) : (
                                         <span></span>
                                     )}
-                                    <span className={`text-[8px] ${message.length >= MAX_CHARS ? 'text-red-500' : 'text-gray-500'}`}>
+                                    <span className={`text-[8px] ${message.length >= MAX_CHARS ? 'text-red-500' : 'text-gray-400'}`}>
                                         {message.length}/{MAX_CHARS}
                                     </span>
                                 </div>
@@ -205,7 +205,7 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
                                         onClick={() => setSelectedTemplate(template)}
                                         className={`flex-shrink-0 w-9 h-[54px] rounded-md overflow-hidden border-2 transition-all ${selectedTemplate.id === template.id
                                             ? 'border-[#ff5722] shadow-md scale-105'
-                                            : 'border-gray-200 hover:border-gray-300'
+                                            : 'border-gray-200 hover:border-gray-400'
                                             }`}
                                     >
                                         <img
@@ -244,7 +244,7 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
                         disabled={!canSubmit}
                         className={`w-full py-3 font-bold text-base rounded-full shadow-lg transition-all ${canSubmit
                             ? 'bg-[#ff5722] hover:bg-[#f4511e] active:bg-[#e64a19] text-white shadow-orange-500/30 active:scale-98'
-                            : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                             }`}
                     >
                         Hoàn Thành

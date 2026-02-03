@@ -91,10 +91,10 @@ const GuestHomeScreen = () => {
             {/* Timeline Feed - Empty State */}
             <div className="px-4 sm:px-6 mt-8 sm:mt-10 pb-32 sm:pb-40 flex flex-col items-center justify-center text-center">
                 <div className="w-48 h-48 bg-gray-50 rounded-full flex items-center justify-center mb-6">
-                    <ImageIcon className="w-16 h-16 text-gray-300" />
+                    <ImageIcon className="w-16 h-16 text-gray-200" />
                 </div>
                 <h3 className="text-lg font-bold text-gray-900 mb-2">Chưa có sự kiện nào</h3>
-                <p className="text-gray-500 max-w-xs mx-auto">
+                <p className="text-gray-600 max-w-xs mx-auto">
                     Bạn đang xem với tư cách khách. Hãy đăng ký tài khoản để bắt đầu tạo và lưu giữ những kỷ niệm của riêng mình nhé!
                 </p>
                 <button

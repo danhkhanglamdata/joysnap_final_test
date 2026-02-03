@@ -82,7 +82,7 @@ const EventCard = React.memo(({ event, onEventClick }) => {
                     {/* Footer */}
                     <div className="flex items-center justify-between">
                         <div className="flex items-center">
-                            <div className="text-xs font-semibold text-gray-500">
+                            <div className="text-xs font-semibold text-gray-600">
                                 +12 người tham gia
                             </div>
                         </div>

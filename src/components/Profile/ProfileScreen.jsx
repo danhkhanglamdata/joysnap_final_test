@@ -124,7 +124,7 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
                         <div className="flex items-center justify-between">
                             <div>
                                 <h2 className="text-xl font-bold text-gray-900 leading-tight">Danh Khang</h2>
-                                <p className="text-gray-500 text-sm">@khanghehe</p>
+                                <p className="text-gray-600 text-sm">@khanghehe</p>
                             </div>
 
                             {/* Edit Profile Button - Compact Version */}
@@ -319,7 +319,7 @@ const UserEventCard = ({ event, onClick }) => {
                 {/* Footer - Stats & Action */}
                 <div className="flex items-center justify-between">
                     {/* Participants - Text only, no icon */}
-                    <div className="text-xs font-semibold text-gray-500">
+                    <div className="text-xs font-semibold text-gray-600">
                         +{event.participants} người tham gia
                     </div>
 

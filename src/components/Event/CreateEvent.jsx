@@ -99,7 +99,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
             <div className="min-h-screen bg-white flex flex-col">
                 <div className="sticky top-0 left-0 right-0 z-50 bg-white border-b border-gray-100" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
                     <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
-                        <button onClick={() => setShowDescriptionEditor(false)} className="text-gray-500 font-medium">Hủy</button>
+                        <button onClick={() => setShowDescriptionEditor(false)} className="text-gray-600 font-medium">Hủy</button>
                         <h1 className="text-lg font-bold text-gray-900">Mô tả</h1>
                         <button onClick={() => setShowDescriptionEditor(false)} className="text-[#ff5722] font-bold">Xong</button>
                     </div>
@@ -152,7 +152,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                             onClick={() => { setShowPrivacyDropdown(!showPrivacyDropdown); setShowCategoryDropdown(false); }}
                             className="flex items-center gap-2 px-4 py-2.5 bg-gray-50 rounded-lg border border-gray-200 text-gray-900"
                         >
-                            <PrivacyIcon className="w-4 h-4 text-gray-700" />
+                            <PrivacyIcon className="w-4 h-4 text-gray-600" />
                             <span className="text-sm font-semibold">{selectedPrivacy.label}</span>
                         </button>
                         {showPrivacyDropdown && (
@@ -163,7 +163,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                                         onClick={() => { setPrivacy(opt.value); setShowPrivacyDropdown(false); }}
                                         className={`w-full flex items-center gap-2 px-4 py-3 hover:bg-gray-50 text-gray-900 ${privacy === opt.value ? 'bg-orange-50' : ''}`}
                                     >
-                                        <opt.icon className="w-4 h-4 text-gray-700" />
+                                        <opt.icon className="w-4 h-4 text-gray-600" />
                                         <span className="text-sm font-medium">{opt.label}</span>
                                     </button>
                                 ))}
@@ -177,7 +177,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                             onClick={() => { setShowCategoryDropdown(!showCategoryDropdown); setShowPrivacyDropdown(false); }}
                             className="flex items-center gap-2 px-4 py-2.5 bg-gray-50 rounded-lg border border-gray-200 text-gray-900"
                         >
-                            <Tag className="w-4 h-4 text-gray-700" />
+                            <Tag className="w-4 h-4 text-gray-600" />
                             <span className="text-sm font-semibold">
                                 {category ? categoryOptions.find(c => c.value === category)?.label : 'Thể loại'}
                             </span>
@@ -204,7 +204,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                         onClick={() => setShowMediaSheet(true)}
                         className="w-full flex items-center justify-center gap-2 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200"
                     >
-                        <ImageIcon className="w-5 h-5 text-gray-700" />
+                        <ImageIcon className="w-5 h-5 text-gray-600" />
                         <span className="text-sm font-semibold text-gray-900">Thêm ảnh/video</span>
                     </button>
                 </div>

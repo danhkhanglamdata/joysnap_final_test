@@ -60,7 +60,7 @@ const WelcomeScreen = ({ onStart, onLogin, onGuest }) => {
 
                 <button
                     onClick={onGuest}
-                    className="w-full py-2 text-center text-gray-500 hover:text-gray-300 transition-colors text-xs sm:text-sm"
+                    className="w-full py-2 text-center text-gray-600 hover:text-gray-400 transition-colors text-xs sm:text-sm"
                 >
                     Bỏ qua (Xem với tư cách khách)
                 </button>

@@ -66,7 +66,7 @@ const UpdatePrompt = () => {
                             )}
                             <button
                                 onClick={handleClose}
-                                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-200 transition-colors"
+                                className="px-4 py-2 bg-gray-100 text-gray-900 rounded-full text-sm font-medium hover:bg-gray-200 transition-colors"
                             >
                                 Đóng
                             </button>

@@ -78,7 +78,7 @@ const GuestEventDetail = () => {
                     onClick={() => navigate('/')} // Guest Back -> Welcome/Home
                     className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
                 >
-                    <ChevronLeft className={`w-6 h-6 sm:w-7 sm:h-7 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
+                    <ChevronLeft className={`w-6 h-6 sm:w-7 sm:h-7 ${hasImages ? 'text-gray-600' : 'text-gray-900'}`} />
                 </button>
                 <div className="flex gap-2">
                     {/* Share Button Removed as requested */}
@@ -162,7 +162,7 @@ const GuestEventDetail = () => {
                         <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
                             <Globe className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">Public</span>
-                            <span className="text-gray-300">•</span>
+                            <span className="text-gray-200">•</span>
                             <MapPin className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">Du lịch</span>
                         </div>
@@ -187,7 +187,7 @@ const GuestEventDetail = () => {
                         className="w-full flex items-center gap-3 bg-gray-100 rounded-xl sm:rounded-2xl px-4 py-3 cursor-text transition-colors hover:bg-gray-200"
                         onClick={() => navigate('/guest/share-comment', { state: { event } })}
                     >
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
                             <img src="https://i.pravatar.cc/150?img=0" alt="Guest" className="w-full h-full object-cover" />
                         </div>
                         <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">

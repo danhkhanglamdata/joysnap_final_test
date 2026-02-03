@@ -89,7 +89,7 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                     onClick={onBack}
                     className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
                 >
-                    <ChevronLeft className={`w-6 h-6 sm:w-7 sm:h-7 ${hasImages ? 'text-gray-800' : 'text-gray-900'}`} />
+                    <ChevronLeft className={`w-6 h-6 sm:w-7 sm:h-7 ${hasImages ? 'text-gray-600' : 'text-gray-900'}`} />
                 </button>
                 <h1 className={`text-base sm:text-lg font-bold ${hasImages ? 'text-white drop-shadow-lg' : 'text-gray-900'}`}>Event Details</h1>
                 <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
@@ -233,22 +233,22 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                     <div className="flex-1 space-y-2 sm:space-y-2.5">
                         {/* Time */}
                         <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
-                            <Calendar className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
+                            <Calendar className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-600 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">{displayEvent.date || '09/01/2026'} • {displayEvent.time || '16:00 PM'}</span>
                         </div>
 
                         {/* Participants */}
                         <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
-                            <Users className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
+                            <Users className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-600 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">+12 người tham gia</span>
                         </div>
 
                         {/* Privacy & Category */}
                         <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
-                            <Globe className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
+                            <Globe className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-600 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">{displayEvent.privacy || 'Public'}</span>
-                            <span className="text-gray-300">•</span>
-                            <MapPin className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-500 flex-shrink-0" />
+                            <span className="text-gray-200">•</span>
+                            <MapPin className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-600 flex-shrink-0" />
                             <span className="text-gray-900 font-medium">{displayEvent.category || 'Du lịch'}</span>
                         </div>
                     </div>
@@ -272,7 +272,7 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                         className="w-full flex items-center gap-3 bg-gray-100 rounded-xl sm:rounded-2xl px-4 py-3 cursor-text transition-colors hover:bg-gray-200"
                         onClick={() => navigate('/event/share-comment', { state: { eventData: displayEvent, isHost: true } })}
                     >
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
                             <img src="https://i.pravatar.cc/150?img=8" alt="User" className="w-full h-full object-cover" />
                         </div>
                         <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">

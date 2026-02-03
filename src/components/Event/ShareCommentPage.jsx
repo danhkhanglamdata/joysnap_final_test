@@ -46,7 +46,7 @@ const ShareCommentPage = ({ onBack }) => {
         <div className="min-h-screen bg-white flex flex-col pb-20">
             {/* Header */}
             <div className="sticky top-0 z-50 bg-white border-b border-gray-100 flex items-center justify-between px-4 py-3" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
-                <button onClick={() => navigate(-1)} className="text-gray-500 font-medium text-sm">Hủy</button>
+                <button onClick={() => navigate(-1)} className="text-gray-600 font-medium text-sm">Hủy</button>
                 <h1 className="font-bold text-gray-900">{editComment ? 'Chỉnh sửa chia sẻ' : 'Chia sẻ cảm xúc'}</h1>
                 <button onClick={handleSubmit} className="text-[#ff5722] font-bold text-sm">{editComment ? 'Lưu' : 'Đăng'}</button>
             </div>
@@ -60,7 +60,7 @@ const ShareCommentPage = ({ onBack }) => {
                         <div className="flex gap-2 p-1 bg-gray-100 rounded-xl">
                             <button
                                 onClick={() => setMode('profile')}
-                                className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${mode === 'profile' ? 'bg-white shadow text-gray-900' : 'text-gray-500'}`}
+                                className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${mode === 'profile' ? 'bg-white shadow text-gray-900' : 'text-gray-600'}`}
                             >
                                 <User className="w-4 h-4 inline mr-1.5" />Dùng profile
                             </button>
@@ -104,15 +104,15 @@ const ShareCommentPage = ({ onBack }) => {
                                 onClick={() => setShowMediaSheet(true)}
                                 className="flex-1 py-3 bg-gray-50 hover:bg-gray-100 rounded-xl flex items-center justify-center gap-2 border border-gray-200 transition-all"
                             >
-                                <ImageIcon className="w-5 h-5 text-gray-700" />
-                                <span className="text-sm font-medium text-gray-700">Ảnh / Video</span>
+                                <ImageIcon className="w-5 h-5 text-gray-600" />
+                                <span className="text-sm font-medium text-gray-600">Ảnh / Video</span>
                             </button>
                             <button
                                 onClick={() => setShowGifPicker(true)}
                                 className="flex-1 py-3 bg-gray-50 hover:bg-gray-100 rounded-xl flex items-center justify-center gap-2 border border-gray-200 transition-all"
                             >
-                                <div className="border border-gray-700 rounded px-0.5 text-[9px] font-bold text-gray-700 leading-none">GIF</div>
-                                <span className="text-sm font-medium text-gray-700">GIF</span>
+                                <div className="border border-gray-700 rounded px-0.5 text-[9px] font-bold text-gray-600 leading-none">GIF</div>
+                                <span className="text-sm font-medium text-gray-600">GIF</span>
                             </button>
                         </div>
                     ) : (

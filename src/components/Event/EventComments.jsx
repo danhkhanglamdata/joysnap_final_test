@@ -386,7 +386,7 @@ const MasonryCard = ({ item, onClick, isHost, currentUserId, onLongPress }) => {
                 <div className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 p-4 flex items-center justify-center min-h-[100px] cursor-not-allowed bg-gray-50/50">
                     <div className="text-center opacity-50">
                         <Lock className="w-6 h-6 mx-auto mb-2 text-gray-400" />
-                        <p className="text-xs text-gray-500 font-medium">Chỉ Host mới thấy</p>
+                        <p className="text-xs text-gray-600 font-medium">Chỉ Host mới thấy</p>
                     </div>
                 </div>
             </div>
@@ -447,7 +447,7 @@ const MasonryCard = ({ item, onClick, isHost, currentUserId, onLongPress }) => {
                 {/* TEXT + AUTHOR */}
                 <div className="px-3 py-2.5">
                     {item.content && (
-                        <p className="text-[13px] text-gray-700 leading-relaxed mb-2">
+                        <p className="text-[13px] text-gray-600 leading-relaxed mb-2">
                             {item.content}
                         </p>
                     )}
@@ -626,7 +626,7 @@ const EventComments = ({ onBack }) => {
                 {comments.length === 0 ? (
                     /* EMPTY STATE */
                     <div className="flex flex-col items-center justify-center h-full px-6">
-                        <MessageCircle className="w-16 h-16 text-gray-300 mb-4" />
+                        <MessageCircle className="w-16 h-16 text-gray-200 mb-4" />
                         <p className="text-gray-400 text-base font-medium text-center">
                             Hãy là người chia sẻ đầu tiên
                         </p>
@@ -661,10 +661,10 @@ const EventComments = ({ onBack }) => {
                     className="w-full flex items-center gap-3 bg-gray-50/80 backdrop-blur-md rounded-xl sm:rounded-2xl px-4 py-3 cursor-text shadow-sm border border-gray-200"
                     onClick={handleShareClick}
                 >
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-300 flex-shrink-0 shadow-sm">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
                         <img src={user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
                     </div>
-                    <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">
+                    <span className="flex-1 text-left text-sm sm:text-base text-gray-600 font-medium">
                         Hãy gửi lời chia sẻ!
                     </span>
                     <div className="flex items-center gap-3">
@@ -715,9 +715,9 @@ const EventComments = ({ onBack }) => {
                         >
                             <button
                                 onClick={handleEditComment}
-                                className="px-4 py-3.5 text-left text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-3 border-b border-gray-50 active:bg-gray-100"
+                                className="px-4 py-3.5 text-left text-sm font-medium text-gray-600 hover:bg-gray-50 flex items-center gap-3 border-b border-gray-50 active:bg-gray-100"
                             >
-                                <Edit className="w-4 h-4 text-gray-500" />
+                                <Edit className="w-4 h-4 text-gray-600" />
                                 Chỉnh sửa
                             </button>
                             <button

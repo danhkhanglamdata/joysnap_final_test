@@ -141,7 +141,7 @@ const NotificationScreen = ({ onHomeClick, onCreateEvent, onScanClick }) => {
                         <div className="w-32 h-32 mb-6 flex items-center justify-center">
                             <svg
                                 viewBox="0 0 200 200"
-                                className="w-full h-full text-gray-300"
+                                className="w-full h-full text-gray-200"
                                 fill="currentColor"
                             >
                                 <circle cx="100" cy="100" r="80" opacity="0.2" />
@@ -154,7 +154,7 @@ const NotificationScreen = ({ onHomeClick, onCreateEvent, onScanClick }) => {
                         <h3 className="text-lg font-semibold text-gray-900 mb-2">
                             Chưa có thông báo
                         </h3>
-                        <p className="text-sm text-gray-500 text-center">
+                        <p className="text-sm text-gray-600 text-center">
                             Bạn sẽ nhận được thông báo khi có người<br />
                             chia sẻ khoảnh khắc với bạn
                         </p>
@@ -164,7 +164,7 @@ const NotificationScreen = ({ onHomeClick, onCreateEvent, onScanClick }) => {
                         {/* TODAY SECTION */}
                         {groupedNotifications.today.length > 0 && (
                             <div className="mb-6">
-                                <h2 className="text-xs font-semibold text-gray-500 mb-3 uppercase tracking-wide">
+                                <h2 className="text-xs font-semibold text-gray-600 mb-3 uppercase tracking-wide">
                                     Hôm nay
                                 </h2>
                                 <div className="space-y-2">
@@ -182,7 +182,7 @@ const NotificationScreen = ({ onHomeClick, onCreateEvent, onScanClick }) => {
                         {/* YESTERDAY SECTION */}
                         {groupedNotifications.yesterday.length > 0 && (
                             <div className="mb-6">
-                                <h2 className="text-xs font-semibold text-gray-500 mb-3 uppercase tracking-wide">
+                                <h2 className="text-xs font-semibold text-gray-600 mb-3 uppercase tracking-wide">
                                     Hôm qua
                                 </h2>
                                 <div className="space-y-2">
@@ -202,7 +202,7 @@ const NotificationScreen = ({ onHomeClick, onCreateEvent, onScanClick }) => {
                             <>
                                 {Object.entries(olderGrouped).map(([date, notifs]) => (
                                     <div key={date} className="mb-6">
-                                        <h2 className="text-xs font-semibold text-gray-500 mb-3 uppercase tracking-wide">
+                                        <h2 className="text-xs font-semibold text-gray-600 mb-3 uppercase tracking-wide">
                                             {date}
                                         </h2>
                                         <div className="space-y-2">
@@ -271,7 +271,7 @@ const NotificationItem = ({ notification, onClick }) => {
                 </p>
 
                 {/* Event title */}
-                <p className="text-xs text-gray-500 mb-1 line-clamp-1">
+                <p className="text-xs text-gray-600 mb-1 line-clamp-1">
                     {eventTitle}
                 </p>
 

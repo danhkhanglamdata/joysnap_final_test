@@ -27,7 +27,7 @@ const UserPolicy = () => {
                 </div>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">1. Sự minh bạch trong thu thập dữ liệu</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">1. Sự minh bạch trong thu thập dữ liệu</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Tại Joysnap, chúng tôi đề cao sự minh bạch. Để đảm bảo trải nghiệm dịch vụ tốt nhất, chúng tôi chỉ thu thập những thông tin cần thiết và tối thiểu:
                     </p>
@@ -39,7 +39,7 @@ const UserPolicy = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">2. Trách nhiệm trong sử dụng thông tin</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">2. Trách nhiệm trong sử dụng thông tin</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Mọi thông tin bạn cung cấp đều được chúng tôi trân trọng và sử dụng với tinh thần trách nhiệm cao nhất, nhằm mục đích:
                     </p>
@@ -51,18 +51,18 @@ const UserPolicy = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">3. Cam kết bảo mật tuyệt đối</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">3. Cam kết bảo mật tuyệt đối</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Bảo vệ dữ liệu cá nhân của khách hàng là tôn chỉ hoạt động của Joysnap. Chúng tôi hiểu rằng sự an tâm của bạn là vô giá.
                         <br /><br />
-                        <strong className="text-gray-800">Chúng tôi cam kết tuyệt đối không thương mại hóa dữ liệu người dùng dưới bất kỳ hình thức nào.</strong>
+                        <strong className="text-gray-900">Chúng tôi cam kết tuyệt đối không thương mại hóa dữ liệu người dùng dưới bất kỳ hình thức nào.</strong>
                         <br /><br />
                         Thông tin của bạn được lưu trữ an toàn và chỉ được chia sẻ trong những trường hợp thực sự cần thiết để vận hành dịch vụ (như hiển thị ảnh trong sự kiện bạn tham gia) hoặc theo quy định của pháp luật hiện hành.
                     </p>
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">4. Tiêu chuẩn an toàn khắt khe</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">4. Tiêu chuẩn an toàn khắt khe</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Hệ thống Joysnap được xây dựng dựa trên các tiêu chuẩn bảo mật tiên tiến nhất. Đội ngũ kỹ thuật của chúng tôi làm việc không ngừng nghỉ để thiết lập những hàng rào bảo vệ vững chắc:
                     </p>
@@ -74,7 +74,7 @@ const UserPolicy = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">5. Tôn trọng quyền làm chủ</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">5. Tôn trọng quyền làm chủ</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Tại Joysnap, bạn là người sở hữu duy nhất đối với dữ liệu của mình. Chúng tôi tôn trọng tuyệt đối quyền kiểm soát của bạn:
                     </p>
@@ -86,14 +86,14 @@ const UserPolicy = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">6. Độ tuổi sử dụng</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">6. Độ tuổi sử dụng</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Joysnap dành cho người dùng từ 13 tuổi trở lên. Nếu bạn là phụ huynh và phát hiện con mình sử dụng dịch vụ mà chưa đủ tuổi, vui lòng liên hệ với chúng tôi.
                     </p>
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">7. Liên hệ</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">7. Liên hệ</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Nếu có bất kỳ câu hỏi nào về quyền riêng tư, đừng ngần ngại liên hệ với chúng tôi qua email:
                         <span className="text-[#ff5722] font-medium"> support@Joysnap.app</span>

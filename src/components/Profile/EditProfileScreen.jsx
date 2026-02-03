@@ -204,7 +204,7 @@ const EditProfileScreen = () => {
                     {/* HỌ & TÊN - Responsive Grid */}
                     <div className="grid grid-cols-2 gap-3 sm:gap-4">
                         <div className="space-y-2">
-                            <label className="text-sm sm:text-base font-semibold text-gray-700 ml-1 block">Họ</label>
+                            <label className="text-sm sm:text-base font-semibold text-gray-900 ml-1 block">Họ</label>
                             <input
                                 type="text"
                                 value={lastName}
@@ -214,7 +214,7 @@ const EditProfileScreen = () => {
                             />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-sm sm:text-base font-semibold text-gray-700 ml-1 block">Tên</label>
+                            <label className="text-sm sm:text-base font-semibold text-gray-900 ml-1 block">Tên</label>
                             <input
                                 type="text"
                                 value={firstName}
@@ -227,7 +227,7 @@ const EditProfileScreen = () => {
 
                     {/* USERNAME (READONLY) - Responsive */}
                     <div className="space-y-2">
-                        <label className="text-sm sm:text-base font-semibold text-gray-700 ml-1 block">Tên đăng nhập</label>
+                        <label className="text-sm sm:text-base font-semibold text-gray-900 ml-1 block">Tên đăng nhập</label>
                         <div className="w-full h-12 sm:h-14 px-3 sm:px-4 bg-gray-100 border border-gray-200 rounded-xl text-gray-900 font-medium select-none flex items-center text-[15px] sm:text-base">
                             {username}
                         </div>
@@ -235,7 +235,7 @@ const EditProfileScreen = () => {
 
                     {/* DOB - Responsive */}
                     <div className="space-y-2">
-                        <label className="text-sm sm:text-base font-semibold text-gray-700 ml-1 block">Ngày sinh</label>
+                        <label className="text-sm sm:text-base font-semibold text-gray-900 ml-1 block">Ngày sinh</label>
                         <div className="relative" onClick={() => setShowDobPicker(true)}>
                             <div className="w-full h-12 sm:h-14 px-3 sm:px-4 bg-white border border-gray-200 rounded-xl text-gray-900 font-medium flex items-center justify-between active:bg-gray-50 transition-colors cursor-pointer text-[15px] sm:text-base">
                                 <span>{displayDob}</span>
@@ -246,7 +246,7 @@ const EditProfileScreen = () => {
 
                     {/* PASSWORD (READONLY) - Responsive */}
                     <div className="space-y-2">
-                        <label className="text-sm sm:text-base font-semibold text-gray-700 ml-1 block">Mật khẩu</label>
+                        <label className="text-sm sm:text-base font-semibold text-gray-900 ml-1 block">Mật khẩu</label>
                         <div className="relative">
                             <div className="w-full h-12 sm:h-14 px-3 sm:px-4 bg-gray-100 border border-gray-200 rounded-xl text-gray-900 font-medium pr-12 sm:pr-14 select-none flex items-center text-[15px] sm:text-base">
                                 <span className="overflow-hidden text-ellipsis whitespace-nowrap flex-1">
@@ -305,7 +305,7 @@ const EditProfileScreen = () => {
                             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
                                 <button
                                     onClick={() => setShowDobPicker(false)}
-                                    className="text-gray-500 font-medium text-sm"
+                                    className="text-gray-600 font-medium text-sm"
                                 >
                                     Hủy
                                 </button>

@@ -118,7 +118,7 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                                 setIsAvailable(null);
                             }}
                             placeholder="Chọn tên đăng nhập"
-                            className="w-full bg-white text-gray-900 placeholder-gray-400 pl-12 pr-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none transition-all font-medium border border-gray-200 focus:border-[#ff5722]"
+                            className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 pl-12 pr-4 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white"
                         />
                     </div>
                     {/* Feedback Message */}
@@ -150,7 +150,7 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                             value={password}
                             onChange={(e) => setPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
                             placeholder="Tạo mật khẩu"
-                            className="w-full bg-white text-gray-900 placeholder-gray-400 pl-12 pr-12 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none transition-all font-medium border border-gray-200 focus:border-[#ff5722]"
+                            className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 pl-12 pr-12 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white"
                         />
                         <button
                             type="button"
@@ -164,7 +164,7 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                     {/* Password Rules Feedback */}
                     <div className="mt-3 space-y-1">
                         <div className={`text-[11px] flex items-center gap-1.5 font-medium transition-colors ${password.length >= 8 ? 'text-green-600' : 'text-gray-400'}`}>
-                            {password.length >= 8 ? <CheckCircle2 className="w-3 h-3" /> : <div className="w-3 h-3 rounded-full border border-gray-300" />}
+                            {password.length >= 8 ? <CheckCircle2 className="w-3 h-3" /> : <div className="w-3 h-3 rounded-full border border-gray-200" />}
                             <span>Tối thiểu 8 ký tự</span>
                         </div>
                     </div>

@@ -65,7 +65,7 @@ const CameraModal = ({ isOpen, onClose, onCapture }) => {
                 <div className="flex gap-2">
                     <button
                         onClick={() => setIsMockMode(!isMockMode)}
-                        className={`px-3 py-1 rounded-full text-xs font-bold backdrop-blur-sm ${isMockMode ? 'bg-[#ff5722] text-white' : 'bg-black/40 text-gray-300'}`}
+                        className={`px-3 py-1 rounded-full text-xs font-bold backdrop-blur-sm ${isMockMode ? 'bg-[#ff5722] text-white' : 'bg-black/40 text-gray-400'}`}
                     >
                         {isMockMode ? 'MOCK ON' : 'DEV'}
                     </button>

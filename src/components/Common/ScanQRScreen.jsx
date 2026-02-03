@@ -445,11 +445,11 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
                         disabled={isConverting}
                         className={`w-full flex items-center justify-center gap-3 px-6 py-4 rounded-xl transition-all ${isConverting
                             ? 'bg-gray-200 cursor-not-allowed'
-                            : 'bg-gray-100 hover:bg-gray-200 active:bg-gray-300 active:scale-98'
+                            : 'bg-gray-100 hover:bg-gray-200 active:bg-gray-200 active:scale-98'
                             }`}
                     >
-                        <ImageIcon className="w-6 h-6 text-gray-700" strokeWidth={2} />
-                        <span className="text-gray-700 text-base font-medium">
+                        <ImageIcon className="w-6 h-6 text-gray-600" strokeWidth={2} />
+                        <span className="text-gray-600 text-base font-medium">
                             {isConverting ? 'Đang xử lý...' : 'Chọn ảnh QR từ thư viện'}
                         </span>
                     </button>

@@ -20,7 +20,7 @@ const StepPassword = ({ onNext }) => {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Nhập mật khẩu"
-                        className="w-full bg-white border border-gray-200 text-gray-900 placeholder-gray-400 px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none focus:border-[#ff5722] transition-all font-medium"
+                        className="w-full bg-gray-100 border border-transparent text-gray-900 placeholder-gray-400 px-4 py-3 rounded-xl text-sm outline-none focus:border-[#ff5722] focus:bg-white transition-all font-medium"
                     />
                 </div>
 
@@ -32,7 +32,7 @@ const StepPassword = ({ onNext }) => {
 
                 {/* Disclaimer */}
                 <p className="text-[10px] text-gray-500 leading-relaxed px-1 mt-auto">
-                    Thông qua việc chạm vào Tiếp tục, bạn đồng ý với các <span className="font-bold text-gray-300">điều khoản dịch vụ</span> và <span className="font-bold text-gray-300">chính sách quyền riêng tư</span> của chúng tôi.
+                    Thông qua việc chạm vào Tiếp tục, bạn đồng ý với các <span className="font-bold text-gray-400">điều khoản dịch vụ</span> và <span className="font-bold text-gray-400">chính sách quyền riêng tư</span> của chúng tôi.
                 </p>
             </div>
 

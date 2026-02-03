@@ -98,7 +98,7 @@ const ForgotPasswordScreen = () => {
 
             <div className="px-6 pt-4 pb-8">
                 <h2 className="text-2xl font-bold mb-2 text-gray-900">Quên mật khẩu?</h2>
-                <p className="text-gray-500 mb-8 text-sm">
+                <p className="text-gray-400 mb-8 text-sm">
                     {step === 1
                         ? "Nhập email của bạn để nhận mã xác minh."
                         : `Mã xác minh đã được gửi đến ${email}`}
@@ -107,7 +107,7 @@ const ForgotPasswordScreen = () => {
                 {step === 1 ? (
                     <div className="space-y-6 animate-fade-in">
                         <div>
-                            <label className="text-xs font-bold text-gray-500 uppercase ml-1 mb-2 block">Email</label>
+                            <label className="text-xs font-bold text-gray-400 uppercase ml-1 mb-2 block">Email</label>
                             <input
                                 type="email"
                                 value={email}
@@ -116,8 +116,8 @@ const ForgotPasswordScreen = () => {
                                     if (error) setError('');
                                 }}
                                 className={`w-full bg-gray-50 text-gray-900 px-4 py-3.5 rounded-xl border outline-none transition-all font-medium ${error
-                                        ? 'border-red-500 focus:border-red-500 focus:ring-red-200 bg-red-50/50'
-                                        : 'border-gray-200 focus:border-[#ff5722] focus:ring-[#ff5722]'
+                                    ? 'border-red-500 focus:border-red-500 focus:ring-red-200 bg-red-50/50'
+                                    : 'border-gray-200 focus:border-[#ff5722] focus:ring-[#ff5722]'
                                     }`}
                                 placeholder="name@example.com"
                             />
@@ -151,7 +151,7 @@ const ForgotPasswordScreen = () => {
 
                         <div className="text-center">
                             {timer > 0 ? (
-                                <p className="text-sm text-gray-500">Gửi lại mã sau <span className="text-[#ff5722] font-semibold">{timer}s</span></p>
+                                <p className="text-sm text-gray-400">Gửi lại mã sau <span className="text-[#ff5722] font-semibold">{timer}s</span></p>
                             ) : (
                                 <button
                                     onClick={handleSendResetEmail}
@@ -165,7 +165,7 @@ const ForgotPasswordScreen = () => {
                         <button
                             onClick={handleVerifyOtp}
                             disabled={isLoading || otp.join('').length < 6}
-                            className={`w-full py-4 rounded-xl font-bold text-white shadow-lg transition-all ${otp.join('').length === 6 ? 'bg-[#ff5722] shadow-orange-500/20 active:scale-95' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`}
+                            className={`w-full py-4 rounded-xl font-bold text-white shadow-lg transition-all ${otp.join('').length === 6 ? 'bg-[#ff5722] shadow-orange-500/25 active:scale-[0.98]' : 'bg-gray-100 text-gray-400 cursor-not-allowed'}`}
                         >
                             {isLoading ? 'Đang xử lý...' : 'Xác minh'}
                         </button>

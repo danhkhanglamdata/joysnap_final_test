@@ -182,7 +182,7 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
                     <div className="flex gap-2.5 w-full mb-2">
                         <button
                             onClick={handleCopyLink}
-                            className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 rounded-xl transition-all active:scale-95">
+                            className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-gray-100 hover:bg-gray-200 active:bg-gray-200 rounded-xl transition-all active:scale-95">
                             {copied ? (
                                 <>
                                     <Check className="w-4 h-4 text-green-600" />
@@ -190,18 +190,18 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
                                 </>
                             ) : (
                                 <>
-                                    <Copy className="w-3.5 h-3.5 text-gray-700" />
-                                    <span className="text-xs font-medium text-gray-700">Sao chép</span>
+                                    <Copy className="w-3.5 h-3.5 text-gray-600" />
+                                    <span className="text-xs font-medium text-gray-600">Sao chép</span>
                                 </>
                             )}
                         </button>
 
                         <button
                             onClick={handleDownloadQR}
-                            className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 rounded-xl transition-all active:scale-95"
+                            className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-gray-100 hover:bg-gray-200 active:bg-gray-200 rounded-xl transition-all active:scale-95"
                         >
-                            <Download className="w-3.5 h-3.5 text-gray-700" />
-                            <span className="text-xs font-medium text-gray-700">Tải mã</span>
+                            <Download className="w-3.5 h-3.5 text-gray-600" />
+                            <span className="text-xs font-medium text-gray-600">Tải mã</span>
                         </button>
                     </div>
 
@@ -232,11 +232,11 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
                                         {codeCopied ? (
                                             <Check className="w-4 h-4 text-green-600" />
                                         ) : (
-                                            <Copy className="w-4 h-4 text-gray-500" />
+                                            <Copy className="w-4 h-4 text-gray-600" />
                                         )}
                                     </button>
                                 </div>
-                                <p className="text-gray-500 text-[10px] text-center mt-1">
+                                <p className="text-gray-600 text-[10px] text-center mt-1">
                                     Nhập mã này sau khi quét QR
                                 </p>
                             </div>
@@ -246,7 +246,7 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
                     {/* Hướng dẫn button - Compact */}
                     <button
                         onClick={() => setShowInstructions(true)}
-                        className="flex items-center gap-1 text-gray-500 hover:text-gray-700 text-xs mb-3 transition-colors"
+                        className="flex items-center gap-1 text-gray-600 hover:text-gray-700 text-xs mb-3 transition-colors"
                     >
                         <HelpCircle className="w-3.5 h-3.5" />
                         <span>Hướng dẫn sử dụng</span>

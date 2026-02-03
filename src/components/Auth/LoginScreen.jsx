@@ -196,7 +196,7 @@ const LoginScreen = () => {
                                 type="email"
                                 value={resetEmail}
                                 onChange={(e) => setResetEmail(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
-                                className="w-full bg-white text-gray-900 placeholder-gray-400 px-4 py-3.5 rounded-xl border border-gray-200 focus:border-[#ff5722] outline-none transition-all font-medium"
+                                className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 px-4 py-3 rounded-xl border border-transparent focus:border-[#ff5722] focus:bg-white outline-none transition-all font-medium"
                                 placeholder="name@example.com"
                             />
                         </div>
@@ -218,7 +218,7 @@ const LoginScreen = () => {
                                     key={index}
                                     type="text"
                                     maxLength="1"
-                                    className="w-12 h-14 bg-white border border-gray-200 rounded-xl text-center text-xl font-bold text-gray-900 focus:border-[#ff5722] outline-none transition-all"
+                                    className="w-12 h-14 bg-gray-100 border border-transparent rounded-xl text-center text-xl font-bold text-gray-900 focus:border-[#ff5722] focus:bg-white outline-none transition-all"
                                     value={data}
                                     onChange={e => handleOtpChange(e.target, index)}
                                     onFocus={e => e.target.select()}
@@ -242,7 +242,7 @@ const LoginScreen = () => {
                         <button
                             onClick={handleVerifyOtp}
                             disabled={isLoading || otp.join('').length < 6}
-                            className={`w-full py-4 rounded-full font-bold text-white shadow-lg transition-all ${otp.join('').length === 6 ? 'bg-[#ff5722] shadow-orange-500/20 active:scale-95' : 'bg-gray-700 text-gray-400'}`}
+                            className={`w-full py-4 rounded-full font-bold text-white shadow-lg transition-all ${otp.join('').length === 6 ? 'bg-[#ff5722] shadow-orange-500/25 active:scale-[0.98]' : 'bg-gray-100 text-gray-400 cursor-not-allowed'}`}
                         >
                             {isLoading ? 'Đang xử lý...' : 'Xác minh'}
                         </button>
@@ -346,7 +346,7 @@ const LoginScreen = () => {
                                     type="text"
                                     value={identifier}
                                     onChange={(e) => setIdentifier(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
-                                    className="w-full bg-white text-gray-900 placeholder-gray-400 pl-12 pr-4 py-3.5 rounded-xl border border-gray-200 focus:border-[#ff5722] outline-none transition-all font-medium"
+                                    className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 pl-12 pr-4 py-3 rounded-xl border border-transparent focus:border-[#ff5722] focus:bg-white outline-none transition-all font-medium"
                                     placeholder="Nhập username hoặc email"
                                 />
                             </div>
@@ -370,7 +370,7 @@ const LoginScreen = () => {
                                     type={showPassword ? "text" : "password"}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
-                                    className="w-full bg-white text-gray-900 placeholder-gray-400 pl-12 pr-12 py-3.5 rounded-xl border border-gray-200 focus:border-[#ff5722] outline-none transition-all font-medium"
+                                    className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 pl-12 pr-12 py-3 rounded-xl border border-transparent focus:border-[#ff5722] focus:bg-white outline-none transition-all font-medium"
                                     placeholder="Nhập mật khẩu"
                                 />
                                 <button

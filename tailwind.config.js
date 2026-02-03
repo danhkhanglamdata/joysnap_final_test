@@ -7,10 +7,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: '#09090b', // Deep dark
-        primary: '#f94f1c', // Vibrant Orange
-        surface: '#1c1c1e', // Card surface
-        input: '#2c2c2e', // Input background
+        primary: {
+          DEFAULT: '#ff5722',
+          hover: '#f4511e',
+          light: '#fff3e0',
+        },
+      },
+      fontFamily: {
+        sans: ['Quicksand', 'sans-serif'],
       },
       keyframes: {
         'fade-in': {

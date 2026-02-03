@@ -52,7 +52,7 @@ const StepEmail = ({ onNext }) => {
                             value={email}
                             onChange={(e) => setEmail(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
                             placeholder="Nhập địa chỉ email"
-                            className="w-full bg-white text-gray-900 placeholder-gray-400 px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none transition-all font-medium border border-gray-200 focus:border-[#ff5722]"
+                            className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 px-4 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white"
                         />
                     </div>
                     {/* Validation/Status Message */}

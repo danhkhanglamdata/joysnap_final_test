@@ -152,7 +152,7 @@ const ChangePasswordScreen = () => {
 
                 {/* Current Password */}
                 <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-500 uppercase ml-1">Mật khẩu hiện tại</label>
+                    <label className="text-xs font-bold text-gray-400 uppercase ml-1">Mật khẩu hiện tại</label>
                     <div className="relative">
                         <input
                             type={showCurrent ? "text" : "password"}
@@ -188,7 +188,7 @@ const ChangePasswordScreen = () => {
 
                 {/* New Password */}
                 <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-500 uppercase ml-1">Mật khẩu mới</label>
+                    <label className="text-xs font-bold text-gray-400 uppercase ml-1">Mật khẩu mới</label>
                     <div className="relative">
                         <input
                             type={showNew ? "text" : "password"}
@@ -230,7 +230,7 @@ const ChangePasswordScreen = () => {
 
                 {/* Confirm Password */}
                 <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-500 uppercase ml-1">Xác nhận mật khẩu mới</label>
+                    <label className="text-xs font-bold text-gray-400 uppercase ml-1">Xác nhận mật khẩu mới</label>
                     <div className="relative">
                         <input
                             type={showConfirm ? "text" : "password"}

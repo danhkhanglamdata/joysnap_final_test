@@ -27,7 +27,7 @@ const TermsOfService = () => {
                 </div>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">1. Chào mừng bạn đến với ngôi nhà chung Joysnap</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">1. Chào mừng bạn đến với ngôi nhà chung Joysnap</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Chúng tôi rất vinh dự khi được bạn tin chọn là nơi lưu giữ những khoảnh khắc quý giá trong cuộc sống. Mục tiêu của Joysnap là kiến tạo một không gian số ấm áp, nơi mọi kỷ niệm đều được nâng niu và trân trọng.
                         <br /><br />
@@ -36,7 +36,7 @@ const TermsOfService = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">2. Giá trị chúng tôi mang lại</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">2. Giá trị chúng tôi mang lại</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Joysnap cung cấp nền tảng công nghệ giúp kết nối và sẻ chia cảm xúc thông qua các tính năng ưu việt:
                     </p>
@@ -49,7 +49,7 @@ const TermsOfService = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">3. Quyền sở hữu và Bảo vệ tác quyền</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">3. Quyền sở hữu và Bảo vệ tác quyền</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Tại Joysnap, mỗi bức ảnh và dòng chữ bạn chia sẻ đều là tài sản trí tuệ và tinh thần của riêng bạn.
                         <br /><br />
@@ -58,7 +58,7 @@ const TermsOfService = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">4. Chuẩn mực cộng đồng</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">4. Chuẩn mực cộng đồng</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Để duy trì một môi trường tích cực và văn minh, chúng tôi khuyến khích sự tương tác dựa trên sự tử tế và tôn trọng lẫn nhau.
                         <br /><br />
@@ -72,7 +72,7 @@ const TermsOfService = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">5. Tôn trọng quyền riêng tư</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">5. Tôn trọng quyền riêng tư</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Bạn có toàn quyền kiểm soát không gian riêng tư của mình thông qua các chế độ linh hoạt:
                     </p>
@@ -84,7 +84,7 @@ const TermsOfService = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">6. Bảo mật tài khoản</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">6. Bảo mật tài khoản</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Tài khoản Joysnap là chìa khóa định danh của bạn trong thế giới số. Chúng tôi khuyến nghị bạn bảo quản thông tin đăng nhập cẩn thận.
                         <br /><br />
@@ -93,7 +93,7 @@ const TermsOfService = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">7. Cam kết chất lượng</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">7. Cam kết chất lượng</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Chúng tôi nỗ lực không ngừng để mang đến trải nghiệm dịch vụ ổn định và mượt mà nhất.
                         Tuy nhiên, trong quá trình vận hành kỹ thuật đôi khi khó tránh khỏi những gián đoạn khách quan, chúng tôi mong nhận được sự thấu hiểu từ phía bạn.
@@ -101,7 +101,7 @@ const TermsOfService = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">8. Đồng hành và Phát triển</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">8. Đồng hành và Phát triển</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Joysnap luôn lắng nghe và đổi mới mỗi ngày để phục vụ bạn tốt hơn.
                         Mọi sự thay đổi về chính sách hay tính năng đều hướng đến mục tiêu duy nhất: Tối ưu hóa trải nghiệm của người dùng.
@@ -109,7 +109,7 @@ const TermsOfService = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-lg font-bold mb-3 text-gray-800">9. Liên hệ</h2>
+                    <h2 className="text-lg font-bold mb-3 text-gray-900">9. Liên hệ</h2>
                     <p className="text-gray-600 text-sm leading-relaxed text-justify">
                         Nếu có bất kỳ thắc mắc nào, đừng ngần ngại liên hệ với chúng tôi qua email:
                         <span className="text-[#ff5722] font-medium"> support@Joysnap.app</span>
