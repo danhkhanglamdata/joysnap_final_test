@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { CheckCircle2, XCircle, Loader2, Eye, EyeOff, User } from 'lucide-react';
+import { CheckCircle2, XCircle, Loader2, Eye, EyeOff, User, Lock } from 'lucide-react';
 import { checkUsernameAvailability, validatePasswordStrength } from '../../services/mockAuthService';
 
 const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
@@ -142,12 +142,15 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                     </div>
 
                     <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <Lock className="h-5 w-5 text-gray-400" />
+                        </div>
                         <input
                             type={showPassword ? "text" : "password"}
                             value={password}
                             onChange={(e) => setPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
                             placeholder="Tạo mật khẩu"
-                            className={`w-full bg-white text-gray-900 placeholder-gray-400 pl-4 pr-12 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none focus:ring-2 focus:ring-[#ff5722]/50 transition-all font-medium border-2 border-gray-100 ${password.length > 0 && !isPasswordValid ? 'border-orange-200' : ''}`}
+                            className="w-full bg-white text-gray-900 placeholder-gray-400 pl-12 pr-12 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none transition-all font-medium border border-gray-200 focus:border-[#ff5722]"
                         />
                         <button
                             type="button"

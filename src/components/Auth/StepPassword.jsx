@@ -20,7 +20,7 @@ const StepPassword = ({ onNext }) => {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Nhập mật khẩu"
-                        className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none focus:bg-white focus:text-black focus:placeholder-gray-400 transition-all font-medium"
+                        className="w-full bg-white border border-gray-200 text-gray-900 placeholder-gray-400 px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl text-base sm:text-lg outline-none focus:border-[#ff5722] transition-all font-medium"
                     />
                 </div>
 

@@ -77,15 +77,15 @@ Dự án đã được **tái cấu trúc** để tổ chức theo tính năng (
 src/
 ├── components/
 │   ├── Auth/           (9 tệp)  - Đăng nhập, Đăng ký, Màn hình chào, Modal xác thực
-│   ├── Common/         (15 tệp) - TabBar, GifPicker, ScanQRScreen, CameraModal, LoadingScreen, v.v.
-│   ├── Event/          (11 tệp) - CreateEvent, EventDetailPage, ShareCommentPage, ThanksCard, EventComments
+│   ├── Common/         (16 tệp) - TabBar, GifPicker, ScanQRScreen, CameraModal, LoadingScreen, ErrorBoundary, v.v.
+│   ├── Event/          (11 tệp) - CreateEvent, EventDetailPage, ShareCommentPage, ThanksCard, EventComments, EventCard
 │   ├── Guest/          (5 tệp)  - GuestHomeScreen, GuestEventDetail, GuestSharePage, JoinEventScreen
 │   ├── Notification/   (3 tệp)  - NotificationScreen, CommentDetailScreen, CommentDetailView
-│   └── Profile/        (7 tệp)  - ProfileScreen, SettingsScreen, EditProfileScreen, ChangePasswordScreen, ServiceScreen, PolicyScreen, DeleteEventScreen
+│   └── Profile/        (8 tệp)  - ProfileScreen, SettingsScreen, EditProfileScreen, ChangePasswordScreen, TermsOfService, UserPolicy, v.v.
 ├── hooks/              (8 tệp)  - useCreateEvent, useShareComment, useAuth, useEvents, v.v.
 ├── contexts/           (4 tệp)  - AuthContext, EventContext, UIContext, NotificationContext
 ├── services/           - commentService (Backend giả lập LocalStorage)
-├── data/               - mockEvents, mockComments (dữ liệu mẫu)
+├── data/               - mockEvents, mockComments (dữ liệu mẫu với hỗ trợ comment filtering)
 ├── utils/              - fileUtils, generateShortCode, generateAccessCode
 └── App.jsx             - Cấu hình điều hướng với React.lazy code splitting
 ```
@@ -140,7 +140,7 @@ src/
 9.  **Luồng Khách Mời (Không Cần Đăng Nhập)**: Khách tham gia có thể xem và chia sẻ mà không cần tạo tài khoản.
 
 10. **Quản Lý Hồ Sơ & Sự Kiện**:
-    *   Chỉnh sửa hồ sơ người dùng
+    *   Chỉnh sửa hồ sơ người dùng (với date picker wheel)
     *   Đổi mật khẩu
     *   Xóa và chỉnh sửa sự kiện
     *   Trang Điều Khoản Dịch Vụ và Chính Sách Người Dùng
@@ -255,18 +255,20 @@ Dự án đã được cấu hình sẵn cho Vercel:
 | Luồng Khách Mời | ✅ Hoàn Thành |
 | Thiệp Cảm Ơn | ✅ Hoàn Thành |
 | Tạo/Quét Mã QR | ✅ Hoàn Thành |
-| Quét QR Nâng Cao (Torch, Vibration, iOS Fix) | ✅ Hoàn Thành |
-| Camera Modal (Front/Back, Mock Mode) | ✅ Hoàn Thành |
-| Chuyển Đổi HEIC sang JPEG | ✅ Hoàn Thành |
-| Xử Lý Ảnh (Resize, Flip, Thumbnail) | ✅ Hoàn Thành |
+| Quét QR Nâng Cao | ✅ Hoàn Thành |
+| Camera Modal | ✅ Hoàn Thành |
+| Chuyển Đổi HEIC | ✅ Hoàn Thành |
+| Xử Lý Ảnh | ✅ Hoàn Thành |
 | Tích Hợp GIF | ✅ Hoàn Thành |
-| Bố Cục Bình Luận Masonry | ✅ Hoàn Thành |
-| Quản Lý Hồ Sơ (Edit, Change Password) | ✅ Hoàn Thành |
+| Bố Cục Masonry | ✅ Hoàn Thành |
+| Quản Lý Hồ Sơ | ✅ Hoàn Thành |
 | Xóa/Chỉnh Sửa Sự Kiện | ✅ Hoàn Thành |
-| Trang Pháp Lý (Terms/Policy) | ✅ Hoàn Thành |
+| Trang Pháp Lý | ✅ Hoàn Thành |
 | Tính Năng PWA | ✅ Hoàn Thành |
 | Tối Ưu Hiệu Suất | ✅ Hoàn Thành |
 | Bản Địa Hóa Tiếng Việt | ✅ Hoàn Thành |
+| UI/UX Consistency | ✅ Hoàn Thành |
+| Event Comments System | ✅ Hoàn Thành |
 | Tích Hợp Backend | ⏳ Đang Chờ |
 | Bộ Kiểm Thử | ⏳ Đang Chờ |
 
@@ -306,40 +308,84 @@ Tham khảo thêm:
 
 ## 🎯 Cải Tiến Gần Đây
 
-### Phiên Bản Mới Nhất (02/02/2026)
-1. **Quét QR Chuyên Nghiệp**:
-   - Đèn flash/torch cho quét trong điều kiện thiếu sáng
-   - Rung phản hồi khi quét thành công (Vibration API)
-   - Hoạt ảnh quét với đường laser di chuyển mượt mà
-   - Sửa lỗi thanh điều khiển video iOS/Safari với MutationObserver
-   - Tải QR từ thư viện với hỗ trợ HEIC
+### Phiên Bản Mới Nhất (03/02/2026)
 
-2. **Camera & Xử Lý Ảnh**:
-   - Modal camera thời gian thực với chuyển đổi trước/sau
-   - Chuyển đổi HEIC của iPhone sang JPEG tự động
-   - Tối ưu ảnh kiểu Twitter (auto-resize 2048px, JPEG conversion)
-   - Tạo thumbnail video và lật ảnh selfie
-   - Quản lý bộ nhớ với dọn dẹp URL đúng cách
+#### 1. **Chuẩn Hóa UI/UX Toàn Ứng Dụng**
+- **Header Consistency**: Tất cả màn hình có cùng kích thước tiêu đề (`text-base`) và padding (`py-4`)
+  - Cập nhật: ProfileScreen, SettingsScreen, NotificationScreen, EditProfileScreen, ChangePasswordScreen
+  - Cập nhật: EventShareScreen, CreateEvent, EventDetailPage, TermsOfService, UserPolicy
+- **Event Card Standardization**: Đồng bộ thiết kế event cards giữa ProfileScreen và HomeScreen
+  - Footer layout chuẩn hóa (participant count, comment button)
+  - Icon sizes đồng nhất (`w-3.5 h-3.5`)
+  - Spacing nhất quán (`space-y-3`)
 
-3. **Quản Lý Hồ Sơ & Sự Kiện**:
-   - Chỉnh sửa thông tin hồ sơ người dùng
-   - Đổi mật khẩu với xác thực
-   - Xóa và chỉnh sửa sự kiện đã tạo
-   - Trang Điều Khoản Dịch Vụ và Chính Sách
+#### 2. **Event Comments System Improvements**
+- **Empty State UI**: Thêm trạng thái trống với icon và message "Hãy là người chia sẻ đầu tiên"
+- **Background Consistency**: Màu nền trắng đồng nhất cho toàn màn hình
+- **Event-Specific Comments**: Mỗi sự kiện hiển thị đúng comments của riêng nó
+  - Import centralized `getCommentsByEventId` từ mockComments.js
+  - Fix undefined MOCK_COMMENTS errors
+  - Proper comment filtering by eventId
 
-4. **Bản Địa Hóa**:
-   - Hoàn thành tiếng Việt toàn ứng dụng
-   - Cập nhật logo và nhận diện thương hiệu
-   - Tinh chỉnh khoảng cách và tỉ lệ giao diện
+#### 3. **Mock Data Enhancements**
+- **Comment Counts**: Thêm trường `comments` với giá trị đa dạng cho tất cả events
+- **Test Event**: Sự kiện test (ID 999) không có ảnh và 0 comments để test empty state
+- **Bug Fixes**: 
+  - Sửa lỗi duplicate key (event ID 7)
+  - Chuẩn hóa cấu trúc mock data
+
+#### 4. **Profile & Settings Fixes**
+- **Date Picker**: Thêm WheelColumn component cho EditProfileScreen
+  - Scroll wheel picker cho ngày/tháng/năm
+  - Looping effect cho ngày và tháng
+  - Fix undefined component error
+
+### Phiên Bản Trước (02/02/2026)
+
+#### 5. **Quét QR Chuyên Nghiệp**
+- Đèn flash/torch cho quét trong điều kiện thiếu sáng
+- Rung phản hồi khi quét thành công (Vibration API)
+- Hoạt ảnh quét với đường laser di chuyển mượt mà
+- Sửa lỗi thanh điều khiển video iOS/Safari
+- Tải QR từ thư viện với hỗ trợ HEIC
+
+#### 6. **Camera & Xử Lý Ảnh**
+- Modal camera thời gian thực với chuyển đổi trước/sau
+- Chuyển đổi HEIC của iPhone sang JPEG tự động
+- Tối ưu ảnh kiểu Twitter (auto-resize 2048px)
+- Tạo thumbnail video và lật ảnh selfie
+
+#### 7. **Quản Lý Hồ Sơ & Sự Kiện**
+- Chỉnh sửa thông tin hồ sơ người dùng
+- Đổi mật khẩu với xác thực
+- Xóa và chỉnh sửa sự kiện đã tạo
+- Trang Điều Khoản Dịch Vụ và Chính Sách
+
+#### 8. **Bản Địa Hóa**
+- Hoàn thành tiếng Việt toàn ứng dụng
+- Cập nhật logo và nhận diện thương hiệu
+- Tinh chỉnh khoảng cách và tỉ lệ giao diện
 
 ### Cải Tiến Trước Đó
-5. **Tối Ưu Frontend** - Code splitting, lazy loading, sửa lỗi rò rỉ bộ nhớ
-6. **Tổ Chức Lại Component** - Cấu trúc thư mục theo tính năng
-7. **Trải Nghiệm Khách Mời** - Điều hướng liền mạch với bảo vệ xác thực
-8. **Tinh Chỉnh Hiệu Suất** - Native scroll, tối ưu re-render
-9. **Nâng Cao Xác Thực** - Lỗi trực tiếp, UX tốt hơn
+- **Tối Ưu Frontend** - Code splitting, lazy loading, sửa lỗi rò rỉ bộ nhớ
+- **Tổ Chức Lại Component** - Cấu trúc thư mục theo tính năng
+- **Trải Nghiệm Khách Mời** - Điều hướng liền mạch với bảo vệ xác thực
+- **Tinh Chỉnh Hiệu Suất** - Native scroll, tối ưu re-render
+- **Nâng Cao Xác Thực** - Lỗi trực tiếp, UX tốt hơn
 
 ---
 
-*Tài liệu được cập nhật lần cuối: 02/02/2026*
-*Phiên bản: 1.1.0 (Sẵn Sàng Production)*
+## 🐛 Bug Fixes Log
+
+### Latest Fixes (03/02/2026)
+- ✅ Fixed duplicate event ID 7 (changed to ID 11)
+- ✅ Fixed `MOCK_COMMENTS is not defined` error in EventComments
+- ✅ Fixed `WheelColumn is not defined` error in EditProfileScreen
+- ✅ Fixed event comments showing all comments instead of event-specific ones
+- ✅ Fixed inconsistent header heights across screens
+- ✅ Fixed inconsistent header text sizes
+
+---
+
+*Tài liệu được cập nhật lần cuối: 03/02/2026*  
+*Phiên bản: 1.2.0 (Sẵn Sàng Production)*

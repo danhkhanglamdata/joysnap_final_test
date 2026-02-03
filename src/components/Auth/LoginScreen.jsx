@@ -174,12 +174,12 @@ const LoginScreen = () => {
     // Forgot Password Modal/Overlay
     if (showForgotPassword) {
         return (
-            <div className="min-h-screen bg-black text-white p-6 flex flex-col pt-safe">
-                <button onClick={() => setShowForgotPassword(false)} className="self-start mb-8 p-2 bg-white/10 rounded-full">
-                    <ChevronLeft className="text-white" />
+            <div className="min-h-screen bg-white text-gray-900 p-6 flex flex-col pt-safe">
+                <button onClick={() => setShowForgotPassword(false)} className="self-start mb-8 p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-all">
+                    <ChevronLeft className="text-gray-900" />
                 </button>
 
-                <h2 className="text-2xl font-bold mb-2">
+                <h2 className="text-2xl font-bold mb-2 text-gray-900">
                     {resetStep === 3 ? "Tạo mật khẩu mới" : "Quên mật khẩu?"}
                 </h2>
                 <p className="text-gray-400 mb-8 text-sm">
@@ -196,7 +196,7 @@ const LoginScreen = () => {
                                 type="email"
                                 value={resetEmail}
                                 onChange={(e) => setResetEmail(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
-                                className="w-full bg-[#1c1c1e] text-white p-4 rounded-xl border border-white/10 focus:border-[#ff5722] outline-none transition-all"
+                                className="w-full bg-white text-gray-900 placeholder-gray-400 px-4 py-3.5 rounded-xl border border-gray-200 focus:border-[#ff5722] outline-none transition-all font-medium"
                                 placeholder="name@example.com"
                             />
                         </div>
@@ -218,7 +218,7 @@ const LoginScreen = () => {
                                     key={index}
                                     type="text"
                                     maxLength="1"
-                                    className="w-12 h-14 bg-[#1c1c1e] border border-white/10 rounded-xl text-center text-xl font-bold focus:border-[#ff5722] outline-none transition-all"
+                                    className="w-12 h-14 bg-white border border-gray-200 rounded-xl text-center text-xl font-bold text-gray-900 focus:border-[#ff5722] outline-none transition-all"
                                     value={data}
                                     onChange={e => handleOtpChange(e.target, index)}
                                     onFocus={e => e.target.select()}
@@ -314,21 +314,21 @@ const LoginScreen = () => {
     }
 
     return (
-        <div className="min-h-screen bg-black text-white flex flex-col relative overflow-hidden">
+        <div className="min-h-screen bg-white text-gray-900 flex flex-col relative overflow-hidden">
             {/* Background Accent */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-[#ff5722] rounded-full filter blur-[100px] opacity-20 -translate-y-1/2 translate-x-1/2"></div>
 
             {/* Header */}
             <div className="p-6 pt-12 z-10">
-                <button onClick={() => navigate('/')} className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center backdrop-blur-md hover:bg-white/20 transition-all">
-                    <ChevronLeft className="text-white" />
+                <button onClick={() => navigate('/')} className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-all">
+                    <ChevronLeft className="text-gray-900" />
                 </button>
             </div>
 
             {/* Main Content */}
             <div className="flex-1 px-6 flex flex-col z-10 pt-4 pb-8">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Chào mừng trở lại!</h1>
+                    <h1 className="text-3xl font-bold mb-2 text-gray-900">Chào mừng trở lại!</h1>
                     <p className="text-gray-400 mb-8">Đăng nhập để tiếp tục kết nối.</p>
                 </div>
 
@@ -346,7 +346,7 @@ const LoginScreen = () => {
                                     type="text"
                                     value={identifier}
                                     onChange={(e) => setIdentifier(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
-                                    className="w-full bg-[#1c1c1e] text-white pl-12 pr-4 py-4 rounded-2xl border border-white/5 focus:border-[#ff5722] outline-none transition-all font-medium placeholder-gray-600"
+                                    className="w-full bg-white text-gray-900 placeholder-gray-400 pl-12 pr-4 py-3.5 rounded-xl border border-gray-200 focus:border-[#ff5722] outline-none transition-all font-medium"
                                     placeholder="Nhập username hoặc email"
                                 />
                             </div>
@@ -370,7 +370,7 @@ const LoginScreen = () => {
                                     type={showPassword ? "text" : "password"}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
-                                    className="w-full bg-[#1c1c1e] text-white pl-12 pr-12 py-4 rounded-2xl border border-white/5 focus:border-[#ff5722] outline-none transition-all font-medium placeholder-gray-600"
+                                    className="w-full bg-white text-gray-900 placeholder-gray-400 pl-12 pr-12 py-3.5 rounded-xl border border-gray-200 focus:border-[#ff5722] outline-none transition-all font-medium"
                                     placeholder="Nhập mật khẩu"
                                 />
                                 <button
