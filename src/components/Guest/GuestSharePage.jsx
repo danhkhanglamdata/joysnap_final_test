@@ -122,7 +122,7 @@ const GuestSharePage = () => {
             mediaUrl: finalMediaFile ? finalMediaFile.preview : null,
             user: {
                 name: guestName.trim() || 'Người ẩn danh',
-                avatar: 'https://i.pravatar.cc/150?img=0'
+                avatar: '/logo/default-avatar.png'
             },
             visibility: visibility,
             isMine: true,
@@ -138,7 +138,7 @@ const GuestSharePage = () => {
                 back: '/thankscard-template.png'
             },
             message: 'Cảm ơn bạn đã tham gia sự kiện và chia sẻ những khoảnh khắc tuyệt vời này! ❤️',
-            imagePreview: event?.authorAvatar || 'https://i.pravatar.cc/150?img=12'
+            imagePreview: event?.authorAvatar || '/logo/default-avatar.png'
         };
 
         setIsSubmitting(false);

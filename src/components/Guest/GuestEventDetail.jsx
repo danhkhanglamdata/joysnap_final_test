@@ -188,7 +188,7 @@ const GuestEventDetail = () => {
                         onClick={() => navigate('/guest/share-comment', { state: { event } })}
                     >
                         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
-                            <img src="https://i.pravatar.cc/150?img=0" alt="Guest" className="w-full h-full object-cover" />
+                            <img src="/logo/default-avatar.png" alt="Guest" className="w-full h-full object-cover" />
                         </div>
                         <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">
                             Hãy gửi lời chia sẻ!

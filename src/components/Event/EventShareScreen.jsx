@@ -209,7 +209,7 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
                     {isPrivate && accessCode && (
                         <div className="w-full mb-3">
                             {/* Simple white card matching link display style */}
-                            <div className="border border-orange-200 bg-orange-50 rounded-xl p-3">
+                            <div className="border border-gray-200 bg-white rounded-xl p-3">
                                 {/* Title */}
                                 <p className="text-[#ff5722] text-[10px] font-bold mb-1 text-center uppercase tracking-wide">
                                     Mã Sự Kiện Riêng Tư

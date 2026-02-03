@@ -617,7 +617,7 @@ const EventComments = ({ onBack }) => {
                 >
                     <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-gray-900" />
                 </button>
-                <h1 className="text-base sm:text-lg font-bold text-gray-900">Lời Chia Sẻ ({comments.length})</h1>
+                <h1 className="text-base sm:text-lg font-bold text-gray-900">Lời Chia Sẻ</h1>
                 <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
             </div>
 

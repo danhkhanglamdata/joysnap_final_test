@@ -291,7 +291,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                 <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
                     <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 shadow-sm flex-shrink-0">
                         <img
-                            src="https://i.pravatar.cc/150?img=12"
+                            src="/logo/default-avatar.png"
                             alt={event.author}
                             className="w-full h-full object-cover"
                         />

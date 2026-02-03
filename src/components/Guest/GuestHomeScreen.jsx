@@ -46,7 +46,7 @@ const GuestHomeScreen = () => {
                 <div className="flex items-center justify-between mt-2 mb-2">
                     <div className="flex items-center gap-3 sm:gap-4 flex-1">
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
-                            <img src="https://i.pravatar.cc/150?img=0" alt="Me" className="w-full h-full object-cover" />
+                            <img src="/logo/default-avatar.png" alt="Me" className="w-full h-full object-cover" />
                         </div>
                         <button
                             onClick={handleAuthRequiredAction}

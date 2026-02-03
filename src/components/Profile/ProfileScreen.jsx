@@ -20,7 +20,7 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
     const avatarInputRef = useRef(null);
 
     // Avatar state (local + from user context)
-    const [avatar, setAvatar] = useState(user?.avatar || 'https://i.pravatar.cc/150?img=12');
+    const [avatar, setAvatar] = useState(user?.avatar || '/logo/default-avatar.png');
 
     // Filter events created by current user
     // TODO: Replace with API call to /api/users/{userId}/events
@@ -74,7 +74,7 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
                 className="sticky top-0 left-0 right-0 z-50 bg-white border-b border-gray-100"
                 style={{ paddingTop: 'env(safe-area-inset-top)' }}
             >
-                <div className="flex items-center justify-between px-4 py-4">
+                <div className="flex items-center justify-between px-4 py-3">
                     <button
                         onClick={onBack}
                         className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-all"
@@ -142,7 +142,7 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
             {/* ============ USER EVENTS ============ */}
             <div className="px-4 mt-2">
                 <h3 className="font-bold text-lg text-gray-900 mb-4">
-                    Sự kiện của tôi ({userEvents.length})
+                    Sự kiện của tôi
                 </h3>
 
                 {/* Events Grid */}
