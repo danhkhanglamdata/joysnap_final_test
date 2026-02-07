@@ -121,13 +121,15 @@ const StepDOB = ({ onNext, initialData }) => {
     }, []);
 
     const handleNext = () => {
-        // If not selected, maybe default to what's in state? 
-        // Or if we want to force selection, we could check !hasSelected.
-        // For now, assuming state values are valid defaults (1/1/2000) if user just clicks next,
-        // BUT visually we want them to see what they are submitting.
-        // User request was purely visual "initially empty".
+        // Convert DD/MM/YYYY to YYYY-MM-DD for backend
+        const [d, m, y] = [day, month, year];
+        const birthDate = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const formattedDOB = `${day}/${month}/${year}`;
-        onNext({ dob: formattedDOB });
+
+        onNext({
+            dob: formattedDOB,  // For display
+            birthDate: birthDate  // For API (YYYY-MM-DD)
+        });
     };
 
     return (

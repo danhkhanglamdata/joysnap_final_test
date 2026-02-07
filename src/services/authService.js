@@ -80,6 +80,103 @@ export const getCurrentUser = async () => {
 };
 
 /**
+ * Get username suggestion based on full name
+ * @param {string} fullName - User's full name
+ * @returns {Promise<string>} Suggested username
+ */
+export const getUsernameSuggestion = async (fullName) => {
+    try {
+        const response = await apiClient.get('/api/v1/auth/username-suggestion', {
+            params: { name: fullName }
+        });
+
+        if (response.success && response.data) {
+            return response.data;
+        } else {
+            throw new Error('Failed to get username suggestion');
+        }
+    } catch (error) {
+        console.error('Username suggestion error:', error);
+        // Fallback to client-side generation if API fails
+        const cleanName = fullName
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-zA-Z0-9]/g, "")
+            .toLowerCase();
+        return `${cleanName}${Math.floor(Math.random() * 900) + 100}`;
+    }
+};
+
+/**
+ * Register new user
+ * @param {Object} userData - Registration data
+ * @param {string} userData.firstName - First name
+ * @param {string} userData.lastName - Last name
+ * @param {string} userData.username - Username
+ * @param {string} userData.password - Password
+ * @param {string} userData.birthDate - Birth date in YYYY-MM-DD format
+ * @returns {Promise<Object>} Registration result with userId
+ */
+export const register = async (userData) => {
+    try {
+        const response = await apiClient.post('/api/v1/auth/register', {
+            firstName: userData.firstName,
+            lastName: userData.lastName,
+            username: userData.username,
+            password: userData.password,
+            birthDate: userData.birthDate
+        });
+
+        if (response.success && response.data) {
+            // Response format: { success, code, message, data: { message, data: { id, username, ... } } }
+            return {
+                success: true,
+                userId: response.data.data.id,
+                userData: response.data.data
+            };
+        } else {
+            throw new Error(response.message || 'Đăng ký thất bại');
+        }
+    } catch (error) {
+        console.error('Registration error:', error);
+        throw {
+            message: error.message || 'Đăng ký thất bại. Vui lòng thử lại.',
+            code: error.code || 'REGISTRATION_FAILED'
+        };
+    }
+};
+
+/**
+ * Activate user account with email
+ * @param {string} userId - User ID from registration
+ * @param {string} email - User email
+ * @returns {Promise<Object>} Activation result
+ */
+export const activateAccount = async (userId, email) => {
+    try {
+        const response = await apiClient.post('/api/v1/auth/activate-account', {
+            userId,
+            email
+        });
+
+        if (response.success) {
+            return {
+                success: true,
+                message: response.message || 'Kích hoạt tài khoản thành công'
+            };
+        } else {
+            throw new Error(response.message || 'Kích hoạt tài khoản thất bại');
+        }
+    } catch (error) {
+        console.error('Account activation error:', error);
+        throw {
+            message: error.message || 'Kích hoạt tài khoản thất bại. Vui lòng thử lại.',
+            code: error.code || 'ACTIVATION_FAILED'
+        };
+    }
+};
+
+/**
  * Refresh access token
  * @returns {Promise<Object>} New tokens
  */

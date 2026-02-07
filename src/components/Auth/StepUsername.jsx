@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { CheckCircle2, XCircle, Loader2, Eye, EyeOff, User, Lock } from 'lucide-react';
-import { checkUsernameAvailability, validatePasswordStrength } from '../../services/mockAuthService';
+import { getUsernameSuggestion, register } from '../../services/authService';
+import { checkUsernameAvailability } from '../../services/mockAuthService';
 
-const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
+const StepUsername = ({ onNext, firstName = '', lastName = '', birthDate = '' }) => {
     // State
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
@@ -16,34 +17,33 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
     const [passwordError, setPasswordError] = useState('');
     const [isPasswordValid, setIsPasswordValid] = useState(false);
 
+    // Registration State
+    const [isRegistering, setIsRegistering] = useState(false);
+    const [registrationError, setRegistrationError] = useState('');
+
     // Store the initial suggestion to compare later
     const initialSuggestionRef = useRef('');
 
     // Generate suggestion on mount
-    // Generate suggestion on mount
     useEffect(() => {
         // Only generate if username is empty and we have at least a first name
         if (!username && (firstName || lastName)) {
-            const cleanName = (str) => {
-                if (!str) return '';
-                // Remove accents, spaces, special chars, toLower
-                return str.normalize("NFD")
-                    .replace(/[\u0300-\u036f]/g, "")
-                    .replace(/[^a-zA-Z0-9]/g, "")
-                    .toLowerCase();
+            const fetchSuggestion = async () => {
+                try {
+                    const fullName = `${firstName}${lastName}`.trim();
+                    const suggestion = await getUsernameSuggestion(fullName);
+
+                    setUsername(suggestion);
+                    initialSuggestionRef.current = suggestion;
+                    // Immediate check
+                    checkAvailability(suggestion, true);
+                } catch (error) {
+                    console.error('Failed to get username suggestion:', error);
+                    // Fallback to empty, user can type manually
+                }
             };
 
-            const f = cleanName(firstName);
-            const l = cleanName(lastName);
-
-            if (f || l) {
-                // Generate suggestion: last + first + random 2 digits
-                const suggestion = `${l}${f}${Math.floor(Math.random() * 90) + 10}`;
-                setUsername(suggestion);
-                initialSuggestionRef.current = suggestion;
-                // Immediate check
-                checkAvailability(suggestion, true);
-            }
+            fetchSuggestion();
         }
     }, [firstName, lastName, username]); // Added username to deps to ensure it doesn't loop (guarded by !username)
 
@@ -97,6 +97,40 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
         }
     };
 
+    const handleNext = async () => {
+        if (!isValid) return;
+
+        setIsRegistering(true);
+        setRegistrationError('');
+
+        try {
+            // Call register API
+            const registerResult = await register({
+                firstName,
+                lastName,
+                username,
+                password,
+                birthDate
+            });
+
+            if (registerResult.success) {
+                // Pass username, password, and userId to next step
+                onNext({
+                    username,
+                    password,
+                    userId: registerResult.userId
+                });
+            } else {
+                setRegistrationError('Đăng ký thất bại. Vui lòng thử lại.');
+                setIsRegistering(false);
+            }
+        } catch (error) {
+            console.error('Registration error:', error);
+            setRegistrationError(error.message || 'Đăng ký thất bại. Vui lòng thử lại.');
+            setIsRegistering(false);
+        }
+    };
+
     const isValid = isAvailable === true && isPasswordValid;
 
     return (
@@ -118,7 +152,8 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                                 setIsAvailable(null);
                             }}
                             placeholder="Chọn tên đăng nhập"
-                            className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 pl-12 pr-4 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white"
+                            disabled={isRegistering}
+                            className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 pl-12 pr-4 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white disabled:opacity-50"
                         />
                     </div>
                     {/* Feedback Message */}
@@ -150,12 +185,14 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                             value={password}
                             onChange={(e) => setPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
                             placeholder="Tạo mật khẩu"
-                            className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 pl-12 pr-12 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white"
+                            disabled={isRegistering}
+                            className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 pl-12 pr-12 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white disabled:opacity-50"
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-black transition-colors"
+                            disabled={isRegistering}
+                            className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-black transition-colors disabled:opacity-50"
                         >
                             {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                         </button>
@@ -170,17 +207,31 @@ const StepUsername = ({ onNext, firstName = '', lastName = '' }) => {
                     </div>
                 </div>
 
+                {/* Registration Error */}
+                {registrationError && (
+                    <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl">
+                        <p className="text-sm text-red-500 font-medium text-center">{registrationError}</p>
+                    </div>
+                )}
+
             </div>
 
             <button
-                onClick={() => onNext({ username, password })}
-                disabled={!isValid}
-                className={`w-full py-3.5 sm:py-4 rounded-full font-bold text-base sm:text-lg transition-all transform active:scale-[0.98] mt-8 ${isValid
+                onClick={handleNext}
+                disabled={!isValid || isRegistering}
+                className={`w-full py-3.5 sm:py-4 rounded-full font-bold text-base sm:text-lg transition-all transform active:scale-[0.98] mt-8 ${isValid && !isRegistering
                     ? 'bg-[#ff5722] text-white hover:bg-[#f4511e] shadow-lg shadow-orange-500/20'
                     : 'bg-gray-100 cursor-not-allowed text-gray-400'
                     }`}
             >
-                Tiếp Tục
+                {isRegistering ? (
+                    <div className="flex items-center justify-center gap-2">
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        <span>Đang đăng ký...</span>
+                    </div>
+                ) : (
+                    'Tiếp Tục'
+                )}
             </button>
         </div>
     );

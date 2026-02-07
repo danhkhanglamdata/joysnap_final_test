@@ -621,21 +621,22 @@ function RegistrationRoute({ formData, setFormData }) {
           </StepWrapper>
         );
       case 3:
-        // Step 3: Username & Password
+        // Step 3: Username & Password (+ Registration)
         return (
           <StepWrapper keyName="step3">
             <StepUsername
               onNext={handleNextStep}
               firstName={formData.firstName}
               lastName={formData.lastName}
+              birthDate={formData.birthDate}
             />
           </StepWrapper>
         );
       case 4:
-        // Step 4: Email (Final Check)
+        // Step 4: Email (Final Check + Registration + Activation)
         return (
           <StepWrapper keyName="step4">
-            <StepEmail onNext={handleNextStep} />
+            <StepEmail onNext={handleNextStep} registrationData={formData} />
           </StepWrapper>
         );
       default:
