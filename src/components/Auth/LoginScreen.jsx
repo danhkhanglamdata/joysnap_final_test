@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { ChevronLeft, Eye, EyeOff, Mail, Lock, CheckCircle2, User, ArrowRight, Check } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { AuthContext } from '../../contexts/AuthContext';
+
 
 /**
  * LoginScreen
@@ -9,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
  */
 const LoginScreen = () => {
     const navigate = useNavigate();
+    const { login } = useContext(AuthContext);
 
     // UI State
     const [showPassword, setShowPassword] = useState(false);
@@ -49,15 +52,20 @@ const LoginScreen = () => {
 
         setIsLoading(true);
 
-        // Simulate API
-        setTimeout(() => {
-            setIsLoading(false);
-            if (password === 'password') { // Demo logic
+        try {
+            const result = await login(identifier, password);
+
+            if (result.success) {
+                // Navigate to home on success
                 navigate('/home');
             } else {
-                setError('Tên đăng nhập hoặc mật khẩu không đúng');
+                setError(result.error || 'Đăng nhập thất bại');
             }
-        }, 1500);
+        } catch (err) {
+            setError('Đã có lỗi xảy ra. Vui lòng thử lại.');
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     // --- FORGOT PASSWORD LOGIC ---
@@ -394,6 +402,13 @@ const LoginScreen = () => {
                     </div>
 
                     <div className="flex-1"></div>
+
+                    {/* Error Message */}
+                    {error && (
+                        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-xl">
+                            <p className="text-sm text-red-500 font-medium text-center">{error}</p>
+                        </div>
+                    )}
 
                     <button
                         type="submit"

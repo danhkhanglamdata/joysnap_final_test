@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect } from 'react';
+import * as authService from '../services/authService';
 
 /**
  * AuthContext - Quản lý authentication state
@@ -60,37 +61,60 @@ export const AuthProvider = ({ children }) => {
 
     /**
      * Login user
-     * @param {string} email - User email
+     * @param {string} username - Username or email
      * @param {string} password - User password
-     * @returns {Promise<boolean>} Success status
+     * @returns {Promise<{success: boolean, error?: string}>} Login result
      */
-    const login = async (email, password) => {
+    const login = async (username, password) => {
         try {
-            // TODO: Backend API call
-            // const response = await fetch('/api/auth/login', {
-            //   method: 'POST',
-            //   headers: { 'Content-Type': 'application/json' },
-            //   body: JSON.stringify({ email, password })
-            // });
-            // const userData = await response.json();
+            // Call backend API
+            const result = await authService.login(username, password);
 
-            // Mock user data for now
-            const userData = {
-                id: 1,
-                email,
-                name: 'Danh Khang',
-                avatar: DEFAULT_AVATAR,
-                createdAt: new Date().toISOString()
-            };
+            if (result.success) {
+                // Try to fetch user profile
+                try {
+                    const userProfile = await authService.getCurrentUser();
 
-            setUser(userData);
-            setIsAuthenticated(true);
-            localStorage.setItem('Joysnap_user', JSON.stringify(userData));
+                    // Ensure avatar has default
+                    if (!userProfile.avatar) {
+                        userProfile.avatar = DEFAULT_AVATAR;
+                    }
 
-            return true;
+                    setUser(userProfile);
+                    setIsAuthenticated(true);
+                    setIsGuest(false);
+                    localStorage.setItem('Joysnap_user', JSON.stringify(userProfile));
+                    localStorage.removeItem('Joysnap_is_guest');
+
+                    return { success: true };
+                } catch (profileError) {
+                    console.error('Failed to fetch user profile:', profileError);
+
+                    // Even if profile fetch fails, we're still logged in
+                    // Create minimal user object from username
+                    const minimalUser = {
+                        username,
+                        avatar: DEFAULT_AVATAR,
+                        name: username
+                    };
+
+                    setUser(minimalUser);
+                    setIsAuthenticated(true);
+                    setIsGuest(false);
+                    localStorage.setItem('Joysnap_user', JSON.stringify(minimalUser));
+                    localStorage.removeItem('Joysnap_is_guest');
+
+                    return { success: true };
+                }
+            }
+
+            return { success: false, error: 'Đăng nhập thất bại' };
         } catch (error) {
             console.error('Login error:', error);
-            return false;
+            return {
+                success: false,
+                error: error.message || 'Tên đăng nhập hoặc mật khẩu không đúng'
+            };
         }
     };
 
@@ -98,9 +122,10 @@ export const AuthProvider = ({ children }) => {
      * Logout user
      */
     const logout = () => {
+        authService.logout();
         setUser(null);
         setIsAuthenticated(false);
-        localStorage.removeItem('Joysnap_user');
+        setIsGuest(false);
     };
 
     /**
