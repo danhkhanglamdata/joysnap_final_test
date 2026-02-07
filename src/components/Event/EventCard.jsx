@@ -1,5 +1,6 @@
 import React from 'react';
-import { MessageCircle, MapPin, Globe, Users } from 'lucide-react';
+import { MessageCircle, MapPin, Globe, Users, Lock } from 'lucide-react';
+import { EVENT_TYPE_LABELS } from '../../services/eventService';
 
 /**
  * EventCard - Card hiển thị event trong timeline
@@ -14,6 +15,13 @@ const EventCard = React.memo(({ event, onEventClick }) => {
     // LOGIC BACKEND: Ưu tiên lấy ảnh đầu tiên trong mảng images
     const displayImage = event.images && event.images.length > 0 ? event.images[0] : event.image;
     const hasImage = !!displayImage;
+
+    // Get event type label
+    const eventTypeLabel = EVENT_TYPE_LABELS[event.eventType] || 'Khác';
+
+    // Privacy status
+    const privacyLabel = event.isPrivate ? 'Riêng Tư' : 'Công Khai';
+    const PrivacyIcon = event.isPrivate ? Lock : Globe;
 
     return (
         <div className="flex gap-3 sm:gap-4 relative pb-6 sm:pb-8" data-event-id={event.id}>
@@ -72,10 +80,10 @@ const EventCard = React.memo(({ event, onEventClick }) => {
                             <Users className="w-3.5 h-3.5" /> {event.author}
                         </span>
                         <span className="flex items-center gap-1.5 text-white">
-                            <Globe className="w-3.5 h-3.5" /> Công Khai
+                            <PrivacyIcon className="w-3.5 h-3.5" /> {privacyLabel}
                         </span>
                         <span className="flex items-center gap-1.5 text-white">
-                            <MapPin className="w-3.5 h-3.5" /> Du Lịch
+                            <MapPin className="w-3.5 h-3.5" /> {eventTypeLabel}
                         </span>
                     </div>
 
@@ -83,7 +91,7 @@ const EventCard = React.memo(({ event, onEventClick }) => {
                     <div className="flex items-center justify-between">
                         <div className="flex items-center">
                             <div className="text-xs font-semibold text-gray-600">
-                                +12 người tham gia
+                                {event.participants > 0 ? `+${event.participants} người tham gia` : 'Chưa có người tham gia'}
                             </div>
                         </div>
 

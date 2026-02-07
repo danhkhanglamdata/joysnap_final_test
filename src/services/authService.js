@@ -80,6 +80,31 @@ export const getCurrentUser = async () => {
 };
 
 /**
+ * Get user info (avatar, name, email, etc.)
+ * @returns {Promise<Object>} User info data
+ */
+export const getUserInfo = async () => {
+    try {
+        const response = await apiClient.get('/api/v1/users/info');
+
+        if (response.success && response.data) {
+            // Response format: { success, code, message, data: { id, username, email, firstName, lastName, avatarUrl }, timestamp }
+            const userData = response.data;
+
+            // Store in localStorage for quick access
+            localStorage.setItem('Joysnap_user', JSON.stringify(userData));
+
+            return userData;
+        } else {
+            throw new Error('Failed to fetch user info');
+        }
+    } catch (error) {
+        console.error('Get user info error:', error);
+        throw error;
+    }
+};
+
+/**
  * Get username suggestion based on full name
  * @param {string} fullName - User's full name
  * @returns {Promise<string>} Suggested username
