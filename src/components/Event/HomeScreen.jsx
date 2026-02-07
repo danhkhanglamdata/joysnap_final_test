@@ -102,7 +102,9 @@ const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
         EVENT_TYPES.FAMILY,
         EVENT_TYPES.FRIENDS,
         EVENT_TYPES.WORK,
-        EVENT_TYPES.TRAVEL
+        EVENT_TYPES.TRAVEL,
+        EVENT_TYPES.INDIVIDUAL,
+        EVENT_TYPES.OTHER
     ];
 
     return (
@@ -169,8 +171,8 @@ const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
                         key={type}
                         onClick={() => setSelectedType(type)}
                         className={`px-5 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${selectedType === type
-                                ? 'bg-[#ff5722] text-white shadow-lg shadow-orange-500/20 border border-transparent ring-1 ring-[#ff5722] ring-offset-2'
-                                : 'bg-white border border-gray-200 text-gray-600 shadow-sm hover:border-gray-300'
+                            ? 'bg-[#ff5722] text-white shadow-lg shadow-orange-500/20 border border-transparent ring-1 ring-[#ff5722] ring-offset-2'
+                            : 'bg-white border border-gray-200 text-gray-600 shadow-sm hover:border-gray-300'
                             }`}
                     >
                         {EVENT_TYPE_LABELS[type]}

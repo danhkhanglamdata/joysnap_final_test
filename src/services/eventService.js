@@ -89,3 +89,128 @@ export const getEventById = async (eventId) => {
         throw error;
     }
 };
+
+/**
+ * Upload media files (images/videos)
+ * @param {File[]} files - Array of files to upload
+ * @returns {Promise<Object>} Upload result with media IDs and URLs
+ */
+export const uploadMedia = async (files) => {
+    try {
+        const formData = new FormData();
+        files.forEach((file) => {
+            formData.append('files', file);
+        });
+
+        const response = await apiClient.post('/api/v1/medias/upload', formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data'
+            }
+        });
+
+        if (response.success && response.data) {
+            // Response format: { success, code, message, data: [{ id, url, originalName, contentType, createdDate }], timestamp }
+            return {
+                success: true,
+                media: response.data
+            };
+        } else {
+            throw new Error('Failed to upload media');
+        }
+    } catch (error) {
+        console.error('Upload media error:', error);
+        throw error;
+    }
+};
+
+/**
+ * Create new event
+ * @param {Object} eventData - Event data
+ * @param {string} eventData.name - Event name/title
+ * @param {string} eventData.description - Event description
+ * @param {boolean} eventData.isPrivate - Privacy setting
+ * @param {string} eventData.eventType - Event type (FAMILY, FRIENDS, WORK, TRAVEL, OTHER, INDIVIDUAL)
+ * @param {number[]} eventData.mediaIds - Array of media IDs from upload
+ * @returns {Promise<Object>} Created event data
+ */
+export const createEvent = async (eventData) => {
+    try {
+        const response = await apiClient.post('/api/v1/events/create', {
+            name: eventData.name,
+            description: eventData.description,
+            isPrivate: eventData.isPrivate,
+            eventType: eventData.eventType,
+            mediaIds: eventData.mediaIds || []
+        });
+
+        if (response.success && response.data) {
+            // Response format: { success, code, message, data: { message, data: "event-id" }, timestamp }
+            const eventId = response.data.data;
+            return {
+                success: true,
+                eventId: eventId,
+                message: response.data.message
+            };
+        } else {
+            throw new Error('Failed to create event');
+        }
+    } catch (error) {
+        console.error('Create event error:', error);
+        throw error;
+    }
+};
+
+/**
+ * Get thanks card background templates
+ * @returns {Promise<Object>} Background templates data
+ */
+export const getThanksCardBackgrounds = async () => {
+    try {
+        const response = await apiClient.get('/api/v1/thanks-card/background');
+
+        if (response.success && response.data) {
+            // Response format: { success, code, message, data: [{ id, url, originalName, contentType, createdDate }], timestamp }
+            return {
+                success: true,
+                backgrounds: response.data
+            };
+        } else {
+            throw new Error('Failed to fetch thanks card backgrounds');
+        }
+    } catch (error) {
+        console.error('Get thanks card backgrounds error:', error);
+        throw error;
+    }
+};
+
+/**
+ * Create thanks card
+ * @param {Object} thanksCardData - Thanks card data
+ * @param {number} thanksCardData.mediaId - Media ID (from uploaded image, optional)
+ * @param {string} thanksCardData.content - Thank you message content
+ * @param {string} thanksCardData.eventId - Event ID
+ * @param {number} thanksCardData.backgroundMediaId - Background template media ID
+ * @returns {Promise<Object>} Created thanks card data
+ */
+export const createThanksCard = async (thanksCardData) => {
+    try {
+        const response = await apiClient.post('/api/v1/thanks-card', {
+            mediaId: thanksCardData.mediaId || null,
+            content: thanksCardData.content,
+            eventId: thanksCardData.eventId,
+            backgroundMediaId: thanksCardData.backgroundMediaId
+        });
+
+        if (response.success && response.data) {
+            return {
+                success: true,
+                thanksCard: response.data
+            };
+        } else {
+            throw new Error('Failed to create thanks card');
+        }
+    } catch (error) {
+        console.error('Create thanks card error:', error);
+        throw error;
+    }
+};

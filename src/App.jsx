@@ -211,9 +211,9 @@ function App() {
                               <CreateEvent
                                 onBack={() => navigate(-1)}
                                 onHomeClick={() => navigate('/home')}
-                                onEventCreated={(eventData) => {
-                                  // After creating event, go to thanks card
-                                  navigate('/event/thanks', { state: { eventData } });
+                                onEventCreated={(data) => {
+                                  // After creating event, go to thanks card with event ID
+                                  navigate('/event/thanks', { state: { eventId: data.eventId } });
                                 }}
                                 onScanClick={() => navigate('/scan')}
                               />

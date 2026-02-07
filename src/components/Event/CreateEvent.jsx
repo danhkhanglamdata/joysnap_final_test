@@ -1,9 +1,10 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ChevronLeft, Globe, Lock, Tag, ImageIcon, X, Play } from 'lucide-react';
 import { useCreateEvent } from '../../hooks/useCreateEvent';
 import MediaPickerSheet from '../Common/MediaPickerSheet';
 import TabBar from '../Common/TabBar';
+import { EVENT_TYPE_LABELS } from '../../services/eventService';
 
 /**
  * Component CreateEvent - Màn hình tạo event/khoảnh khắc mới
@@ -19,14 +20,18 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
     const titleTextareaRef = useRef(null);
 
     // Get Edit Data
-    const location = useLocation(); // Make sure to import useLocation if not already there, but file shows it imported React, useRef, useEffect. Need to check imports.
-    // Wait, CreateEvent snippet didn't show useLocation import. I need to add it.
-
-    // Actually, let's check imports first. File content (from earlier view) had:
-    // import React, { useRef, useEffect } from 'react';
-    // It DOES NOT have useLocation. I need to add it.
-
+    const location = useLocation();
     const editEvent = location?.state?.editEvent;
+
+    // Get user info from localStorage
+    const [userInfo, setUserInfo] = useState(null);
+
+    useEffect(() => {
+        const storedUser = localStorage.getItem('Joysnap_user');
+        if (storedUser) {
+            setUserInfo(JSON.parse(storedUser));
+        }
+    }, []);
 
     // Use Custom Hook
     const {
@@ -82,12 +87,12 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
     ];
 
     const categoryOptions = [
-        { value: 'family', label: 'Gia Đình' },
-        { value: 'friends', label: 'Bạn Bè' },
-        { value: 'travel', label: 'Du Lịch' },
-        { value: 'entertainment', label: 'Giải Trí' },
-        { value: 'company', label: 'Công Ty' },
-        { value: 'birthday', label: 'Sinh Nhật' }
+        { value: 'family', label: EVENT_TYPE_LABELS.FAMILY },
+        { value: 'friends', label: EVENT_TYPE_LABELS.FRIENDS },
+        { value: 'work', label: EVENT_TYPE_LABELS.WORK },
+        { value: 'travel', label: EVENT_TYPE_LABELS.TRAVEL },
+        { value: 'individual', label: EVENT_TYPE_LABELS.INDIVIDUAL },
+        { value: 'other', label: EVENT_TYPE_LABELS.OTHER }
     ];
 
     const selectedPrivacy = privacyOptions.find(opt => opt.value === privacy) || privacyOptions[0];
@@ -137,10 +142,17 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                 {/* User Info */}
                 <div className="flex items-center gap-3 mb-4">
                     <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200">
-                        <img src="https://i.pravatar.cc/150?img=12" alt="Avatar" className="w-full h-full object-cover" />
+                        <img
+                            src={userInfo?.avatarUrl || '/logo/default-avatar.png'}
+                            alt="Avatar"
+                            className="w-full h-full object-cover"
+                            onError={(e) => e.target.src = '/logo/default-avatar.png'}
+                        />
                     </div>
                     <div>
-                        <h3 className="font-bold text-gray-900">Danh Khang</h3>
+                        <h3 className="font-bold text-gray-900">
+                            {userInfo ? `${userInfo.firstName || ''} ${userInfo.lastName || ''}`.trim() || userInfo.username : 'User'}
+                        </h3>
                     </div>
                 </div>
 

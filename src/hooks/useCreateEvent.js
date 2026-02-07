@@ -134,44 +134,53 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
             return;
         }
 
-        // Simulate API
-        // console.log('Submitting event...', { title, description, privacy, category, files: selectedFiles.length });
+        try {
+            // Import API functions
+            const { uploadMedia, createEvent } = await import('../services/eventService');
+            const { EVENT_TYPES } = await import('../services/eventService');
 
-        // Mock Delay
-        await new Promise(resolve => setTimeout(resolve, 1000));
+            // Map category to EVENT_TYPE
+            const categoryToEventType = {
+                'family': EVENT_TYPES.FAMILY,
+                'friends': EVENT_TYPES.FRIENDS,
+                'work': EVENT_TYPES.WORK,
+                'travel': EVENT_TYPES.TRAVEL,
+                'individual': EVENT_TYPES.INDIVIDUAL,
+                'other': EVENT_TYPES.OTHER
+            };
 
-        const backendResponse = {
-            success: true,
-            data: {
-                eventId: initialData ? initialData.id : 'evt_' + Math.random().toString(36).substr(2, 9),
-                shortCode: initialData ? initialData.shortCode : generateShortCode(),
-                accessCode: privacy === 'private' ? (initialData?.accessCode || generateAccessCode()) : null,
-                qrUrl: initialData ? initialData.qrUrl : `${window.location.origin}/join/${generateShortCode()}`
+            let mediaIds = [];
+
+            // Step 1: Upload media files if any
+            const filesToUpload = selectedFiles.filter(f => !f.isExisting && f.file);
+            if (filesToUpload.length > 0) {
+                const files = filesToUpload.map(f => f.file);
+                const uploadResult = await uploadMedia(files);
+                mediaIds = uploadResult.media.map(m => m.id);
             }
-        };
 
-        const { data } = backendResponse;
-        const eventData = {
-            ...initialData,
-            title,
-            description,
-            privacy,
-            category,
-            id: data.eventId,
-            shortCode: data.shortCode,
-            accessCode: data.accessCode,
-            qrUrl: data.qrUrl,
-            images: selectedFiles.filter(f => f.type === 'image').map(f => f.preview),
-            videos: selectedFiles.filter(f => f.type === 'video').map(f => f.videoUrl || f.preview), // Fallback
-            createdAt: initialData ? initialData.createdAt : new Date().toISOString(),
-            updatedAt: new Date().toISOString()
-        };
+            // Step 2: Create event
+            const eventData = {
+                name: title,
+                description: description || '',
+                isPrivate: privacy === 'private',
+                eventType: categoryToEventType[category] || EVENT_TYPES.OTHER,
+                mediaIds: mediaIds
+            };
 
-        if (onEventCreated) {
-            onEventCreated(eventData);
-        } else {
-            alert('Đăng thành công!');
-            if (onBack) onBack();
+            const result = await createEvent(eventData);
+
+            if (result.success) {
+                console.log('Event created successfully, ID:', result.eventId);
+                if (onEventCreated) {
+                    onEventCreated({ eventId: result.eventId });
+                } else if (onBack) {
+                    onBack();
+                }
+            }
+        } catch (error) {
+            console.error('Submit error:', error);
+            alert('Có lỗi xảy ra khi tạo event. Vui lòng thử lại.');
         }
     };
 
