@@ -1,36 +1,65 @@
-import React, { useState, useRef } from 'react';
-import { ChevronLeft, Copy, Download, Check, HelpCircle, X } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { ChevronLeft, Copy, Download, Check, HelpCircle, X, Loader2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { useLocation } from 'react-router-dom';
 import TabBar from '../Common/TabBar';
+import { getEventDetails } from '../../services/eventService';
+import { EVENT_TYPE_LABELS } from '../../services/eventService';
 
 /**
  * EventShareScreen - Màn hình chia sẻ event với QR code
  *
- * UPDATED v2: Giao diện đơn giản hơn
+ * UPDATED v3: Fetch event details from API
  * - Nền trắng thống nhất, không tách card
  * - QR code nhỏ hơn để thấy được các button
  * - Instructions trong popup thay vì hiển thị trực tiếp
- * - Tất cả trên 1 màn hình không cần scroll
+ * - Fetch real event data from backend
  */
 
-const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreateEvent, onScanClick }) => {
+const EventShareScreen = ({ onBack, onComplete, onHomeClick, onCreateEvent, onScanClick }) => {
+    const location = useLocation();
+    const eventId = location.state?.eventId;
+
+    const [eventData, setEventData] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
     const [copied, setCopied] = useState(false);
-    const [codeCopied, setCodeCopied] = useState(false); // NEW: State for access code copy
+    const [codeCopied, setCodeCopied] = useState(false);
     const [showInstructions, setShowInstructions] = useState(false);
     const qrRef = useRef(null);
 
+    // Fetch event details on mount
+    useEffect(() => {
+        const fetchEventDetails = async () => {
+            if (!eventId) {
+                setError('Không tìm thấy event ID');
+                setIsLoading(false);
+                return;
+            }
+
+            try {
+                const response = await getEventDetails(eventId);
+                setEventData(response.event);
+            } catch (err) {
+                console.error('Failed to fetch event details:', err);
+                setError('Không thể tải thông tin event');
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchEventDetails();
+    }, [eventId]);
+
     // Check if event is private
-    const isPrivate = eventData?.privacy === 'private';
-    const accessCode = eventData?.accessCode;
+    const isPrivate = eventData?.isPrivate;
+    const accessCode = eventData?.password;
 
     // Generate join URL
-    // Ưu tiên sử dụng qrUrl do backend cung cấp, nếu không có sẽ tự tạo từ shortCode
     const getJoinUrl = () => {
-        if (eventData?.qrUrl) return eventData.qrUrl;
-
-        const shortCode = eventData?.shortCode || 'NEW_EVENT';
+        if (!eventData) return '';
         const baseUrl = window.location.origin;
-        return `${baseUrl}/join/${shortCode}`;
+        return `${baseUrl}/join/${eventData.eventId}`;
     };
 
     const joinUrl = getJoinUrl();
@@ -81,7 +110,7 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
                     const url = URL.createObjectURL(blob);
                     const link = document.createElement('a');
                     link.href = url;
-                    link.download = `Joysnap-${eventData?.shortCode || 'event'}.png`;
+                    link.download = `Joysnap-${eventData?.name || 'event'}.png`;
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
@@ -125,6 +154,30 @@ const EventShareScreen = ({ eventData, onBack, onComplete, onHomeClick, onCreate
             document.body.removeChild(textArea);
         }
     };
+
+    // Loading state
+    if (isLoading) {
+        return (
+            <div className="min-h-screen bg-white flex items-center justify-center">
+                <Loader2 className="w-8 h-8 text-[#ff5722] animate-spin" />
+            </div>
+        );
+    }
+
+    // Error state
+    if (error || !eventData) {
+        return (
+            <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6">
+                <p className="text-red-500 text-center mb-4">{error || 'Không tìm thấy event'}</p>
+                <button
+                    onClick={onBack || (() => window.history.back())}
+                    className="px-6 py-2 bg-[#ff5722] text-white rounded-full"
+                >
+                    Quay lại
+                </button>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-white flex flex-col">

@@ -91,6 +91,35 @@ export const getEventById = async (eventId) => {
 };
 
 /**
+ * Get event details (for share screen)
+ * @param {string} eventId - Event ID
+ * @param {string} password - Optional password for private events
+ * @returns {Promise<Object>} Event details
+ */
+export const getEventDetails = async (eventId, password = null) => {
+    try {
+        const params = { eventId };
+        if (password) {
+            params.password = password;
+        }
+
+        const response = await apiClient.get('/api/v1/events/details', { params });
+
+        if (response.success && response.data) {
+            return {
+                success: true,
+                event: response.data
+            };
+        } else {
+            throw new Error('Failed to fetch event details');
+        }
+    } catch (error) {
+        console.error('Get event details error:', error);
+        throw error;
+    }
+};
+
+/**
  * Upload media files (images/videos)
  * @param {File[]} files - Array of files to upload
  * @returns {Promise<Object>} Upload result with media IDs and URLs

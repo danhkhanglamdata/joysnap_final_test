@@ -66,7 +66,7 @@ export const logout = () => {
  */
 export const getCurrentUser = async () => {
     try {
-        const response = await apiClient.get('/api/v1/users/me');
+        const response = await apiClient.get('/api/v1/users');
 
         if (response.success && response.data) {
             return response.data;

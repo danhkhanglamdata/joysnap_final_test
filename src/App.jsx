@@ -231,21 +231,15 @@ function App() {
                             <AnimatedPage>
                               <ThanksCard
                                 onSubmit={(cardData) => {
-                                  // Host Flow: Create -> Thanks -> Share (QR)
-                                  // Save cardData to event object (simulated)
-                                  const updatedEventData = {
-                                    ...location.state?.eventData,
-                                    thanksCard: cardData
-                                  };
-
+                                  // After creating thanks card, go to share screen with event ID
                                   navigate('/event/share', {
-                                    state: { eventData: updatedEventData }
+                                    state: { eventId: location.state?.eventId }
                                   });
                                 }}
                                 onSkip={() => {
-                                  // Skip thanks card, go to share screen
+                                  // Skip thanks card, go to share screen with event ID
                                   navigate('/event/share', {
-                                    state: { eventData: location.state?.eventData }
+                                    state: { eventId: location.state?.eventId }
                                   });
                                 }}
                                 onBack={() => navigate(-1)}
