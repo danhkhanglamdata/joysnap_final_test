@@ -97,18 +97,17 @@ const SettingsScreen = () => {
 
             {/* ============ SETTINGS CONTENT ============ */}
             <div className="px-4 py-6">
-                {/* User Profile Button - Special style with avatar */}
                 <SettingButton
                     onClick={handleProfileClick}
                     icon={
                         <img
-                            src={user?.avatar || '/logo/default-avatar.png'}
+                            src={user?.avatarUrl || user?.avatar || '/logo/default-avatar.png'}
                             alt="Profile"
                             className="w-10 h-10 rounded-full object-cover"
                         />
                     }
-                    title={user?.name || 'Danh Khang'}
-                    subtitle={`@${user?.username || 'khanghehe'}`}
+                    title={user?.name || `${user?.lastName || ''} ${user?.firstName || ''}`.trim() || 'Người dùng'}
+                    subtitle={`@${user?.username || 'user'}`}
                     hasChevron
                 />
 

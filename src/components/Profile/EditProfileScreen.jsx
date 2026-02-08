@@ -4,6 +4,8 @@ import { ChevronLeft, Camera, Eye, EyeOff, Calendar, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../hooks/useAuth';
 import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
+import { updateUser, updateAvatar } from '../../services/authService';
+import { uploadMedia } from '../../services/eventService';
 
 // ============ CONSTANTS ============
 const ITEM_HEIGHT = 40;
@@ -81,7 +83,7 @@ const WheelColumn = ({ items, selected, onSelect, label, loop = false }) => {
 
 const EditProfileScreen = () => {
     const navigate = useNavigate();
-    const { user } = useAuth(); // Keeping hook usage
+    const { user, updateUserProfile } = useAuth(); // Get updateUserProfile from context
 
     // Form State
     const [firstName, setFirstName] = useState('');
@@ -141,16 +143,44 @@ const EditProfileScreen = () => {
     const currentYear = new Date().getFullYear();
     const years = Array.from({ length: 100 }, (_, i) => currentYear - i);
 
-    const handleAvatarChange = (e) => {
+    const handleAvatarChange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
+
         if (file.size > 5 * 1024 * 1024) {
-            alert('Ảnh quá lớn!');
+            alert('Ảnh quá lớn! Vui lòng chọn ảnh nhỏ hơn 5MB.');
             return;
         }
-        const reader = new FileReader();
-        reader.onloadend = () => setAvatar(reader.result);
-        reader.readAsDataURL(file);
+
+        try {
+            // Show preview immediately
+            const reader = new FileReader();
+            reader.onloadend = () => setAvatar(reader.result);
+            reader.readAsDataURL(file);
+
+            // Upload to server
+            setIsLoading(true);
+            const uploadResult = await uploadMedia([file]);
+
+            if (uploadResult.success && uploadResult.data.length > 0) {
+                const mediaId = uploadResult.data[0].id;
+
+                // Update avatar via API
+                const result = await updateAvatar(mediaId);
+                const avatarUrl = result.avatarUrl || result.avatar;
+
+                // Update context
+                updateUserProfile({ avatarUrl, avatar: avatarUrl });
+                setAvatar(avatarUrl);
+
+                alert('Đã cập nhật ảnh đại diện thành công!');
+            }
+        } catch (error) {
+            console.error('Failed to upload avatar:', error);
+            alert('Không thể tải lên ảnh. Vui lòng thử lại!');
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     const handleDobConfirm = () => {
@@ -159,21 +189,37 @@ const EditProfileScreen = () => {
         setShowDobPicker(false);
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
         setIsLoading(true);
-        setTimeout(() => {
-            const updatedUser = {
-                ...(user || JSON.parse(localStorage.getItem('Joysnap_user'))),
+
+        try {
+            // Convert date format from DD/MM/YYYY to YYYY-MM-DD
+            const [d, m, y] = displayDob.split('/');
+            const birthDate = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+
+            // Call API to update user profile
+            await updateUser({
                 firstName,
                 lastName,
-                dob: displayDob,
-                avatar
-            };
+                birthDate
+            });
 
-            localStorage.setItem('Joysnap_user', JSON.stringify(updatedUser));
-            setIsLoading(false);
+            // Update AuthContext with new user data (this also updates localStorage)
+            updateUserProfile({
+                firstName,
+                lastName,
+                birthDate,
+                dob: displayDob
+            });
+
+            // Navigate back
             navigate(-1);
-        }, 800);
+        } catch (error) {
+            console.error('Failed to update profile:', error);
+            alert('Không thể cập nhật hồ sơ. Vui lòng thử lại!');
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (

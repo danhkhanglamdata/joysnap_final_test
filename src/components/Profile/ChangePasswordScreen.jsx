@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Eye, EyeOff, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { changePassword } from '../../services/authService';
 
 const ChangePasswordScreen = () => {
     const navigate = useNavigate();
@@ -32,24 +33,10 @@ const ChangePasswordScreen = () => {
 
     // --- DEBOUNCED VALIDATION EFFECTS ---
 
-    // 1. Current Password Validation (Debounced)
+    // 1. Current Password Validation (Debounced) - Only length check if needed, mostly server side now
     useEffect(() => {
-        // Clear error immediately on type
         setDebouncedErrors(prev => ({ ...prev, current: '' }));
-
-        if (!currentPassword) return;
-
-        const timer = setTimeout(() => {
-            const savedUser = user || JSON.parse(localStorage.getItem('Joysnap_user'));
-            const actualCurrentPass = savedUser?.password || 'password123';
-
-            if (currentPassword !== actualCurrentPass) {
-                setDebouncedErrors(prev => ({ ...prev, current: 'Mật khẩu hiện tại không đúng' }));
-            }
-        }, 800);
-
-        return () => clearTimeout(timer);
-    }, [currentPassword, user]);
+    }, [currentPassword]);
 
     // 2. New Password Validation (Debounced)
     useEffect(() => {
@@ -84,17 +71,12 @@ const ChangePasswordScreen = () => {
 
     // Validate for Submit (Instant Check)
     const validateForSubmit = () => {
-        const savedUser = user || JSON.parse(localStorage.getItem('Joysnap_user'));
-        const actualCurrentPass = savedUser?.password || 'password123';
         let isValid = true;
         const submitErrors = { ...debouncedErrors }; // Start with existing messages
 
         // Re-run checks instantly to catch empty fields or last-minute changes
         if (!currentPassword) {
             submitErrors.current = 'Vui lòng nhập mật khẩu hiện tại';
-            isValid = false;
-        } else if (currentPassword !== actualCurrentPass) {
-            submitErrors.current = 'Mật khẩu hiện tại không đúng';
             isValid = false;
         }
 
@@ -118,20 +100,26 @@ const ChangePasswordScreen = () => {
         return isValid;
     };
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         if (!validateForSubmit()) return;
 
         setIsLoading(true);
-        setTimeout(() => {
-            const savedUser = user || JSON.parse(localStorage.getItem('Joysnap_user'));
-            if (savedUser) {
-                const updatedUser = { ...savedUser, password: newPassword };
-                localStorage.setItem('Joysnap_user', JSON.stringify(updatedUser)); // Update Local
-            }
+        try {
+            await changePassword(currentPassword, newPassword);
             setIsLoading(false);
             alert('Đổi mật khẩu thành công!');
             navigate(-1);
-        }, 1500);
+        } catch (error) {
+            console.error('Change password error:', error);
+            setIsLoading(false);
+
+            // Handle specific errors if possible
+            if (error.message && error.message.includes('Mật khẩu hiện tại không đúng')) {
+                setDebouncedErrors(prev => ({ ...prev, current: 'Mật khẩu hiện tại không đúng' }));
+            } else {
+                alert(error.message || 'Đổi mật khẩu thất bại. Vui lòng thử lại.');
+            }
+        }
     };
 
     return (

@@ -105,6 +105,67 @@ export const getUserInfo = async () => {
 };
 
 /**
+ * Update user profile
+ * @param {Object} userData - User data to update
+ * @param {string} userData.firstName - First name
+ * @param {string} userData.lastName - Last name
+ * @param {string} userData.birthDate - Birth date in format YYYY-MM-DD
+ * @returns {Promise<Object>} Updated user data
+ */
+export const updateUser = async (userData) => {
+    try {
+        const response = await apiClient.put('/api/v1/users', {
+            firstName: userData.firstName,
+            lastName: userData.lastName,
+            birthDate: userData.birthDate
+        });
+
+        if (response.success && response.data) {
+            // Update localStorage with new user data
+            const currentUser = JSON.parse(localStorage.getItem('Joysnap_user') || '{}');
+            const updatedUser = {
+                ...currentUser,
+                firstName: userData.firstName,
+                lastName: userData.lastName,
+                birthDate: userData.birthDate
+            };
+            localStorage.setItem('Joysnap_user', JSON.stringify(updatedUser));
+
+            return response.data;
+        } else {
+            throw new Error('Failed to update user profile');
+        }
+    } catch (error) {
+        console.error('Update user error:', error);
+        throw error;
+    }
+};
+
+/**
+ * Change user password
+ * @param {string} oldPassword - Current password
+ * @param {string} newPassword - New password
+ * @returns {Promise<Object>} Response data
+ */
+export const changePassword = async (oldPassword, newPassword) => {
+    try {
+        const response = await apiClient.patch('/api/v1/auth/change-password', {
+            oldPassword,
+            newPassword
+        });
+
+        if (response.success) {
+            return response;
+        } else {
+            throw new Error(response.message || 'Failed to change password');
+        }
+    } catch (error) {
+        console.error('Change password error:', error);
+        throw error;
+    }
+};
+
+/**
  * Get username suggestion based on full name
  * @param {string} fullName - User's full name
  * @returns {Promise<string>} Suggested username

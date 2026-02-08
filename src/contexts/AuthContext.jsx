@@ -162,6 +162,19 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    /**
+     * Update user profile in context
+     * @param {Object} updates - Updated user fields
+     */
+    const updateUserProfile = (updates) => {
+        const updatedUser = {
+            ...user,
+            ...updates
+        };
+        setUser(updatedUser);
+        localStorage.setItem('Joysnap_user', JSON.stringify(updatedUser));
+    };
+
     const value = {
         user,
         isAuthenticated,
@@ -170,7 +183,8 @@ export const AuthProvider = ({ children }) => {
         login,
         logout,
         loginAsGuest, // NEW
-        register
+        register,
+        updateUserProfile // NEW
     };
 
     return (
