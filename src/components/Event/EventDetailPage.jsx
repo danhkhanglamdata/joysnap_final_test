@@ -1,12 +1,18 @@
 import React, { useState, useEffect, useRef, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share, Image as ImageIcon, FileVideo, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share, Image as ImageIcon, FileVideo, MoreHorizontal, Edit, Trash2, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from '../Common/TabBar';
-// import EventComments from './EventComments'; // Unused in this file
 import { AuthContext, DEFAULT_AVATAR } from '../../contexts/AuthContext';
+import { getEventDetails, EVENT_TYPE_LABELS } from '../../services/eventService';
 
-const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClick }) => {
+const EventDetailPage = ({ onBack, onCreateEvent, onHomeClick, onScanClick }) => {
+    const location = useLocation();
+    const eventId = location.state?.eventId;
+
+    const [eventData, setEventData] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
     const navigate = useNavigate();
     const { user } = useContext(AuthContext);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -14,19 +20,33 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
     const [isExpanded, setIsExpanded] = useState(false);
     const [isTitleExpanded, setIsTitleExpanded] = useState(false);
     const [showMenu, setShowMenu] = useState(false);
-    // const carouselRef = useRef(null); // No longer needed for CSS scroll snap
 
-    // Get images array (prioritize images array, fallback to single image)
-    // --- DATA PROCESSING (Unified Media) ---
-    const rawImages = event?.images || (event?.image ? [event.image] : []);
-    const rawVideos = event?.videos || [];
+    // Fetch event details on mount
+    useEffect(() => {
+        const fetchEventDetails = async () => {
+            if (!eventId) {
+                setError('Không tìm thấy event ID');
+                setIsLoading(false);
+                return;
+            }
 
-    // Combine into uniform media objects: { type: 'image' | 'video', url: string }
-    const eventImages = [
-        ...rawImages.map(url => ({ type: 'image', url })),
-        ...rawVideos.map(url => ({ type: 'video', url }))
-    ];
+            try {
+                const response = await getEventDetails(eventId);
+                setEventData(response.event);
+            } catch (err) {
+                console.error('Failed to fetch event details:', err);
+                setError('Không thể tải thông tin event');
+            } finally {
+                setIsLoading(false);
+            }
+        };
 
+        fetchEventDetails();
+    }, [eventId]);
+
+    // Process media from API response
+    const rawImages = eventData?.medias?.map(m => m.url) || [];
+    const eventImages = rawImages.map(url => ({ type: 'image', url }));
     const hasImages = eventImages.length > 0;
 
     // --- CAROUSEL LOGIC ---
@@ -75,7 +95,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
 
     const handleEditEvent = () => {
         setShowMenu(false);
-        navigate('/event/create', { state: { editEvent: event } });
+        navigate('/event/create', { state: { editEvent: eventData } });
     };
 
 
@@ -84,10 +104,26 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
         window.scrollTo(0, 0);
     }, []);
 
-    if (!event) {
+    // Loading state
+    if (isLoading) {
         return (
             <div className="min-h-screen bg-white flex items-center justify-center">
-                <p className="text-gray-600">Không tìm thấy sự kiện</p>
+                <Loader2 className="w-8 h-8 text-[#ff5722] animate-spin" />
+            </div>
+        );
+    }
+
+    // Error state
+    if (error || !eventData) {
+        return (
+            <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6">
+                <p className="text-red-500 text-center mb-4">{error || 'Không tìm thấy event'}</p>
+                <button
+                    onClick={onBack || (() => navigate('/home'))}
+                    className="px-6 py-2 bg-[#ff5722] text-white rounded-full"
+                >
+                    Quay lại
+                </button>
             </div>
         );
     }
@@ -190,7 +226,7 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                             ) : (
                                 <img
                                     src={eventImages[currentImageIndex].url}
-                                    alt={event.title}
+                                    alt={eventData.name}
                                     className="w-full h-full object-contain"
                                     draggable="false"
                                 />
@@ -248,9 +284,9 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                 {/* Title with Expand/Collapse */}
                 <h2 className="text-lg sm:text-xl font-bold text-gray-900 leading-tight mb-2 sm:mb-3">
                     <span className={isTitleExpanded ? '' : 'line-clamp-2'}>
-                        {event.title}
+                        {eventData.name}
                     </span>
-                    {event.title.length > 60 && (
+                    {eventData.name.length > 60 && (
                         <span
                             className="text-[#ff5722] font-semibold cursor-pointer ml-1 text-sm sm:text-base"
                             onClick={() => setIsTitleExpanded(!isTitleExpanded)}
@@ -261,43 +297,48 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                 </h2>
 
                 {/* Description */}
-                <div className="mb-2 sm:mb-3">
-                    <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                        {isExpanded ? (
-                            <>
-                                Kỷ niệm 20 năm Ngày Di sản Văn hóa Việt Nam (23/11/2005 - 23/11/2025), Bảo tàng TPHCM mở triển lãm Nam điền - y phục người Việt qua các thời kỳ lịch sử. Triển lãm giới thiệu hơn 200 hiện vật quý giá bao gồm áo dài truyền thống, trang phục cung đình, và y phục dân gian từ các vùng miền khác nhau của Việt Nam. Đây là cơ hội tuyệt vời để tìm hiểu về sự phát triển và biến đổi của thời trang Việt Nam qua hàng trăm năm lịch sử.{' '}
-                                <span
-                                    className="text-[#ff5722] font-semibold cursor-pointer"
-                                    onClick={() => setIsExpanded(false)}
-                                >
-                                    Thu Gọn
-                                </span>
-                            </>
-                        ) : (
-                            <>
-                                Kỷ niệm 20 năm Ngày Di sân Văn hóa Việt Nam (23/11/2005 - 23/11/2025), Bảo tàng TPHCM mở triển lãm Nam điền - y phục người Việt qua...{' '}
-                                <span
-                                    className="text-[#ff5722] font-semibold cursor-pointer"
-                                    onClick={() => setIsExpanded(true)}
-                                >
-                                    Xem Thêm
-                                </span>
-                            </>
-                        )}
-                    </p>
-                </div>
+                {eventData.description && (
+                    <div className="mb-2 sm:mb-3">
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            {isExpanded || eventData.description.length <= 150 ? (
+                                <>
+                                    {eventData.description}
+                                    {eventData.description.length > 150 && (
+                                        <span
+                                            className="text-[#ff5722] font-semibold cursor-pointer ml-1"
+                                            onClick={() => setIsExpanded(false)}
+                                        >
+                                            Thu Gọn
+                                        </span>
+                                    )}
+                                </>
+                            ) : (
+                                <>
+                                    {eventData.description.substring(0, 150)}...{' '}
+                                    <span
+                                        className="text-[#ff5722] font-semibold cursor-pointer"
+                                        onClick={() => setIsExpanded(true)}
+                                    >
+                                        Xem Thêm
+                                    </span>
+                                </>
+                            )}
+                        </p>
+                    </div>
+                )}
 
                 {/* Author Info */}
                 <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
                     <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 shadow-sm flex-shrink-0">
                         <img
-                            src="/logo/default-avatar.png"
-                            alt={event.author}
+                            src={eventData.ownerAvatar || '/logo/default-avatar.png'}
+                            alt={eventData.ownerName}
                             className="w-full h-full object-cover"
+                            onError={(e) => { e.target.src = '/logo/default-avatar.png'; }}
                         />
                     </div>
                     <div className="flex-1">
-                        <h3 className="font-bold text-gray-900 text-sm sm:text-base">{event.author}</h3>
+                        <h3 className="font-bold text-gray-900 text-sm sm:text-base">{eventData.ownerName}</h3>
                     </div>
                 </div>
 
@@ -308,33 +349,33 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                         {/* Time */}
                         <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
                             <Calendar className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-600 flex-shrink-0" />
-                            <span className="text-gray-900 font-medium">09/01/2026 • 16:00 PM</span>
+                            <span className="text-gray-900 font-medium">{eventData.createdDate}</span>
                         </div>
 
                         {/* Participants */}
                         <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
                             <Users className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-600 flex-shrink-0" />
-                            <span className="text-gray-900 font-medium">+12 người tham gia</span>
+                            <span className="text-gray-900 font-medium">+{eventData.totalParticipants} người tham gia</span>
                         </div>
 
                         {/* Privacy & Category */}
                         <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
                             <Globe className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-600 flex-shrink-0" />
-                            <span className="text-gray-900 font-medium">Công Khai</span>
+                            <span className="text-gray-900 font-medium">{eventData.isPrivate ? 'Riêng tư' : 'Công khai'}</span>
                             <span className="text-gray-200">•</span>
                             <MapPin className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-gray-600 flex-shrink-0" />
-                            <span className="text-gray-900 font-medium">Du lịch</span>
+                            <span className="text-gray-900 font-medium">{EVENT_TYPE_LABELS[eventData.eventType] || eventData.eventType}</span>
                         </div>
                     </div>
 
                     {/* Right Side - Comment Button */}
                     <button
                         className="rounded-xl sm:rounded-2xl bg-[#ff5722] text-white px-3 sm:px-4 py-2 sm:py-2.5 flex items-center gap-2 sm:gap-3 shadow-lg shadow-orange-500/30 hover:bg-[#f4511e] transition-all flex-shrink-0"
-                        onClick={() => navigate('/event/comments', { state: { event } })}
+                        onClick={() => navigate('/event/comments', { state: { event: eventData } })}
                     >
                         <MessageCircle className="w-7 h-7 sm:w-8 sm:h-8" fill="currentColor" />
                         <div className="flex flex-col items-start justify-center">
-                            <span className="text-lg sm:text-xl font-bold leading-tight">+12</span>
+                            <span className="text-lg sm:text-xl font-bold leading-tight">+{eventData.totalComments}</span>
                             <span className="text-[10px] sm:text-[11px] font-medium leading-tight whitespace-nowrap">Bấm Để Xem</span>
                         </div>
                     </button>
@@ -344,10 +385,10 @@ const EventDetailPage = ({ event, onBack, onCreateEvent, onHomeClick, onScanClic
                 <div className="mt-6 sm:mt-8">
                     <button
                         className="w-full flex items-center gap-3 bg-gray-100 hover:bg-gray-200 rounded-xl sm:rounded-2xl px-4 py-3 transition-colors"
-                        onClick={() => navigate('/event/share-comment', { state: { eventData: event } })}
+                        onClick={() => navigate('/event/share-comment', { state: { eventData } })}
                     >
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
-                            <img src={user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
+                            <img src={user?.avatarUrl || user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
                         </div>
                         <span className="flex-1 text-left text-sm sm:text-base text-gray-600 font-medium">
                             Chia sẻ cảm xúc của bạn...

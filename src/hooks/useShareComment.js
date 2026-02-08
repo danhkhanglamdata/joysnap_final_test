@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { generateVideoThumbnail, flipImageFile, processImageFile } from '../utils/fileUtils';
+import { uploadMedia, createComment } from '../services/eventService';
 
 export const useShareComment = (eventData, navigate, isHost = false, editComment = null) => {
     // ============ STATE ============
@@ -99,79 +100,113 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
             return;
         }
 
-        let finalMediaFile = mediaFile;
+        setError('');
 
-        // Process Flip (Image Only)
-        if (mediaFile && mediaFile.type === 'image' && isFlipped && !mediaFile.isExisting) {
-            try {
-                const flippedFile = await flipImageFile(mediaFile.file);
-                const newPreview = URL.createObjectURL(flippedFile);
+        try {
+            let finalMediaFile = mediaFile;
 
-                finalMediaFile = {
-                    ...mediaFile,
-                    file: flippedFile,
-                    preview: newPreview
-                };
-            } catch (err) {
-                console.error("Error flipping image:", err);
+            // Process Flip (Image Only)
+            if (mediaFile && mediaFile.type === 'image' && isFlipped && !mediaFile.isExisting) {
+                try {
+                    const flippedFile = await flipImageFile(mediaFile.file);
+                    const newPreview = URL.createObjectURL(flippedFile);
+
+                    finalMediaFile = {
+                        ...mediaFile,
+                        file: flippedFile,
+                        preview: newPreview
+                    };
+                } catch (err) {
+                    console.error("Error flipping image:", err);
+                }
             }
+
+            // Upload media if exists (not GIF, not existing)
+            let mediaId = null;
+            if (finalMediaFile && finalMediaFile.type !== 'gif' && !finalMediaFile.isExisting && finalMediaFile.file) {
+                try {
+                    const uploadResult = await uploadMedia([finalMediaFile.file]);
+                    if (uploadResult.success && uploadResult.media.length > 0) {
+                        mediaId = uploadResult.media[0].id;
+                    }
+                } catch (err) {
+                    console.error('Media upload error:', err);
+                    setError('Không thể upload ảnh/video. Vui lòng thử lại.');
+                    return;
+                }
+            }
+
+            // Create comment via API
+            const commentPayload = {
+                content: message || '',
+                eventId: eventData?.eventId || eventData?.id,
+                isAnonymous: mode === 'anonymous',
+                media: mediaId,
+                isPrivate: visibility === 'host-only'
+            };
+
+            const result = await createComment(commentPayload);
+
+            if (result.success) {
+                // Build comment data for UI (mock format for now)
+                const commentData = {
+                    id: editComment ? editComment.id : Date.now(),
+                    content: message,
+                    type: finalMediaFile ? (finalMediaFile.type === 'video' ? 'video_text' : (finalMediaFile.type === 'gif' ? 'gif_text' : 'image_text')) : 'text',
+                    mediaUrl: finalMediaFile ? finalMediaFile.preview : null,
+                    user: {
+                        name: mode === 'anonymous' ? 'Người ẩn danh' : 'Tôi',
+                        avatar: mode === 'anonymous' ? 'https://i.pravatar.cc/150?img=0' : 'https://i.pravatar.cc/150?img=99'
+                    },
+                    visibility,
+                    isMine: true,
+                    timestamp: editComment ? editComment.timestamp : new Date().toISOString()
+                };
+
+                // Refine type if no text
+                if (!message && finalMediaFile) {
+                    commentData.type = finalMediaFile.type === 'video' ? 'video' : (finalMediaFile.type === 'gif' ? 'gif' : 'image');
+                }
+
+                // IF HOST OR EDITING -> SKIP THANKS REVEAL
+                if (isHost || editComment) {
+                    navigate('/event/comments', {
+                        state: {
+                            [editComment ? 'updatedComment' : 'newComment']: commentData,
+                            event: eventData
+                        },
+                        replace: true
+                    });
+                    return;
+                }
+
+                // IF GUEST -> SHOW THANKS REVEAL
+                const mockThanksCard = eventData?.thanksCard || {
+                    template: {
+                        id: 'hoamai',
+                        name: 'Hoa Mai',
+                        front: '/thankscard-front.png',
+                        back: '/thankscard-template.png'
+                    },
+                    message: 'Cảm ơn bạn đã tham gia sự kiện và chia sẻ những khoảnh khắc tuyệt vời này! ❤️',
+                    imagePreview: eventData?.authorAvatar || 'https://i.pravatar.cc/150?img=12'
+                };
+
+                // Navigate to Thanks Reveal first
+                navigate('/event/thanks/reveal', {
+                    state: {
+                        cardData: mockThanksCard,
+                        eventData: eventData,
+                        nextPath: '/event/comments',
+                        nextState: { newComment: commentData, event: eventData }
+                    },
+                    replace: true
+                });
+            }
+        } catch (err) {
+            console.error('Create comment error:', err);
+            setError('Không thể tạo bình luận. Vui lòng thử lại.');
         }
-
-        const commentData = {
-            id: editComment ? editComment.id : Date.now(), // Keep ID if editing
-            content: message,
-            type: finalMediaFile ? (finalMediaFile.type === 'video' ? 'video_text' : (finalMediaFile.type === 'gif' ? 'gif_text' : 'image_text')) : 'text',
-            // Simple type logic adjustments based on content presence could be improved but sufficient for mock
-            mediaUrl: finalMediaFile ? finalMediaFile.preview : null,
-            user: {
-                name: mode === 'anonymous' ? 'Người ẩn danh' : 'Tôi',
-                avatar: mode === 'anonymous' ? 'https://i.pravatar.cc/150?img=0' : 'https://i.pravatar.cc/150?img=99'
-            },
-            visibility,
-            isMine: true,
-            timestamp: editComment ? editComment.timestamp : new Date().toISOString()
-        };
-
-        // Refine type if no text
-        if (!message && finalMediaFile) {
-            commentData.type = finalMediaFile.type === 'video' ? 'video' : (finalMediaFile.type === 'gif' ? 'gif' : 'image');
-        }
-
-        // IF HOST OR EDITING -> SKIP THANKS REVEAL
-        if (isHost || editComment) {
-            navigate('/event/comments', {
-                state: {
-                    [editComment ? 'updatedComment' : 'newComment']: commentData,
-                    event: eventData
-                },
-                replace: true
-            });
-            return;
-        }
-
-        // IF GUEST -> SHOW THANKS REVEAL
-        // MOCK THANKS CARD DATA (In real app, this comes from eventData.thanksCard)
-        const mockThanksCard = eventData?.thanksCard || {
-            template: {
-                id: 'hoamai',
-                name: 'Hoa Mai',
-                front: '/thankscard-front.png',
-                back: '/thankscard-template.png'
-            },
-            message: 'Cảm ơn bạn đã tham gia sự kiện và chia sẻ những khoảnh khắc tuyệt vời này! ❤️',
-            imagePreview: eventData?.authorAvatar || 'https://i.pravatar.cc/150?img=12'
-        };
-
-        // Navigate to Thanks Reveal first
-        navigate('/event/thanks/reveal', {
-            state: {
-                cardData: mockThanksCard,
-                eventData: eventData,
-                nextPath: '/event/comments',
-                nextState: { newComment: commentData, event: eventData }
-            },
-            replace: true
-        });
     };
 
     return {

@@ -26,17 +26,17 @@ const CommentDetailScreen = () => {
     const [currentIndex, setCurrentIndex] = useState(0);
 
     useEffect(() => {
-        // Parse commentId to number
+        // First, try to get comment from navigation state (from EventComments)
+        if (location.state?.comment) {
+            setCurrentComment(location.state.comment);
+            setCurrentIndex(0); // Single comment view
+            return;
+        }
+
+        // Fallback: Parse commentId and find in MOCK_COMMENTS (for notifications)
         const id = parseInt(commentId, 10);
-
-        // console.log('CommentDetailScreen - commentId from URL:', id);
-
-        // Find comment by ID
         const comment = MOCK_COMMENTS.find(c => c.id === id);
         const index = MOCK_COMMENTS.findIndex(c => c.id === id);
-
-        // console.log('CommentDetailScreen - Found comment:', comment);
-        // console.log('CommentDetailScreen - Index:', index);
 
         if (comment) {
             setCurrentComment(comment);
@@ -46,7 +46,7 @@ const CommentDetailScreen = () => {
             // Redirect back if comment not found
             navigate(-1);
         }
-    }, [commentId, navigate]);
+    }, [commentId, navigate, location.state]);
 
     /**
      * Handle close - go back to previous screen
@@ -69,8 +69,14 @@ const CommentDetailScreen = () => {
 
     /**
      * Handle navigate to another comment
+     * Only works when viewing from MOCK_COMMENTS (notifications)
      */
     const handleNavigate = (newIndex) => {
+        // If viewing single comment from EventComments, disable navigation
+        if (location.state?.comment) {
+            return;
+        }
+
         if (newIndex >= 0 && newIndex < MOCK_COMMENTS.length) {
             const newComment = MOCK_COMMENTS[newIndex];
             setCurrentComment(newComment);
@@ -89,7 +95,7 @@ const CommentDetailScreen = () => {
     return (
         <CommentDetailView
             item={currentComment}
-            allComments={MOCK_COMMENTS}
+            allComments={location.state?.comment ? [] : MOCK_COMMENTS}
             currentIndex={currentIndex}
             onClose={handleClose}
             onNavigate={handleNavigate}

@@ -1,10 +1,10 @@
 import React, { useMemo, useState, useEffect, useContext } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, Image as ImageIcon, FileVideo, Play, MessageCircle, Heart, MoreHorizontal, Lock, Trash2, Edit } from 'lucide-react';
+import { ChevronLeft, Image as ImageIcon, FileVideo, Play, MessageCircle, Heart, MoreHorizontal, Lock, Trash2, Edit, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import CommentDetailView from '../Notification/CommentDetailView';
 import { AuthContext, DEFAULT_AVATAR } from '../../contexts/AuthContext';
-import { getCommentsByEventId } from '../../data/mockComments';
+import { getCommentsByEventId } from '../../services/eventService';
 
 /**
  * Component hiển thị từng thẻ Comment (Card)
@@ -468,17 +468,69 @@ const EventComments = ({ onBack }) => {
     const { user } = useContext(AuthContext);
 
     // Check if user is Guest Logic
-    // Priority: If user exists -> Logged in user (NOT Guest UI)
-    // If no user AND guest flag -> Guest UI
     const isRealUser = localStorage.getItem('Joysnap_user');
     const isGuestSession = localStorage.getItem('Joysnap_is_guest') === 'true';
     const isGuest = isGuestSession && !isRealUser;
 
     // Get event data from location state (passed from Detail Page)
     const event = location.state?.event || {};
+    const eventId = event.eventId || event.id;
 
-    // State for comments list - Filter by eventId
-    const [comments, setComments] = useState(() => getCommentsByEventId(event.id || 0));
+    // State for comments list
+    const [comments, setComments] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    // Fetch comments from API
+    useEffect(() => {
+        const fetchComments = async () => {
+            if (!eventId) {
+                setError('Không tìm thấy event ID');
+                setIsLoading(false);
+                return;
+            }
+
+            try {
+                const response = await getCommentsByEventId(eventId);
+
+                // Transform API data to match UI format
+                const transformedComments = response.items.map((item, index) => {
+                    // Determine type based on media and message
+                    let type = 'text';
+                    if (item.media && item.message) {
+                        type = 'image_text';
+                    } else if (item.media && !item.message) {
+                        type = 'image';
+                    }
+
+                    return {
+                        id: `${item.userId}-${index}`, // Generate unique ID
+                        type: type,
+                        content: item.message,
+                        mediaUrl: item.media,
+                        user: {
+                            name: item.anonymous ? 'Người dùng ẩn danh' : item.ownerName,
+                            avatar: item.avatar ? `https://pub-b027114f0fc04e6b93296e7f9917da86.r2.dev/shamo-files/${item.avatar}` : DEFAULT_AVATAR
+                        },
+                        userId: item.userId,
+                        visibility: item.private ? 'host-only' : 'public',
+                        isMine: item.owner,
+                        createdDate: item.createdDate,
+                        anonymous: item.anonymous
+                    };
+                });
+
+                setComments(transformedComments);
+            } catch (err) {
+                console.error('Failed to fetch comments:', err);
+                setError('Không thể tải bình luận');
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchComments();
+    }, [eventId]);
 
     // Updated Comment from Edit
     useEffect(() => {
@@ -623,7 +675,29 @@ const EventComments = ({ onBack }) => {
 
             {/* BODY: MASONRY GRID 3 COLUMNS or EMPTY STATE */}
             <div className="flex-1 overflow-y-auto px-1 py-4 no-scrollbar">
-                {comments.length === 0 ? (
+                {isLoading ? (
+                    /* LOADING STATE */
+                    <div className="flex flex-col items-center justify-center h-full px-6">
+                        <Loader2 className="w-12 h-12 text-[#ff5722] animate-spin mb-4" />
+                        <p className="text-gray-400 text-base font-medium text-center">
+                            Đang tải bình luận...
+                        </p>
+                    </div>
+                ) : error ? (
+                    /* ERROR STATE */
+                    <div className="flex flex-col items-center justify-center h-full px-6">
+                        <MessageCircle className="w-16 h-16 text-gray-200 mb-4" />
+                        <p className="text-red-500 text-base font-medium text-center mb-2">
+                            {error}
+                        </p>
+                        <button
+                            onClick={() => window.location.reload()}
+                            className="px-4 py-2 bg-[#ff5722] text-white rounded-full text-sm"
+                        >
+                            Thử lại
+                        </button>
+                    </div>
+                ) : comments.length === 0 ? (
                     /* EMPTY STATE */
                     <div className="flex flex-col items-center justify-center h-full px-6">
                         <MessageCircle className="w-16 h-16 text-gray-200 mb-4" />
@@ -662,7 +736,7 @@ const EventComments = ({ onBack }) => {
                     onClick={handleShareClick}
                 >
                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
-                        <img src={user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
+                        <img src={user?.avatarUrl || user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
                     </div>
                     <span className="flex-1 text-left text-sm sm:text-base text-gray-600 font-medium">
                         Hãy gửi lời chia sẻ!

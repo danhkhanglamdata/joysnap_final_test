@@ -243,3 +243,71 @@ export const createThanksCard = async (thanksCardData) => {
         throw error;
     }
 };
+
+/**
+ * Get comments by event ID
+ * @param {string} eventId - Event ID
+ * @param {number} pageNum - Page number (default: 0)
+ * @param {number} pageSize - Page size (default: 50)
+ * @returns {Promise<Object>} Comments data with pagination
+ */
+export const getCommentsByEventId = async (eventId, pageNum = 0, pageSize = 50) => {
+    try {
+        const params = {
+            pageNum,
+            pageSize
+        };
+
+        const response = await apiClient.get(`/api/v1/comments/event/${eventId}`, { params });
+
+        if (response.success && response.data) {
+            // Response format: { success, code, message, data: { meta, items }, timestamp }
+            return {
+                success: true,
+                meta: response.data.meta,
+                items: response.data.items || []
+            };
+        } else {
+            throw new Error('Failed to fetch comments');
+        }
+    } catch (error) {
+        console.error('Get comments by event ID error:', error);
+        throw error;
+    }
+};
+
+/**
+ * Create comment
+ * @param {Object} commentData - Comment data
+ * @param {string} commentData.content - Comment message/content
+ * @param {string} commentData.eventId - Event ID
+ * @param {boolean} commentData.isAnonymous - Anonymous mode
+ * @param {number} commentData.media - Media ID (from uploaded image, optional)
+ * @param {boolean} commentData.isPrivate - Privacy setting (host-only)
+ * @returns {Promise<Object>} Created comment data
+ */
+export const createComment = async (commentData) => {
+    try {
+        const response = await apiClient.post('/api/v1/comments/create', {
+            content: commentData.content,
+            eventId: commentData.eventId,
+            isAnonymous: commentData.isAnonymous || false,
+            media: commentData.media || null,
+            isPrivate: commentData.isPrivate || false
+        });
+
+        if (response.success && response.data) {
+            return {
+                success: true,
+                comment: response.data
+            };
+        } else {
+            throw new Error('Failed to create comment');
+        }
+    } catch (error) {
+        console.error('Create comment error:', error);
+        throw error;
+    }
+};
+
+

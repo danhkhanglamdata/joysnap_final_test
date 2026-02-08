@@ -26,7 +26,8 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
         ? item.content.substring(0, 150) + '...'
         : item.content;
 
-    const timestamp = '16:00 PM';
+    // Use createdDate from API or fallback to hardcoded time
+    const timestamp = item.createdDate || '16:00 PM';
 
     // Navigation
     const hasPrev = currentIndex > 0;
@@ -89,9 +90,11 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
                     <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-gray-800" />
                 </button>
 
-                <span className="text-white text-base sm:text-lg font-bold drop-shadow-lg">
-                    {currentIndex + 1} / {allComments.length}
-                </span>
+                {allComments.length > 0 && (
+                    <span className="text-white text-base sm:text-lg font-bold drop-shadow-lg">
+                        {currentIndex + 1} / {allComments.length}
+                    </span>
+                )}
 
                 <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
             </div>

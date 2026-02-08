@@ -167,12 +167,10 @@ function App() {
                           element={
                             <HomeScreen
                               onEventClick={(event) => {
-                                // Save scroll position before navigating
-                                savedScrollPosition.current = window.scrollY;
-                                savedScrollPosition.eventId = event.id;
-
-                                // Navigate với event data qua state
-                                navigate(`/event/${event.id}`, { state: { event } });
+                                // Navigate to event detail with event ID
+                                navigate(`/event/${event.id}`, {
+                                  state: { eventId: event.id }
+                                });
                               }}
                               onCreateEvent={() => navigate('/event/create')}
                               onScanClick={() => navigate('/scan')}
@@ -490,14 +488,13 @@ function App() {
                         {/* 
                   EVENT DETAIL - View specific event
                   Path: /event/:eventId
-                  Receives event data from location.state
+                  Fetches event details from API using eventId from state
                   MOVED DOWN to avoid collision with /event/create, /event/comments etc.
                 */}
                         <Route
                           path="/event/:eventId"
                           element={
                             <EventDetailPage
-                              event={location.state?.event}
                               onBack={() => navigate(-1)} // Browser back
                               onCreateEvent={() => navigate('/event/create')}
                               onScanClick={() => navigate('/scan')}
