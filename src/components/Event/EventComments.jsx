@@ -462,7 +462,7 @@ const MasonryCard = ({ item, onClick, isHost, currentUserId, onLongPress }) => {
     );
 };
 
-const EventComments = ({ onBack }) => {
+const EventComments = ({ onBack, eventData: eventDataProp }) => {
     const location = useLocation();
     const navigate = useNavigate();
     const { user } = useContext(AuthContext);
@@ -472,8 +472,9 @@ const EventComments = ({ onBack }) => {
     const isGuestSession = localStorage.getItem('Joysnap_is_guest') === 'true';
     const isGuest = isGuestSession && !isRealUser;
 
-    // Get event data from location state (passed from Detail Page)
-    const event = location.state?.event || {};
+    // Get event data from prop or location state (passed from Detail Page)
+    const eventFromState = location.state?.event || {};
+    const event = eventDataProp || eventFromState;
     const eventId = event.eventId || event.id;
 
     // State for comments list

@@ -1,8 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Settings, Camera, MessageCircle, Users as UsersIcon } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { mockEvents } from '../../data';
+import { getMyEvents } from '../../services/eventService';
 import TabBar from '../Common/TabBar';
 
 /**
@@ -20,12 +20,48 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
     const avatarInputRef = useRef(null);
 
     // Avatar state (local + from user context)
-    const [avatar, setAvatar] = useState(user?.avatar || '/logo/default-avatar.png');
+    // Use avatarUrl from API, fallback to avatar from localStorage, then default
+    const [avatar, setAvatar] = useState(
+        user?.avatarUrl || user?.avatar || '/logo/default-avatar.png'
+    );
 
-    // Filter events created by current user
-    // TODO: Replace with API call to /api/users/{userId}/events
-    // Use MOCK DATA
-    const userEvents = MOCK_MY_EVENTS;
+    // Events state
+    const [userEvents, setUserEvents] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    // Fetch user's events
+    useEffect(() => {
+        const fetchMyEvents = async () => {
+            try {
+                setIsLoading(true);
+                const response = await getMyEvents(0, 100); // Get first 100 events
+
+                if (response.success) {
+                    // Transform API data to match UI format
+                    const transformedEvents = response.items.map(item => ({
+                        id: item.eventId,
+                        title: item.name,
+                        description: item.description,
+                        date: item.createdDate,
+                        image: item.eventMedia || null,
+                        participants: item.participants || 0,
+                        comments: item.comments || 0,
+                        isPrivate: item.isPrivate,
+                        eventType: item.eventType
+                    }));
+                    setUserEvents(transformedEvents);
+                }
+            } catch (err) {
+                console.error('Failed to fetch my events:', err);
+                setError('Không thể tải danh sách sự kiện');
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchMyEvents();
+    }, []);
 
     /**
      * Handle avatar upload
@@ -61,10 +97,10 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
 
     /**
      * Handle event card click
-     * Navigate to EventDetailCompleted
+     * Navigate to EventDetailCompleted with eventId
      */
     const handleEventClick = (event) => {
-        navigate('/event/completed', { state: { eventData: event } });
+        navigate('/event/completed', { state: { eventId: event.id } });
     };
 
     return (
@@ -123,8 +159,12 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
                     <div className="flex-1 flex flex-col justify-center">
                         <div className="flex items-center justify-between">
                             <div>
-                                <h2 className="text-xl font-bold text-gray-900 leading-tight">Danh Khang</h2>
-                                <p className="text-gray-600 text-sm">@khanghehe</p>
+                                <h2 className="text-xl font-bold text-gray-900 leading-tight">
+                                    {user?.firstName && user?.lastName
+                                        ? `${user.firstName} ${user.lastName}`
+                                        : user?.username || 'User'}
+                                </h2>
+                                <p className="text-gray-600 text-sm">@{user?.username || 'username'}</p>
                             </div>
 
                             {/* Edit Profile Button - Compact Version */}
@@ -147,7 +187,15 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
 
                 {/* Events Grid */}
                 <div className="space-y-3">
-                    {userEvents.length > 0 ? (
+                    {isLoading ? (
+                        <div className="text-center py-12">
+                            <p className="text-gray-400">Đang tải...</p>
+                        </div>
+                    ) : error ? (
+                        <div className="text-center py-12">
+                            <p className="text-red-500">{error}</p>
+                        </div>
+                    ) : userEvents.length > 0 ? (
                         userEvents.map(event => (
                             <UserEventCard
                                 key={event.id}

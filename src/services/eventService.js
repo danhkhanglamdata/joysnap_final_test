@@ -310,4 +310,36 @@ export const createComment = async (commentData) => {
     }
 };
 
+/**
+ * Get my events (user's created events)
+ * @param {number} pageNum - Page number (default: 0)
+ * @param {number} pageSize - Page size (default: 50)
+ * @returns {Promise<Object>} My events data with pagination
+ */
+export const getMyEvents = async (pageNum = 0, pageSize = 50) => {
+    try {
+        const params = {
+            pageNum,
+            pageSize
+        };
+
+        const response = await apiClient.get('/api/v1/events/my-events', { params });
+
+        if (response.success && response.data) {
+            // Response format: { success, code, message, data: { meta, items }, timestamp }
+            return {
+                success: true,
+                meta: response.data.meta,
+                items: response.data.items || []
+            };
+        } else {
+            throw new Error('Failed to fetch my events');
+        }
+    } catch (error) {
+        console.error('Get my events error:', error);
+        throw error;
+    }
+};
+
+
 
