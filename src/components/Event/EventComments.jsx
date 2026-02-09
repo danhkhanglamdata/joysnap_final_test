@@ -510,7 +510,7 @@ const EventComments = ({ onBack, eventData: eventDataProp }) => {
                         content: item.message,
                         mediaUrl: item.media,
                         user: {
-                            name: item.anonymous ? 'Người dùng ẩn danh' : item.ownerName,
+                            name: item.ownerName,
                             avatar: item.avatar ? `https://pub-b027114f0fc04e6b93296e7f9917da86.r2.dev/shamo-files/${item.avatar}` : DEFAULT_AVATAR
                         },
                         userId: item.userId,
@@ -585,6 +585,9 @@ const EventComments = ({ onBack, eventData: eventDataProp }) => {
         window.scrollTo(0, 0);
     }, []);
 
+    // Determine if the current user is the host
+    const isHost = event.owner || (user?.id && event.creatorId === user.id);
+
     // LOGIC: Chia mảng comments thành 3 cột để hiển thị dạng Masonry (So le)
     const columns = useMemo(() => {
         const cols = [[], [], []];
@@ -651,7 +654,13 @@ const EventComments = ({ onBack, eventData: eventDataProp }) => {
         if (isGuest) {
             navigate('/guest/share-comment', { state: { event } });
         } else {
-            navigate('/event/share-comment', { state: { eventData: event } }); // User flow expects eventData
+            // Include isHost flag for the host-specific UI
+            navigate('/event/share-comment', {
+                state: {
+                    eventData: event,
+                    isHost: isHost
+                }
+            });
         }
     };
 
@@ -712,15 +721,15 @@ const EventComments = ({ onBack, eventData: eventDataProp }) => {
                         <div className="flex gap-1.5 items-start" style={{ alignItems: 'start' }}>
                             {/* CỘT 1 */}
                             <div className="flex-1 min-w-0 flex flex-col gap-2">
-                                {columns[0].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
+                                {columns[0].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} isHost={isHost} onLongPress={handleLongPress} />)}
                             </div>
                             {/* CỘT 2 */}
                             <div className="flex-1 min-w-0 flex flex-col gap-2">
-                                {columns[1].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
+                                {columns[1].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} isHost={isHost} onLongPress={handleLongPress} />)}
                             </div>
                             {/* CỘT 3 */}
                             <div className="flex-1 min-w-0 flex flex-col gap-2">
-                                {columns[2].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} onLongPress={handleLongPress} />)}
+                                {columns[2].map(comment => <MasonryCard key={comment.id} item={comment} onClick={handleCommentClick} currentUserId={user?.id} isHost={isHost} onLongPress={handleLongPress} />)}
                             </div>
                         </div>
 

@@ -289,6 +289,7 @@ export const getCommentsByEventId = async (eventId, pageNum = 0, pageSize = 50) 
 export const createComment = async (commentData) => {
     try {
         const response = await apiClient.post('/api/v1/comments/create', {
+            owner: commentData.owner,
             content: commentData.content,
             eventId: commentData.eventId,
             isAnonymous: commentData.isAnonymous || false,

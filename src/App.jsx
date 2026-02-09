@@ -505,7 +505,21 @@ function App() {
 
                         {/* ============ GUEST ROUTES ============ */}
                         <Route path="/guest/home" element={<GuestHomeScreen />} />
-                        <Route path="/join/:shortCode" element={<JoinEventScreen />} />
+                        <Route
+                          path="/join/:eventId"
+                          element={
+                            localStorage.getItem('access_token') ? (
+                              <EventDetailPage
+                                onBack={() => navigate(-1)}
+                                onHomeClick={() => navigate('/home')}
+                                onCreateEvent={() => navigate('/event/create')}
+                                onScanClick={() => navigate('/scan')}
+                              />
+                            ) : (
+                              <GuestEventDetail />
+                            )
+                          }
+                        />
                         <Route path="/guest/event/:eventId" element={<GuestEventDetail />} />
                         <Route path="/guest/share-comment" element={<GuestSharePage />} />
                       </Routes>

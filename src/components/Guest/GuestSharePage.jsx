@@ -7,6 +7,8 @@ import { motion } from 'framer-motion';
 const GifPicker = React.lazy(() => import('../Common/GifPicker'));
 import MediaPickerSheet from '../Common/MediaPickerSheet';
 import { generateVideoThumbnail, flipImageFile, processImageFile } from '../../utils/fileUtils';
+import { uploadMedia, createComment } from '../../services/eventService';
+import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 
 const GuestSharePage = () => {
     const navigate = useNavigate();
@@ -98,61 +100,87 @@ const GuestSharePage = () => {
         }
 
         setIsSubmitting(true);
+        setError('');
 
-        // Handle Image Flip (if applied)
-        let finalMediaFile = mediaFile;
-        if (mediaFile && mediaFile.type === 'image' && isFlipped) {
-            try {
-                const flippedFile = await flipImageFile(mediaFile.file);
-                const newPreview = URL.createObjectURL(flippedFile);
-                finalMediaFile = {
-                    ...mediaFile,
-                    file: flippedFile,
-                    preview: newPreview
-                };
-            } catch (err) {
-                console.error("Error flipping image:", err);
+        try {
+            let mediaId = null;
+            let finalMediaFile = mediaFile;
+
+            // 1. Handle Media Flip & Upload
+            if (mediaFile) {
+                if (mediaFile.type === 'image' && isFlipped) {
+                    const flippedFile = await flipImageFile(mediaFile.file);
+                    finalMediaFile = { ...mediaFile, file: flippedFile };
+                }
+
+                if (finalMediaFile.type !== 'gif') {
+                    // Upload real file
+                    const uploadRes = await uploadMedia(finalMediaFile.file);
+                    mediaId = uploadRes.id;
+                }
             }
+
+            // 2. Prepare Comment Data
+            // Prefix guest name to message if provided
+            const displayedName = guestName.trim() || 'Người ẩn danh';
+            const finalContent = message.trim();
+
+            const commentPayload = {
+                owner: displayedName,
+                content: finalContent || (mediaId ? '' : 'Sent a media'),
+                eventId: event.eventId || event.id,
+                isAnonymous: true, // Guests are always anonymous in the system's eyes if no token
+                media: mediaId,
+                isPrivate: visibility === 'host-only'
+            };
+
+            // 3. Create Comment via API
+            const response = await createComment(commentPayload);
+
+            if (response.success) {
+                // Construct local comment object for UI (matching Masonry style)
+                const newComment = {
+                    id: response.comment.id || Date.now(),
+                    content: message, // Original message for local UI display
+                    type: mediaFile ? (mediaFile.type === 'video' ? 'video' : (mediaFile.type === 'gif' ? 'gif' : 'image')) : 'text',
+                    mediaUrl: mediaFile?.type === 'gif' ? mediaFile.preview : (response.comment.media || mediaFile?.preview),
+                    user: {
+                        name: displayedName,
+                        avatar: DEFAULT_AVATAR
+                    },
+                    visibility: visibility,
+                    isMine: true,
+                    timestamp: new Date().toISOString()
+                };
+
+                // 4. Navigate to Thanks Reveal Flow
+                const mockThanksCard = event?.thanksCard || {
+                    template: {
+                        id: 'hoamai',
+                        name: 'Hoa Mai',
+                        front: '/thankscard-front.png',
+                        back: '/thankscard-template.png'
+                    },
+                    message: event.thanksMessage || 'Cảm ơn bạn đã tham gia sự kiện và chia sẻ những khoảnh khắc tuyệt vời này! ❤️',
+                    imagePreview: event?.authorAvatar || '/logo/default-avatar.png'
+                };
+
+                navigate('/event/thanks/reveal', {
+                    state: {
+                        cardData: mockThanksCard,
+                        eventData: event,
+                        nextPath: '/event/comments',
+                        nextState: { newComment, event, fromGuest: true }
+                    },
+                    replace: true
+                });
+            }
+        } catch (err) {
+            console.error('Guest submit error:', err);
+            setError(err.message || 'Có lỗi xảy ra khi gửi bình luận. Vui lòng thử lại.');
+        } finally {
+            setIsSubmitting(false);
         }
-
-        const newComment = {
-            id: Date.now(),
-            content: message,
-            type: finalMediaFile ? (finalMediaFile.type === 'video' ? 'video' : (finalMediaFile.type === 'gif' ? 'gif' : 'image')) : 'text',
-            mediaUrl: finalMediaFile ? finalMediaFile.preview : null,
-            user: {
-                name: guestName.trim() || 'Người ẩn danh',
-                avatar: '/logo/default-avatar.png'
-            },
-            visibility: visibility,
-            isMine: true,
-            timestamp: new Date().toISOString()
-        };
-
-        // MOCK THANKS CARD (Same as useShareComment)
-        const mockThanksCard = event?.thanksCard || {
-            template: {
-                id: 'hoamai',
-                name: 'Hoa Mai',
-                front: '/thankscard-front.png',
-                back: '/thankscard-template.png'
-            },
-            message: 'Cảm ơn bạn đã tham gia sự kiện và chia sẻ những khoảnh khắc tuyệt vời này! ❤️',
-            imagePreview: event?.authorAvatar || '/logo/default-avatar.png'
-        };
-
-        setIsSubmitting(false);
-
-        // Navigate to Thanks Reveal Flow for Guest
-        navigate('/event/thanks/reveal', {
-            state: {
-                cardData: mockThanksCard,
-                eventData: event,
-                nextPath: '/event/comments',
-                nextState: { newComment, event, fromGuest: true }
-            },
-            replace: true
-        });
     };
 
     return (

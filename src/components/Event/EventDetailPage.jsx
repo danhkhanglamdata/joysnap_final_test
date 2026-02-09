@@ -1,18 +1,22 @@
 import React, { useState, useEffect, useRef, useContext } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Share, Image as ImageIcon, FileVideo, MoreHorizontal, Edit, Trash2, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from '../Common/TabBar';
 import { AuthContext, DEFAULT_AVATAR } from '../../contexts/AuthContext';
 import { getEventDetails, EVENT_TYPE_LABELS } from '../../services/eventService';
+import JoinEventScreen from '../Guest/JoinEventScreen';
 
 const EventDetailPage = ({ onBack, onCreateEvent, onHomeClick, onScanClick }) => {
     const location = useLocation();
-    const eventId = location.state?.eventId;
+    const { eventId: urlEventId } = useParams();
+    const eventId = urlEventId || location.state?.eventId;
 
     const [eventData, setEventData] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [requirePassword, setRequirePassword] = useState(false);
+
     const navigate = useNavigate();
     const { user } = useContext(AuthContext);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -22,27 +26,40 @@ const EventDetailPage = ({ onBack, onCreateEvent, onHomeClick, onScanClick }) =>
     const [showMenu, setShowMenu] = useState(false);
 
     // Fetch event details on mount
-    useEffect(() => {
-        const fetchEventDetails = async () => {
-            if (!eventId) {
-                setError('Không tìm thấy event ID');
-                setIsLoading(false);
-                return;
-            }
+    const fetchEventDetails = async (password = null) => {
+        if (!eventId) {
+            setError('Không tìm thấy event ID');
+            setIsLoading(false);
+            return;
+        }
 
-            try {
-                const response = await getEventDetails(eventId);
+        try {
+            setIsLoading(true);
+            const response = await getEventDetails(eventId, password);
+
+            if (response.event === "REQUIRE_PASSWORD") {
+                setRequirePassword(true);
+                setIsLoading(false);
+            } else {
                 setEventData(response.event);
-            } catch (err) {
-                console.error('Failed to fetch event details:', err);
-                setError('Không thể tải thông tin event');
-            } finally {
+                setRequirePassword(false);
                 setIsLoading(false);
             }
-        };
+        } catch (err) {
+            console.error('Failed to fetch event details:', err);
+            setError(err.message || 'Không thể tải thông tin event');
+            setIsLoading(false);
+        }
+    };
 
+    useEffect(() => {
         fetchEventDetails();
     }, [eventId]);
+
+    const handleJoinSuccess = (data) => {
+        setEventData(data);
+        setRequirePassword(false);
+    };
 
     // Process media from API response
     const rawImages = eventData?.medias?.map(m => m.url) || [];
@@ -103,6 +120,18 @@ const EventDetailPage = ({ onBack, onCreateEvent, onHomeClick, onScanClick }) =>
     useEffect(() => {
         window.scrollTo(0, 0);
     }, []);
+
+    // Conditional rendering for password entry
+    if (requirePassword) {
+        return (
+            <JoinEventScreen
+                eventId={eventId}
+                eventName={eventData?.name || ''}
+                onJoinSuccess={handleJoinSuccess}
+                onBack={onBack || (() => navigate('/home'))}
+            />
+        );
+    }
 
     // Loading state
     if (isLoading) {
@@ -385,7 +414,7 @@ const EventDetailPage = ({ onBack, onCreateEvent, onHomeClick, onScanClick }) =>
                 <div className="mt-6 sm:mt-8">
                     <button
                         className="w-full flex items-center gap-3 bg-gray-100 hover:bg-gray-200 rounded-xl sm:rounded-2xl px-4 py-3 transition-colors"
-                        onClick={() => navigate('/event/share-comment', { state: { eventData } })}
+                        onClick={() => navigate('/event/share-comment', { state: { eventData, isHost: eventData.owner } })}
                     >
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
                             <img src={user?.avatarUrl || user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />

@@ -321,7 +321,12 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                         <div className="mt-5 sm:mt-6">
                             <button
                                 className="w-full flex items-center gap-3 bg-gray-100 rounded-xl sm:rounded-2xl px-4 py-3 cursor-text transition-colors hover:bg-gray-200"
-                                onClick={() => navigate('/event/share-comment', { state: { eventId, event: { ...eventData, eventId } } })}
+                                onClick={() => navigate('/event/share-comment', {
+                                    state: {
+                                        eventData: { ...eventData, eventId },
+                                        isHost: eventData.owner
+                                    }
+                                })}
                             >
                                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
                                     <img src={user?.avatarUrl || user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
@@ -367,7 +372,8 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                         onHomeClick={onHomeClick}
                     />
                 </>
-            )}
+            )
+            }
         </div >
     );
 };
