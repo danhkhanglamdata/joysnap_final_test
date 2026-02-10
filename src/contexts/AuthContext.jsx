@@ -26,6 +26,7 @@ export const AuthProvider = ({ children }) => {
     // Load user from localStorage on mount
     useEffect(() => {
         const savedUser = localStorage.getItem('Joysnap_user');
+        const savedToken = localStorage.getItem('Joysnap_access_token'); // Check token as well
         const savedGuest = localStorage.getItem('Joysnap_is_guest'); // Check guest session
 
         if (savedUser) {
@@ -41,6 +42,18 @@ export const AuthProvider = ({ children }) => {
                 console.error('Error parsing saved user:', error);
                 localStorage.removeItem('Joysnap_user');
             }
+        } else if (savedToken) {
+            // Token exists but user info missing, we are still authenticated
+            // getUserInfo will be called by components if they need it, 
+            // but we can set isAuthenticated to true now.
+            setIsAuthenticated(true);
+            // Optionally fetch user info now
+            authService.getUserInfo().then(data => {
+                setUser(data);
+            }).catch(() => {
+                // If fetching fails, we might still have a valid token
+                // but let's keep it simple for now.
+            });
         } else if (savedGuest === 'true') {
             setIsGuest(true);
         }
@@ -73,7 +86,7 @@ export const AuthProvider = ({ children }) => {
             if (result.success) {
                 // Try to fetch user profile
                 try {
-                    const userProfile = await authService.getCurrentUser();
+                    const userProfile = await authService.getUserInfo();
 
                     // Ensure avatar has default
                     if (!userProfile.avatar) {

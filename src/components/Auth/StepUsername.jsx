@@ -30,7 +30,7 @@ const StepUsername = ({ onNext, firstName = '', lastName = '', birthDate = '' })
         if (!username && (firstName || lastName)) {
             const fetchSuggestion = async () => {
                 try {
-                    const fullName = `${firstName}${lastName}`.trim();
+                    const fullName = `${firstName.trim()}${lastName.trim().toLowerCase()}`;
                     const suggestion = await getUsernameSuggestion(fullName);
 
                     setUsername(suggestion);

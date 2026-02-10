@@ -462,7 +462,7 @@ const MasonryCard = ({ item, onClick, isHost, currentUserId, onLongPress }) => {
     );
 };
 
-const EventComments = ({ onBack, eventData: eventDataProp }) => {
+const EventComments = ({ onBack, eventData: eventDataProp, isGuest: isGuestProp }) => {
     const location = useLocation();
     const navigate = useNavigate();
     const { user } = useContext(AuthContext);
@@ -470,7 +470,7 @@ const EventComments = ({ onBack, eventData: eventDataProp }) => {
     // Check if user is Guest Logic
     const isRealUser = localStorage.getItem('Joysnap_user');
     const isGuestSession = localStorage.getItem('Joysnap_is_guest') === 'true';
-    const isGuest = isGuestSession && !isRealUser;
+    const isGuest = isGuestProp || (isGuestSession && !isRealUser);
 
     // Get event data from prop or location state (passed from Detail Page)
     const eventFromState = location.state?.event || {};
@@ -652,9 +652,11 @@ const EventComments = ({ onBack, eventData: eventDataProp }) => {
     // Handle Share Input Click
     const handleShareClick = () => {
         if (isGuest) {
-            navigate('/guest/share-comment', { state: { event } });
+            // Consistent navigation for guests matching GuestEventDetail.jsx
+            navigate('/guest/share-comment', { state: { event: { ...event, eventId } } });
         } else {
             // Include isHost flag for the host-specific UI
+            // matching EventDetailPage.jsx navigation state naming (eventData)
             navigate('/event/share-comment', {
                 state: {
                     eventData: event,
@@ -746,10 +748,14 @@ const EventComments = ({ onBack, eventData: eventDataProp }) => {
                     onClick={handleShareClick}
                 >
                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
-                        <img src={user?.avatarUrl || user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
+                        <img
+                            src={isGuest ? "/logo/default-avatar.png" : (user?.avatarUrl || user?.avatar || DEFAULT_AVATAR)}
+                            alt="User"
+                            className="w-full h-full object-cover"
+                        />
                     </div>
-                    <span className="flex-1 text-left text-sm sm:text-base text-gray-600 font-medium">
-                        Hãy gửi lời chia sẻ!
+                    <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">
+                        {isGuest ? "Hãy gửi lời chia sẻ!" : "Chia sẻ cảm xúc của bạn..."}
                     </span>
                     <div className="flex items-center gap-3">
                         <div className="text-[#ff5722]">

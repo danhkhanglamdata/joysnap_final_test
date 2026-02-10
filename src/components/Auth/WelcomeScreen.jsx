@@ -1,6 +1,18 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AuthContext } from '../../contexts/AuthContext';
 
 const WelcomeScreen = ({ onStart, onLogin, onGuest }) => {
+    const { isAuthenticated, isLoading } = useContext(AuthContext);
+    const navigate = useNavigate();
+
+    // Redirect to home if already authenticated
+    useEffect(() => {
+        if (!isLoading && isAuthenticated) {
+            navigate('/home', { replace: true });
+        }
+    }, [isAuthenticated, isLoading, navigate]);
+
     // Scroll to top khi component mount
     useEffect(() => {
         window.scrollTo(0, 0);

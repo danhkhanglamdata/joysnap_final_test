@@ -2,7 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Settings, Camera, MessageCircle, Users as UsersIcon } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { getMyEvents } from '../../services/eventService';
+import { getMyEvents, uploadMedia } from '../../services/eventService';
+import { updateAvatar } from '../../services/authService';
 import TabBar from '../Common/TabBar';
 
 /**
@@ -16,14 +17,34 @@ import TabBar from '../Common/TabBar';
  */
 const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { user, updateUserProfile } = useAuth();
     const avatarInputRef = useRef(null);
 
+    // API Base URL for resolving relative image paths
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://84.247.147.193:8080';
+
+    /**
+     * Resolve image URL - handles relative paths from server
+     */
+    const resolveUrl = (url) => {
+        if (!url) return '/logo/default-avatar.png';
+        if (url.startsWith('http') || url.startsWith('data:')) return url;
+        // Prefix with API base URL if relative
+        const cleanUrl = url.startsWith('/') ? url : `/${url}`;
+        return `${API_BASE_URL}${cleanUrl}`;
+    };
+
     // Avatar state (local + from user context)
-    // Use avatarUrl from API, fallback to avatar from localStorage, then default
     const [avatar, setAvatar] = useState(
-        user?.avatarUrl || user?.avatar || '/logo/default-avatar.png'
+        resolveUrl(user?.avatarUrl || user?.avatar)
     );
+
+    // Sync local avatar state with user context changes
+    useEffect(() => {
+        if (user) {
+            setAvatar(resolveUrl(user.avatarUrl || user.avatar));
+        }
+    }, [user]);
 
     // Events state
     const [userEvents, setUserEvents] = useState([]);
@@ -67,13 +88,13 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
      * Handle avatar upload
      * Converts image to base64 and saves to localStorage
      */
-    const handleAvatarChange = (e) => {
+    const handleAvatarChange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
 
         // Validate file type
         if (!file.type.startsWith('image/')) {
-            alert('Vui lòng chọn file ảnh');
+            alert('Vui lòng chọn file ảnh hợp lệ');
             return;
         }
 
@@ -83,16 +104,46 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
             return;
         }
 
-        // Convert to base64 and preview
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            setAvatar(reader.result);
+        try {
+            // Show preview immediately
+            const reader = new FileReader();
+            reader.onloadend = () => setAvatar(reader.result);
+            reader.readAsDataURL(file);
 
-            // Save to localStorage
-            const updatedUser = { ...user, avatar: reader.result };
-            localStorage.setItem('Joysnap_user', JSON.stringify(updatedUser));
-        };
-        reader.readAsDataURL(file);
+            setIsLoading(true);
+
+            // 1. Upload media to get ID
+            const uploadResponse = await uploadMedia([file]);
+
+            if (uploadResponse.success && uploadResponse.media?.length > 0) {
+                const mediaItem = uploadResponse.media[0];
+                const mediaId = mediaItem.id;
+                const uploadedUrl = resolveUrl(mediaItem.url);
+
+                // 2. Update user avatar via API
+                const result = await updateAvatar(mediaId);
+                const finalUrl = resolveUrl(result.avatarUrl || result.avatar || mediaItem.url);
+
+                // 3. Update AuthContext & localStorage
+                updateUserProfile({
+                    avatar: finalUrl,
+                    avatarUrl: finalUrl
+                });
+
+                // Ensure local state is updated even if effect is delayed
+                setAvatar(finalUrl);
+
+                // Alert success
+                alert('Cập nhật ảnh đại diện thành công!');
+            } else {
+                throw new Error('Upload failed');
+            }
+        } catch (error) {
+            console.error('Failed to change avatar:', error);
+            alert('Không thể cập nhật ảnh đại diện. Vui lòng thử lại!');
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     /**

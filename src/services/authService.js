@@ -1,4 +1,5 @@
 import apiClient from './apiClient';
+import { removeVietnameseAccents } from '../utils/stringUtils';
 
 /**
  * Authentication Service
@@ -60,24 +61,6 @@ export const logout = () => {
     localStorage.removeItem('Joysnap_is_guest');
 };
 
-/**
- * Get current user profile
- * @returns {Promise<Object>} User profile data
- */
-export const getCurrentUser = async () => {
-    try {
-        const response = await apiClient.get('/api/v1/users');
-
-        if (response.success && response.data) {
-            return response.data;
-        } else {
-            throw new Error('Failed to fetch user profile');
-        }
-    } catch (error) {
-        console.error('Get current user error:', error);
-        throw error;
-    }
-};
 
 /**
  * Get user info (avatar, name, email, etc.)
@@ -142,6 +125,38 @@ export const updateUser = async (userData) => {
 };
 
 /**
+ * Update user avatar
+ * @param {number} mediaId - ID of the uploaded media to set as avatar
+ * @returns {Promise<Object>} Updated avatar information
+ */
+export const updateAvatar = async (mediaId) => {
+    try {
+        const response = await apiClient.patch('/api/v1/users/avatar', null, {
+            params: { mediaId }
+        });
+
+        if (response.success && response.data) {
+            // Update localStorage with new avatar data if available
+            const currentUser = JSON.parse(localStorage.getItem('Joysnap_user') || '{}');
+            const avatarUrl = response.data.avatarUrl || response.data.avatar;
+            const updatedUser = {
+                ...currentUser,
+                avatar: avatarUrl,
+                avatarUrl: avatarUrl
+            };
+            localStorage.setItem('Joysnap_user', JSON.stringify(updatedUser));
+
+            return response.data;
+        } else {
+            throw new Error('Failed to update avatar');
+        }
+    } catch (error) {
+        console.error('Update avatar error:', error);
+        throw error;
+    }
+};
+
+/**
  * Change user password
  * @param {string} oldPassword - Current password
  * @param {string} newPassword - New password
@@ -172,8 +187,9 @@ export const changePassword = async (oldPassword, newPassword) => {
  */
 export const getUsernameSuggestion = async (fullName) => {
     try {
+        const normalizedName = removeVietnameseAccents(fullName);
         const response = await apiClient.get('/api/v1/auth/username-suggestion', {
-            params: { name: fullName }
+            params: { name: normalizedName }
         });
 
         if (response.success && response.data) {
@@ -184,9 +200,7 @@ export const getUsernameSuggestion = async (fullName) => {
     } catch (error) {
         console.error('Username suggestion error:', error);
         // Fallback to client-side generation if API fails
-        const cleanName = fullName
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
+        const cleanName = removeVietnameseAccents(fullName)
             .replace(/[^a-zA-Z0-9]/g, "")
             .toLowerCase();
         return `${cleanName}${Math.floor(Math.random() * 900) + 100}`;
@@ -298,6 +312,62 @@ export const refreshToken = async () => {
         console.error('Refresh token error:', error);
         // Clear all tokens on refresh failure
         logout();
+        throw error;
+    }
+};
+
+/**
+ * Send OTP for forgot password
+ * @param {string} email - User email
+ * @returns {Promise<Object>} Response data
+ */
+export const sendOtp = async (email) => {
+    try {
+        const response = await apiClient.post('/api/v1/auth/send-otp', null, {
+            params: { email }
+        });
+        return response;
+    } catch (error) {
+        console.error('Send OTP error:', error);
+        throw error;
+    }
+};
+
+/**
+ * Verify OTP for forgot password
+ * @param {string} email - User email
+ * @param {string} otp - OTP code
+ * @returns {Promise<Object>} Response data with verifyCode
+ */
+export const verifyOtp = async (email, otp) => {
+    try {
+        const response = await apiClient.post('/api/v1/auth/verify-otp', null, {
+            params: { email, otp }
+        });
+        return response;
+    } catch (error) {
+        console.error('Verify OTP error:', error);
+        throw error;
+    }
+};
+
+/**
+ * Change forgotten password
+ * @param {string} verifyCode - Code received from verify-otp
+ * @param {string} newPassword - New password
+ * @param {string} email - User email
+ * @returns {Promise<Object>} Response data
+ */
+export const changeForgotPassword = async (verifyCode, newPassword, email) => {
+    try {
+        const response = await apiClient.patch('/api/v1/auth/change-forgot-password', {
+            verifyCode,
+            newPassword,
+            email
+        });
+        return response;
+    } catch (error) {
+        console.error('Change forgot password error:', error);
         throw error;
     }
 };

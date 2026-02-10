@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { ChevronLeft, Eye, EyeOff, Mail, Lock, CheckCircle2, User, ArrowRight, Check } from 'lucide-react';
+import { ChevronLeft, Eye, EyeOff, Mail, Lock, CheckCircle2, User, ArrowRight, Check, AlertCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../contexts/AuthContext';
+import * as authService from '../../services/authService';
 
 
 /**
@@ -11,7 +12,14 @@ import { AuthContext } from '../../contexts/AuthContext';
  */
 const LoginScreen = () => {
     const navigate = useNavigate();
-    const { login } = useContext(AuthContext);
+    const { login, isAuthenticated, isLoading: isAuthLoading } = useContext(AuthContext);
+
+    // Redirect if already authenticated
+    useEffect(() => {
+        if (!isAuthLoading && isAuthenticated) {
+            navigate('/home', { replace: true });
+        }
+    }, [isAuthenticated, isAuthLoading, navigate]);
 
     // UI State
     const [showPassword, setShowPassword] = useState(false);
@@ -29,6 +37,7 @@ const LoginScreen = () => {
     const [newResetPassword, setNewResetPassword] = useState('');
     const [confirmResetPassword, setConfirmResetPassword] = useState('');
     const [showResetPassword, setShowResetPassword] = useState(false);
+    const [verifyCode, setVerifyCode] = useState(''); // NEW: From BE verify-otp
 
     // Debounced Error State for Reset Flow
     const [debouncedErrors, setDebouncedErrors] = useState({
@@ -69,29 +78,52 @@ const LoginScreen = () => {
     };
 
     // --- FORGOT PASSWORD LOGIC ---
-    const handleSendResetEmail = () => {
+    const handleSendResetEmail = async () => {
         if (!resetEmail.includes('@')) {
-            alert('Vui lòng nhập email hợp lệ');
+            setError('Vui lòng nhập email hợp lệ');
             return;
         }
         setIsLoading(true);
-        setTimeout(() => {
+        setError('');
+        try {
+            const response = await authService.sendOtp(resetEmail);
+            if (response.success) {
+                setResetStep(2);
+                setTimer(30);
+            } else {
+                setError(response.message || 'Không thể gửi mã OTP. Vui lòng thử lại.');
+            }
+        } catch (err) {
+            console.error('Send OTP Error:', err);
+            setError(err.message || 'Đã có lỗi xảy ra. Vui lòng thử lại.');
+        } finally {
             setIsLoading(false);
-            setResetStep(2);
-            setTimer(30);
-        }, 1000);
+        }
     };
 
-    const handleVerifyOtp = () => {
+    const handleVerifyOtp = async () => {
         const otpString = otp.join('');
         if (otpString.length !== 6) return;
 
         setIsLoading(true);
-        setTimeout(() => {
+        setError('');
+        try {
+            const response = await authService.verifyOtp(resetEmail, otpString);
+
+            // Expected response.data.data is the verifyCode string
+            if (response.success && response.data?.data) {
+                setVerifyCode(response.data.data);
+                setResetStep(3);
+                setError('');
+            } else {
+                setError(response.message || 'Mã OTP không hợp lệ hoặc đã hết hạn.');
+            }
+        } catch (err) {
+            console.error('Verify OTP Error:', err);
+            setError(err.message || 'Mã OTP không hợp lệ hoặc đã hết hạn.');
+        } finally {
             setIsLoading(false);
-            // Go to Step 3 (Reset Password)
-            setResetStep(3);
-        }, 1500);
+        }
     };
 
     // --- VALIDATION EFFECTS (Ported from ChangePasswordScreen) ---
@@ -128,7 +160,7 @@ const LoginScreen = () => {
     }, [confirmResetPassword, newResetPassword, showForgotPassword, resetStep]);
 
 
-    const handleResetPassword = () => {
+    const handleResetPassword = async () => {
         // Instant check before submit
         if (newResetPassword.length < 8) {
             setDebouncedErrors(prev => ({ ...prev, new: 'Mật khẩu phải có ít nhất 8 ký tự' }));
@@ -140,16 +172,28 @@ const LoginScreen = () => {
         }
 
         setIsLoading(true);
-        setTimeout(() => {
+        setError('');
+        try {
+            const response = await authService.changeForgotPassword(verifyCode, newResetPassword, resetEmail);
+
+            if (response.success) {
+                alert('Đổi mật khẩu thành công! Vui lòng đăng nhập lại.');
+                setShowForgotPassword(false);
+                setResetStep(1);
+                setResetEmail('');
+                setOtp(['', '', '', '', '', '']);
+                setNewResetPassword('');
+                setConfirmResetPassword('');
+                setVerifyCode('');
+            } else {
+                setError(response.message || 'Đổi mật khẩu thất bại. Vui lòng thử lại.');
+            }
+        } catch (err) {
+            console.error('Reset Password Error:', err);
+            setError(err.message || 'Đã có lỗi xảy ra. Vui lòng thử lại.');
+        } finally {
             setIsLoading(false);
-            alert('Đổi mật khẩu thành công! Vui lòng đăng nhập lại.');
-            setShowForgotPassword(false);
-            setResetStep(1);
-            setResetEmail('');
-            setOtp(['', '', '', '', '', '']);
-            setNewResetPassword('');
-            setConfirmResetPassword('');
-        }, 1500);
+        }
     };
 
     // Timer for OTP
@@ -168,6 +212,7 @@ const LoginScreen = () => {
         const newOtp = [...otp];
         newOtp[index] = element.value;
         setOtp(newOtp);
+        setError('');
 
         // Focus next input
         if (element.value && element.nextSibling) {
@@ -203,11 +248,22 @@ const LoginScreen = () => {
                             <input
                                 type="email"
                                 value={resetEmail}
-                                onChange={(e) => setResetEmail(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
+                                onChange={(e) => {
+                                    setResetEmail(e.target.value.replace(/[^\x00-\x7F]/g, ""));
+                                    setError('');
+                                }}
                                 className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 px-4 py-3 rounded-xl border border-transparent focus:border-[#ff5722] focus:bg-white outline-none transition-all font-medium"
                                 placeholder="name@example.com"
                             />
                         </div>
+                        {/* Error Message */}
+                        {error && (
+                            <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center justify-center gap-2 animate-shake">
+                                <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0" />
+                                <p className="text-sm text-red-500 font-medium text-center">{error}</p>
+                            </div>
+                        )}
+
                         <button
                             onClick={handleSendResetEmail}
                             disabled={isLoading}
@@ -247,6 +303,14 @@ const LoginScreen = () => {
                             )}
                         </div>
 
+                        {/* Error Message */}
+                        {error && (
+                            <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center justify-center gap-2 animate-shake">
+                                <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0" />
+                                <p className="text-sm text-red-500 font-medium text-center">{error}</p>
+                            </div>
+                        )}
+
                         <button
                             onClick={handleVerifyOtp}
                             disabled={isLoading || otp.join('').length < 6}
@@ -266,7 +330,10 @@ const LoginScreen = () => {
                                 <input
                                     type={showResetPassword ? "text" : "password"}
                                     value={newResetPassword}
-                                    onChange={(e) => setNewResetPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
+                                    onChange={(e) => {
+                                        setNewResetPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""));
+                                        setError('');
+                                    }}
                                     className={`w-full bg-[#1c1c1e] text-white p-4 rounded-xl border outline-none transition-all ${debouncedErrors.new
                                         ? 'border-red-500 focus:border-red-500 bg-red-500/10'
                                         : 'border-white/10 focus:border-[#ff5722]'
@@ -291,7 +358,10 @@ const LoginScreen = () => {
                             <input
                                 type={showResetPassword ? "text" : "password"}
                                 value={confirmResetPassword}
-                                onChange={(e) => setConfirmResetPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
+                                onChange={(e) => {
+                                    setConfirmResetPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""));
+                                    setError('');
+                                }}
                                 className={`w-full bg-[#1c1c1e] text-white p-4 rounded-xl border outline-none transition-all ${debouncedErrors.confirm
                                     ? 'border-red-500 focus:border-red-500 bg-red-500/10'
                                     : 'border-white/10 focus:border-[#ff5722]'
@@ -307,6 +377,14 @@ const LoginScreen = () => {
                                 </div>
                             ) : null}
                         </div>
+
+                        {/* Error Message */}
+                        {error && (
+                            <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center justify-center gap-2 animate-shake">
+                                <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0" />
+                                <p className="text-sm text-red-500 font-medium text-center">{error}</p>
+                            </div>
+                        )}
 
                         <button
                             onClick={handleResetPassword}
@@ -353,7 +431,10 @@ const LoginScreen = () => {
                                 <input
                                     type="text"
                                     value={identifier}
-                                    onChange={(e) => setIdentifier(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
+                                    onChange={(e) => {
+                                        setIdentifier(e.target.value.replace(/[^\x00-\x7F]/g, ""));
+                                        setError('');
+                                    }}
                                     className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 pl-12 pr-4 py-3 rounded-xl border border-transparent focus:border-[#ff5722] focus:bg-white outline-none transition-all font-medium"
                                     placeholder="Nhập username hoặc email"
                                 />
@@ -377,7 +458,10 @@ const LoginScreen = () => {
                                 <input
                                     type={showPassword ? "text" : "password"}
                                     value={password}
-                                    onChange={(e) => setPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
+                                    onChange={(e) => {
+                                        setPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""));
+                                        setError('');
+                                    }}
                                     className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 pl-12 pr-12 py-3 rounded-xl border border-transparent focus:border-[#ff5722] focus:bg-white outline-none transition-all font-medium"
                                     placeholder="Nhập mật khẩu"
                                 />
@@ -405,8 +489,9 @@ const LoginScreen = () => {
 
                     {/* Error Message */}
                     {error && (
-                        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-xl">
-                            <p className="text-sm text-red-500 font-medium text-center">{error}</p>
+                        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center justify-center gap-2 animate-shake">
+                            <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0" />
+                            <p className="text-sm text-red-500 font-medium">{error}</p>
                         </div>
                     )}
 

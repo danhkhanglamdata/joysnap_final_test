@@ -83,14 +83,28 @@ const WheelColumn = ({ items, selected, onSelect, label, loop = false }) => {
 
 const EditProfileScreen = () => {
     const navigate = useNavigate();
-    const { user, updateUserProfile } = useAuth(); // Get updateUserProfile from context
+    const { user, updateUserProfile } = useAuth();
+
+    // API Base URL for resolving relative image paths
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://84.247.147.193:8080';
+
+    /**
+     * Resolve image URL - handles relative paths from server
+     */
+    const resolveUrl = (url) => {
+        if (!url) return DEFAULT_AVATAR;
+        if (url.startsWith('http') || url.startsWith('data:')) return url;
+        // Prefix with API base URL if relative
+        const cleanUrl = url.startsWith('/') ? url : `/${url}`;
+        return `${API_BASE_URL}${cleanUrl}`;
+    };
 
     // Form State
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [avatar, setAvatar] = useState('');
+    const [avatar, setAvatar] = useState(resolveUrl(user?.avatarUrl || user?.avatar));
 
     // Date Picker State
     const [day, setDay] = useState('01');
@@ -115,7 +129,7 @@ const EditProfileScreen = () => {
             setLastName(savedUser.lastName || 'Khang');
             setUsername(savedUser.username || 'khanghehe');
             setPassword(savedUser.password || 'password123');
-            setAvatar(savedUser.avatar || DEFAULT_AVATAR);
+            setAvatar(resolveUrl(savedUser.avatarUrl || savedUser.avatar));
 
             // Parse DOB
             if (savedUser.dob) {
@@ -162,16 +176,17 @@ const EditProfileScreen = () => {
             setIsLoading(true);
             const uploadResult = await uploadMedia([file]);
 
-            if (uploadResult.success && uploadResult.data.length > 0) {
-                const mediaId = uploadResult.data[0].id;
+            if (uploadResult.success && uploadResult.media.length > 0) {
+                const mediaItem = uploadResult.media[0];
+                const mediaId = mediaItem.id;
 
                 // Update avatar via API
                 const result = await updateAvatar(mediaId);
-                const avatarUrl = result.avatarUrl || result.avatar;
+                const finalUrl = resolveUrl(result.avatarUrl || result.avatar || mediaItem.url);
 
                 // Update context
-                updateUserProfile({ avatarUrl, avatar: avatarUrl });
-                setAvatar(avatarUrl);
+                updateUserProfile({ avatarUrl: finalUrl, avatar: finalUrl });
+                setAvatar(finalUrl);
 
                 alert('Đã cập nhật ảnh đại diện thành công!');
             }

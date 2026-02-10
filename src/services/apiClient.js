@@ -36,6 +36,22 @@ apiClient.interceptors.request.use(
     }
 );
 
+// Variables for token refresh logic
+let isRefreshing = false;
+let failedQueue = [];
+
+const processQueue = (error, token = null) => {
+    failedQueue.forEach((prom) => {
+        if (error) {
+            prom.reject(error);
+        } else {
+            prom.resolve(token);
+        }
+    });
+
+    failedQueue = [];
+};
+
 /**
  * Response Interceptor
  * Handles common error cases and token refresh
@@ -50,29 +66,82 @@ apiClient.interceptors.response.use(
 
         // Handle 401 Unauthorized
         if (error.response?.status === 401 && !originalRequest._retry) {
-            originalRequest._retry = true;
+            // Skip refresh for login requests - let the component handle wrong credentials
+            if (originalRequest.url?.includes('/auth/login')) {
+                return Promise.reject({
+                    message: 'Thông tin đăng nhập không đúng, vui lòng thử lại!',
+                    code: error.response?.data?.code || 'UNAUTHORIZED',
+                    status: 401
+                });
+            }
 
-            try {
-                // TODO: Implement token refresh logic
-                // const refreshToken = localStorage.getItem('Joysnap_refresh_token');
-                // const response = await axios.post(`${apiClient.defaults.baseURL}/api/v1/auth/refresh`, {
-                //     refreshToken
-                // });
-                // localStorage.setItem('Joysnap_access_token', response.data.data.accessToken);
-                // return apiClient(originalRequest);
-
-                // For now, just clear tokens and redirect to login
+            // Also skip for refresh-token requests to avoid infinite loops
+            if (originalRequest.url?.includes('/auth/refresh-token')) {
                 localStorage.removeItem('Joysnap_access_token');
                 localStorage.removeItem('Joysnap_refresh_token');
                 localStorage.removeItem('Joysnap_user');
                 window.location.href = '/login';
+                return Promise.reject(error);
+            }
+
+            if (isRefreshing) {
+                return new Promise((resolve, reject) => {
+                    failedQueue.push({ resolve, reject });
+                })
+                    .then((token) => {
+                        originalRequest.headers.Authorization = `Bearer ${token}`;
+                        return apiClient(originalRequest);
+                    })
+                    .catch((err) => {
+                        return Promise.reject(err);
+                    });
+            }
+
+            originalRequest._retry = true;
+            isRefreshing = true;
+
+            const refreshToken = localStorage.getItem('Joysnap_refresh_token');
+
+            if (!refreshToken) {
+                isRefreshing = false;
+                localStorage.removeItem('Joysnap_access_token');
+                localStorage.removeItem('Joysnap_user');
+                window.location.href = '/login';
+                return Promise.reject(error);
+            }
+
+            try {
+                // Call refresh token API
+                // Note: using basic axois instance here to avoid interceptor loop if needed, 
+                // but since we checked url above it's safe to use apiClient if we want.
+                // However, the screenshot shows POST /api/v1/auth/refresh-token
+                const response = await axios.post(`${apiClient.defaults.baseURL}/api/v1/auth/refresh-token`, {
+                    refreshToken: refreshToken
+                });
+
+                if (response.data?.success && response.data?.data) {
+                    const { accessToken, refreshToken: newRefreshToken } = response.data.data;
+
+                    localStorage.setItem('Joysnap_access_token', accessToken);
+                    if (newRefreshToken) {
+                        localStorage.setItem('Joysnap_refresh_token', newRefreshToken);
+                    }
+
+                    processQueue(null, accessToken);
+                    originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+                    return apiClient(originalRequest);
+                } else {
+                    throw new Error('Refresh token invalid');
+                }
             } catch (refreshError) {
-                // Refresh failed, logout user
+                processQueue(refreshError, null);
                 localStorage.removeItem('Joysnap_access_token');
                 localStorage.removeItem('Joysnap_refresh_token');
                 localStorage.removeItem('Joysnap_user');
                 window.location.href = '/login';
                 return Promise.reject(refreshError);
+            } finally {
+                isRefreshing = false;
             }
         }
 
