@@ -239,7 +239,7 @@ const GuestSharePage = () => {
                             onClick={() => setVisibility('host-only')}
                             className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${visibility === 'host-only' ? 'bg-white shadow text-gray-900' : 'text-gray-600'}`}
                         >
-                            Chỉ Host thấy
+                            Chỉ chủ sự kiện thấy
                         </button>
                     </div>
                 </div>

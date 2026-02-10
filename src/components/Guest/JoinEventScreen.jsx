@@ -85,7 +85,7 @@ const JoinEventScreen = ({ eventId, eventName, onJoinSuccess, onBack }) => {
                             }}
                             onKeyDown={handleKeyPress}
                             placeholder="NHẬP MÃ TRUY CẬP"
-                            className="w-full px-4 py-3 text-center text-lg font-mono font-bold tracking-widest border border-gray-600 bg-gray-900 rounded-xl text-white focus:border-[#ff5722] focus:ring-2 focus:ring-orange-500/20 outline-none uppercase placeholder:text-gray-400 placeholder:text-base placeholder:tracking-normal placeholder:font-sans transition-all"
+                            className="w-full px-4 py-3 text-center text-lg font-mono font-bold tracking-widest border border-gray-600 bg-gray-900 rounded-xl text-white focus:border-[#ff5722] focus:ring-2 focus:ring-orange-500/20 outline-none placeholder:text-gray-400 placeholder:text-base placeholder:tracking-normal placeholder:font-sans transition-all"
                             disabled={isLoading}
                         />
                         {error && (
