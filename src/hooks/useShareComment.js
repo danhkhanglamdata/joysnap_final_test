@@ -195,7 +195,7 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
                 // Navigate to Thanks Reveal first
                 navigate('/event/thanks/reveal', {
                     state: {
-                        cardData: mockThanksCard,
+                        eventId: eventData?.eventId || eventData?.id,
                         eventData: eventData,
                         nextPath: '/event/comments',
                         nextState: { newComment: commentData, event: eventData }

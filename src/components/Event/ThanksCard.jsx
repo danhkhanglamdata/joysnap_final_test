@@ -8,8 +8,7 @@ import { getThanksCardBackgrounds } from '../../services/eventService';
  * ThanksCard - Màn hình tạo thiệp cảm ơn
  * UPDATED: Compact layout, responsive, với TabBar
  * UPDATED: Hide TabBar when keyboard opens, keep submit button visible
- * UPDATED: Fetch background templates from API
- * UPDATED: Receive event ID from navigation state
+ * UPDATED v3: Dynamic height card, Template selector, Sample data for testing
  */
 
 const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onScanClick }) => {
@@ -24,34 +23,35 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
     const [isInputFocused, setIsInputFocused] = useState(false);
     const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
 
-    const MAX_CHARS = 150;
+    const MAX_CHARS = 200;
     const imageInputRef = useRef(null);
-
-    // Log event ID for debugging
-    useEffect(() => {
-        console.log('ThanksCard received event ID:', eventId);
-    }, [eventId]);
 
     // Fetch background templates on mount
     useEffect(() => {
         const fetchBackgrounds = async () => {
             try {
                 const response = await getThanksCardBackgrounds();
-                // Transform API data to template format
-                const transformedTemplates = response.backgrounds.map((bg) => ({
+                // Merge API data with hardcoded TEMPLATES
+                const apiTemplates = response.backgrounds.map((bg) => ({
                     id: bg.id.toString(),
                     name: bg.originalName.replace(/thankscard_|\.(png|jpg|jpeg)$/gi, '').replace(/_/g, ' '),
                     back: bg.url,
-                    front: bg.url // Using same image for both sides
+                    front: bg.url,
+                    layout: 'dynamic' // Default to dynamic for API templates
                 }));
-                setTemplates(transformedTemplates);
-                if (transformedTemplates.length > 0) {
-                    setSelectedTemplate(transformedTemplates[0]);
+
+                const allTemplates = [...apiTemplates];
+                setTemplates(allTemplates);
+
+                if (allTemplates.length > 0) {
+                    setSelectedTemplate(allTemplates[0]);
                 }
             } catch (error) {
                 console.error('Failed to fetch backgrounds:', error);
-                // Fallback to empty array
-                setTemplates([]);
+                setTemplates(TEMPLATES);
+                if (TEMPLATES.length > 0) {
+                    setSelectedTemplate(TEMPLATES[0]);
+                }
             } finally {
                 setIsLoadingTemplates(false);
             }
@@ -64,7 +64,6 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
         const file = event.target.files[0];
         if (!file) return;
 
-        // Kiểm tra nếu đã có ảnh rồi thì không cho chọn thêm
         if (selectedImage) {
             setError('Chỉ được chọn 1 ảnh duy nhất!');
             setTimeout(() => setError(''), 2000);
@@ -107,7 +106,10 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
             // Step 1: Upload image if user selected one
             if (selectedImage && selectedImage.file) {
                 const uploadResult = await uploadMedia([selectedImage.file]);
-                mediaId = uploadResult.media[0].id;
+                // Verify background response structure (media property vs data property fix from previous user request)
+                if (uploadResult.success && uploadResult.media?.length > 0) {
+                    mediaId = uploadResult.media[0].id;
+                }
             }
 
             // Step 2: Create thanks card
@@ -115,14 +117,12 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
                 mediaId: mediaId,
                 content: message,
                 eventId: eventId,
-                backgroundMediaId: parseInt(selectedTemplate.id)
+                backgroundMediaId: isNaN(parseInt(selectedTemplate.id)) ? null : parseInt(selectedTemplate.id)
             };
 
             const result = await createThanksCard(thanksCardData);
 
             if (result.success) {
-                console.log('Thanks card created successfully:', result.thanksCard);
-
                 // Close keyboard
                 document.activeElement?.blur();
                 setIsInputFocused(false);
@@ -148,6 +148,14 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
 
     const canSubmit = message.trim().length > 0;
 
+    // Determine layout mode
+    const isDynamic = selectedTemplate?.layout === 'dynamic';
+
+    // Dynamic height behavior
+    const cardStyle = isDynamic
+        ? { minHeight: selectedImage ? 'auto' : '320px' }
+        : { aspectRatio: '10/16' };
+
     return (
         <div className="min-h-screen bg-white flex flex-col">
             {/* HEADER */}
@@ -162,7 +170,7 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
                     >
                         <ChevronLeft className="w-6 h-6 text-gray-900" />
                     </button>
-                    <h1 className="text-base font-bold text-gray-900">Thiệp Cảm Ơn</h1>
+                    <h1 className="text-base font-bold text-gray-900">Lời Cảm Ơn</h1>
                     <button
                         onClick={onSkip}
                         className="text-gray-600 text-sm font-medium hover:text-gray-900 transition-colors"
@@ -172,126 +180,154 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
                 </div>
             </div>
 
-            {/* CONTENT - Compact, centered */}
-            <div className={`flex-1 px-4 py-2 overflow-y-auto flex flex-col items-center ${isInputFocused ? 'pb-4' : 'pb-36'}`}>
+            {/* CONTENT */}
+            <div className={`flex-1 px-4 py-6 overflow-y-auto flex flex-col items-center ${isInputFocused ? 'pb-4' : 'pb-36'}`}>
                 <div className="w-full max-w-sm flex flex-col items-center">
 
-                    {/* CARD - Tăng lên 220px để rõ hơn */}
+                    {/* MAIN CARD PREVIEW */}
                     {selectedTemplate ? (
                         <div
-                            className="relative w-full max-w-[220px] rounded-xl overflow-hidden shadow-xl mb-2"
-                            style={{ aspectRatio: '10/16' }}
+                            className={`relative w-[90%] sm:w-[340px] rounded-3xl shadow-2xl mb-2 transition-all duration-300`}
+                            style={cardStyle}
                         >
+                            {/* Background Frame */}
                             <img
                                 src={selectedTemplate.back}
                                 alt="Card Template"
-                                className="absolute inset-0 w-full h-full object-cover"
+                                className="absolute inset-0 w-full h-full pointer-events-none rounded-3xl"
+                                style={{
+                                    objectFit: 'stretch',
+                                    zIndex: 10
+                                }}
                             />
 
-                            <div className="absolute inset-0 flex flex-col items-center justify-start p-3 pt-5">
-                                {/* Vùng ảnh - Luôn giữ nguyên chiều cao để text ở vị trí cố định */}
-                                <div className="w-[80%] flex items-center justify-center" style={{ height: '28%', marginTop: '2px', marginBottom: '8px' }}>
-                                    {selectedImage ? (
-                                        <div className="relative w-full h-full rounded-lg overflow-hidden shadow-md bg-white">
-                                            <img
-                                                src={selectedImage.preview}
-                                                alt="Selected"
-                                                className="w-full h-full object-cover"
-                                            />
-                                            <button
-                                                onClick={handleRemoveImage}
-                                                className="absolute top-1 right-1 w-5 h-5 bg-black/60 rounded-full flex items-center justify-center hover:bg-black/80 transition-all"
-                                            >
-                                                <X className="w-3 h-3 text-white" strokeWidth={2.5} />
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <button
-                                            onClick={() => imageInputRef.current?.click()}
-                                            className="w-full h-full rounded-lg border-2 border-dashed border-gray-200 bg-white/60 flex flex-col items-center justify-center gap-0.5 hover:bg-white/80 transition-all"
-                                        >
-                                            <ImagePlus className="w-4 h-4 text-gray-400" strokeWidth={1.5} />
-                                            <span className="text-[8px] text-gray-400">Thêm ảnh</span>
-                                        </button>
-                                    )}
-                                </div>
+                            {/* Content Container */}
+                            <div className={`${isDynamic ? 'relative w-full h-full' : 'absolute inset-0'} z-20 flex flex-col p-6 sm:p-8`}>
 
-                                {/* Lời nhắn - Vị trí cố định */}
-                                <div className="w-[80%] flex flex-col flex-1">
-                                    <textarea
-                                        value={message}
-                                        onChange={(e) => {
-                                            const text = e.target.value;
-                                            if (text.length <= MAX_CHARS) {
-                                                setMessage(text);
-                                                if (text.trim()) setError('');
-                                                e.target.style.height = 'auto';
-                                                e.target.style.height = e.target.scrollHeight + 'px';
-                                            }
-                                        }}
-                                        onFocus={() => setIsInputFocused(true)}
-                                        onBlur={(e) => {
-                                            setIsInputFocused(false);
-                                            e.target.style.height = e.target.scrollHeight + 'px';
-                                        }}
-                                        placeholder="Hãy gửi lời cảm ơn..."
-                                        maxLength={MAX_CHARS}
-                                        rows={1}
-                                        className={`w-full bg-transparent border ${error ? 'border-red-400' : 'border-gray-400'} rounded-lg px-2 py-1.5 text-gray-900 placeholder-gray-400 text-[12px] resize-none focus:outline-none focus:ring-2 ${error ? 'focus:ring-red-200' : 'focus:ring-orange-200/50'} transition-all overflow-hidden`}
-                                        style={{ minHeight: '28px' }}
-                                    />
-                                    <div className="flex justify-between items-center mt-0.5">
-                                        {error ? (
-                                            <span className="text-red-500 text-[8px] font-medium">{error}</span>
-                                        ) : (
-                                            <span></span>
+                                {isDynamic ? (
+                                    // === DYNAMIC LAYOUT ===
+                                    <div className={`w-full h-full flex flex-col items-center justify-start bg-white/95 rounded-2xl overflow-hidden px-4 py-4 shadow-sm`}>
+                                        {/* IMAGE SECTION */}
+                                        {selectedImage && (
+                                            <div className="w-full min-h-[128px] h-auto mb-4 rounded-xl overflow-hidden shadow-sm relative group bg-gray-50 border border-gray-100 flex items-center justify-center">
+                                                <img
+                                                    src={selectedImage.preview}
+                                                    alt="Selected"
+                                                    className="max-w-full h-auto object-contain"
+                                                />
+                                                <button
+                                                    onClick={handleRemoveImage}
+                                                    className="absolute top-2 right-2 w-6 h-6 bg-black/60 rounded-full flex items-center justify-center hover:bg-black/80 transition-all opacity-0 group-hover:opacity-100"
+                                                >
+                                                    <X className="w-3.5 h-3.5 text-white" />
+                                                </button>
+                                            </div>
                                         )}
-                                        <span className={`text-[8px] ${message.length >= MAX_CHARS ? 'text-red-500' : 'text-gray-400'}`}>
-                                            {message.length}/{MAX_CHARS}
-                                        </span>
+
+                                        {/* IMAGE PLACEHOLDER */}
+                                        {!selectedImage && (
+                                            <div className="absolute top-8 right-8 z-30">
+                                                <button
+                                                    onClick={() => imageInputRef.current?.click()}
+                                                    className="p-2 bg-white/80 backdrop-blur-md rounded-full hover:bg-white transition-colors shadow-md border border-gray-100"
+                                                    title="Thêm ảnh"
+                                                >
+                                                    <ImagePlus className="w-4 h-4 text-orange-500" />
+                                                </button>
+                                            </div>
+                                        )}
+
+                                        {/* MESSAGE SECTION */}
+                                        <div className={`w-full flex-1 flex flex-col min-h-[200px]`}>
+                                            <textarea
+                                                value={message}
+                                                onChange={(e) => {
+                                                    const text = e.target.value;
+                                                    if (text.length <= MAX_CHARS) setMessage(text);
+                                                    if (e.target.scrollHeight > e.target.clientHeight) {
+                                                        e.target.style.height = 'auto';
+                                                        e.target.style.height = e.target.scrollHeight + 'px';
+                                                    }
+                                                }}
+                                                onFocus={() => setIsInputFocused(true)}
+                                                onBlur={() => setIsInputFocused(false)}
+                                                placeholder="Viết lời chúc..."
+                                                className={`w-full h-full bg-transparent text-center font-sans text-gray-900 placeholder-gray-400 resize-none focus:outline-none overflow-hidden
+                                                    ${selectedImage ? 'text-sm' : 'text-lg leading-relaxed'}
+                                                `}
+                                            />
+                                        </div>
+                                        <div className="w-full text-right mt-1 shrink-0">
+                                            <span className={`text-[10px] ${message.length >= MAX_CHARS ? 'text-red-500' : 'text-gray-400'}`}>
+                                                {message.length}/{MAX_CHARS}
+                                            </span>
+                                        </div>
                                     </div>
-                                </div>
+                                ) : (
+                                    // === STATIC LAYOUT ===
+                                    <div className="absolute inset-0 flex flex-col items-center justify-start p-3 pt-5">
+                                        <div className="w-[80%] flex items-center justify-center h-[28%] mt-1 mb-2">
+                                            {selectedImage ? (
+                                                <div className="relative w-full h-full rounded-lg overflow-hidden">
+                                                    <img src={selectedImage.preview} className="w-full h-full object-cover" />
+                                                    <button onClick={handleRemoveImage} className="absolute top-1 right-1 w-5 h-5 bg-black/60 rounded-full flex items-center justify-center"><X className="w-3 h-3 text-white" /></button>
+                                                </div>
+                                            ) : (
+                                                <button onClick={() => imageInputRef.current?.click()} className="w-full h-full rounded-lg border-2 border-dashed border-gray-200 bg-white/60 flex flex-col items-center justify-center">
+                                                    <ImagePlus className="w-4 h-4 text-gray-400" />
+                                                    <span className="text-[8px] text-gray-400">Thêm ảnh</span>
+                                                </button>
+                                            )}
+                                        </div>
+                                        <div className="w-[80%] flex flex-col flex-1">
+                                            <textarea
+                                                value={message}
+                                                onChange={(e) => {
+                                                    const text = e.target.value;
+                                                    if (text.length <= MAX_CHARS) setMessage(text);
+                                                }}
+                                                onFocus={() => setIsInputFocused(true)}
+                                                onBlur={() => setIsInputFocused(false)}
+                                                placeholder="Lời cảm ơn..."
+                                                className="w-full bg-transparent border border-gray-400 rounded-lg px-2 py-1.5 text-[12px] resize-none focus:outline-none"
+                                                style={{ minHeight: '30px' }}
+                                            />
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     ) : (
-                        <div
-                            className="relative w-full max-w-[220px] rounded-xl overflow-hidden shadow-xl mb-2 bg-gray-100 flex items-center justify-center"
-                            style={{ aspectRatio: '10/16' }}
-                        >
-                            <Loader2 className="w-8 h-8 text-[#ff5722] animate-spin" />
+                        <div className={`relative w-[90%] sm:w-[340px] rounded-3xl shadow-xl mb-2 bg-gray-100 flex items-center justify-center`} style={{ minHeight: '320px' }}>
+                            <Loader2 className="w-10 h-10 text-orange-500 animate-spin" />
                         </div>
                     )}
 
-                    {/* TEMPLATE SELECTOR - Ẩn khi keyboard mở */}
+                    {/* TEMPLATE SELECTOR */}
                     {!isInputFocused && (
-                        <div className="w-full mb-2">
-                            <p className="text-[10px] font-medium text-gray-600 mb-1.5 text-center">Chọn mẫu thiệp</p>
-                            {isLoadingTemplates ? (
-                                <div className="flex justify-center py-4">
-                                    <Loader2 className="w-5 h-5 text-[#ff5722] animate-spin" />
-                                </div>
-                            ) : templates.length > 0 ? (
-                                <div className="flex gap-1.5 overflow-x-auto pb-1 justify-center">
-                                    {templates.map((template) => (
+                        <div className="w-full mb-4">
+                            <div className="flex gap-3 overflow-x-auto pb-2 justify-center px-4">
+                                {isLoadingTemplates ? (
+                                    <Loader2 className="w-6 h-6 text-orange-500 animate-spin" />
+                                ) : (
+                                    templates.map((template) => (
                                         <button
                                             key={template.id}
                                             onClick={() => setSelectedTemplate(template)}
-                                            className={`flex-shrink-0 w-9 h-[54px] rounded-md overflow-hidden border-2 transition-all ${selectedTemplate?.id === template.id
-                                                ? 'border-[#ff5722] shadow-md scale-105'
-                                                : 'border-gray-200 hover:border-gray-400'
+                                            className={`flex-shrink-0 w-9 h-14 rounded-lg overflow-hidden border-2 transition-all relative ${selectedTemplate?.id === template.id
+                                                ? 'border-[#ff5722] shadow-lg ring-2 ring-orange-100 scale-105'
+                                                : 'border-gray-200 hover:border-gray-300 opacity-80 hover:opacity-100'
                                                 }`}
                                         >
                                             <img
                                                 src={template.back}
                                                 alt={template.name}
-                                                className="w-full h-full object-cover"
+                                                className="absolute top-0 left-0 w-[300%] h-[300%] max-w-none object-cover object-left-top"
                                             />
                                         </button>
-                                    ))}
-                                </div>
-                            ) : (
-                                <p className="text-center text-gray-400 text-xs">Không có mẫu thiệp</p>
-                            )}
+                                    ))
+                                )}
+                            </div>
                         </div>
                     )}
 
@@ -303,32 +339,24 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
                         className="hidden"
                     />
 
-                    {/* Text thông báo - Ẩn khi keyboard mở */}
-                    {!isInputFocused && (
-                        <p className="text-center text-[#ff5722] text-[10px] font-medium mb-3">
-                            Lời cảm ơn sẽ được gửi đến người chia sẻ!
-                        </p>
+                    {error && (
+                        <p className="text-red-500 text-xs mb-3 font-medium">{error}</p>
                     )}
 
-                    {/* BUTTON - Nhảy lên vị trí template khi keyboard mở */}
                     <button
-                        onMouseDown={(e) => {
-                            // Prevent blur event on textarea when clicking button
-                            e.preventDefault();
-                        }}
+                        onMouseDown={(e) => e.preventDefault()}
                         onClick={handleSubmit}
                         disabled={!canSubmit}
-                        className={`w-full py-3 font-bold text-base rounded-full shadow-lg transition-all ${canSubmit
-                            ? 'bg-[#ff5722] hover:bg-[#f4511e] active:bg-[#e64a19] text-white shadow-orange-500/30 active:scale-98'
+                        className={`w-full py-4 font-bold text-lg rounded-full shadow-xl transition-all ${canSubmit
+                            ? 'bg-gradient-to-r from-[#ff5722] to-[#ff8a65] hover:to-[#ff5722] text-white shadow-orange-500/30 transform hover:-translate-y-1 active:translate-y-0'
                             : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                             }`}
                     >
-                        Hoàn Thành
+                        Gửi Thiệp Cảm Ơn
                     </button>
                 </div>
             </div>
 
-            {/* TAB BAR - Hide when input is focused */}
             {!isInputFocused && (
                 <TabBar
                     onHomeClick={onHomeClick}

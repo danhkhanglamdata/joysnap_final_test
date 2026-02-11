@@ -342,5 +342,27 @@ export const getMyEvents = async (pageNum = 0, pageSize = 50) => {
     }
 };
 
+/**
+ * Get thanks card by event ID
+ * @param {string} eventId - Event ID
+ * @returns {Promise<Object>} Thanks card data
+ */
+export const getThanksCardByEventId = async (eventId) => {
+    try {
+        const response = await apiClient.get('/api/v1/thanks-card/event', {
+            params: { eventId }
+        });
+
+        if (response.success && response.data) {
+            return response.data;
+        } else {
+            throw new Error('Failed to fetch thanks card');
+        }
+    } catch (error) {
+        console.error('Get thanks card by event ID error:', error);
+        throw error;
+    }
+};
+
 
 

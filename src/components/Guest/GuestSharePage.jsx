@@ -167,7 +167,7 @@ const GuestSharePage = () => {
 
                 navigate('/event/thanks/reveal', {
                     state: {
-                        cardData: mockThanksCard,
+                        eventId: event.eventId || event.id,
                         eventData: event,
                         nextPath: '/event/comments',
                         nextState: { newComment, event, fromGuest: true }

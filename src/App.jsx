@@ -345,9 +345,15 @@ function AppContent() {
                     <ScanQRScreen
                       onBack={() => navigate(-1)}
                       onScanSuccess={(qrData) => {
-                        // TODO: Backend integration - Parse QR and navigate to event
                         console.log('QR scanned:', qrData);
-                        navigate('/home');
+
+                        // Parse eventId from URL or raw string
+                        // Pattern matches both: http://domain.com/join/eventId and /join/eventId
+                        const joinMatch = qrData.match(/\/join\/([a-zA-Z0-9-]+)/);
+                        const eventId = joinMatch ? joinMatch[1] : qrData;
+
+                        // Navigate to standardized join flow
+                        navigate(`/join/${eventId}`);
                       }}
                       onHomeClick={() => navigate('/home')}
                       onCreateEvent={() => navigate('/event/create')}
