@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, ImagePlus, X, Loader2 } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import TabBar from '../Common/TabBar';
 import { getThanksCardBackgrounds, uploadMedia, createThanksCard } from '../../services/eventService';
 
@@ -12,8 +12,9 @@ import { getThanksCardBackgrounds, uploadMedia, createThanksCard } from '../../s
  */
 
 const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onScanClick }) => {
+    const params = useParams();
+    const eventId = params.eventId;
     const location = useLocation();
-    const eventId = location.state?.eventId;
 
     const [selectedImage, setSelectedImage] = useState(null);
     const [message, setMessage] = useState('');

@@ -414,7 +414,7 @@ const EventDetailPage = ({ onBack, onCreateEvent, onHomeClick, onScanClick }) =>
                 <div className="mt-6 sm:mt-8">
                     <button
                         className="w-full flex items-center gap-3 bg-gray-100 hover:bg-gray-200 rounded-xl sm:rounded-2xl px-4 py-3 transition-colors"
-                        onClick={() => navigate('/event/share-comment', { state: { eventData, isHost: eventData.owner } })}
+                        onClick={() => navigate(`/event/${eventData.eventId || eventData.id}/share-emotion`, { state: { eventData, isHost: eventData.owner } })}
                     >
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
                             <img src={user?.avatarUrl || user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />

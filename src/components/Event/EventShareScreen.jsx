@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, Copy, Download, Check, HelpCircle, X, Loader2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import TabBar from '../Common/TabBar';
 import { getEventDetails } from '../../services/eventService';
 import { EVENT_TYPE_LABELS } from '../../services/eventService';
@@ -17,8 +17,9 @@ import { EVENT_TYPE_LABELS } from '../../services/eventService';
  */
 
 const EventShareScreen = ({ onBack, onComplete, onHomeClick, onCreateEvent, onScanClick }) => {
+    const params = useParams();
+    const eventId = params.eventId;
     const location = useLocation();
-    const eventId = location.state?.eventId;
 
     const [eventData, setEventData] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -307,7 +308,7 @@ const EventShareScreen = ({ onBack, onComplete, onHomeClick, onCreateEvent, onSc
 
                     {/* Complete Button */}
                     <button
-                        onClick={onComplete}
+                        onClick={() => onComplete && onComplete(eventId)}
                         className="w-full py-3 bg-[#ff5722] hover:bg-[#f4511e] active:bg-[#e64a19] text-white font-bold text-base rounded-full shadow-lg shadow-orange-500/30 transition-all active:scale-98"
                     >
                         Hoàn Tất

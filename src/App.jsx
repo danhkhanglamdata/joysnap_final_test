@@ -181,10 +181,8 @@ function AppContent() {
                 element={
                   <HomeScreen
                     onEventClick={(event) => {
-                      // Navigate to event detail with event ID
-                      navigate(`/event/${event.id}`, {
-                        state: { eventId: event.id }
-                      });
+                      const eventId = event.eventId || event.id;
+                      navigate(`/event/${eventId}/completed`);
                     }}
                     onCreateEvent={() => navigate('/event/create')}
                     onScanClick={() => navigate('/scan')}
@@ -224,8 +222,8 @@ function AppContent() {
                       onBack={() => navigate(-1)}
                       onHomeClick={() => navigate('/home')}
                       onEventCreated={(data) => {
-                        // After creating event, go to thanks card with event ID
-                        navigate('/event/thanks', { state: { eventId: data.eventId } });
+                        // After creating event, go to thanks card with event ID in URL
+                        navigate(`/event/${data.eventId}/thanks`);
                       }}
                       onScanClick={() => navigate('/scan')}
                     />
@@ -238,21 +236,21 @@ function AppContent() {
                   Path: /event/thanks
                 */}
               <Route
-                path="/event/thanks"
+                path="/event/:eventId/thanks"
                 element={
                   <AnimatedPage>
                     <ThanksCard
                       onSubmit={(cardData) => {
                         // After creating thanks card, go to share screen with event ID
-                        navigate('/event/share', {
-                          state: { eventId: location.state?.eventId }
-                        });
+                        const { eventId } = cardData?.thanksCard || {};
+                        const targetId = eventId || window.location.pathname.split('/')[2];
+                        navigate(`/event/${targetId}/share`);
                       }}
                       onSkip={() => {
-                        // Skip thanks card, go to share screen with event ID
-                        navigate('/event/share', {
-                          state: { eventId: location.state?.eventId }
-                        });
+                        // Get eventId from URL if skip
+                        const urlParts = window.location.pathname.split('/');
+                        const eventId = urlParts[urlParts.length - 2];
+                        navigate(`/event/${eventId}/share`);
                       }}
                       onBack={() => navigate(-1)}
                       onHomeClick={() => navigate('/home')}
@@ -269,10 +267,9 @@ function AppContent() {
                   Reusable for both Host (if needed) and Guest
                 */}
               <Route
-                path="/event/thanks/reveal"
+                path="/event/:eventId/thanks/reveal"
                 element={
                   <ThanksCardReveal
-                    cardData={location.state?.cardData}
                     onClose={() => {
                       // Dynamic Navigation
                       const nextPath = location.state?.nextPath;
@@ -281,9 +278,10 @@ function AppContent() {
                       if (nextPath) {
                         navigate(nextPath, { state: nextState, replace: true });
                       } else {
-                        // Default fallback (e.g. for Host preview)
-                        navigate('/event/share', {
-                          state: { eventData: location.state?.eventData },
+                        // Default fallback (e.g. for Host preview) - Extract eventId from URL
+                        const urlParts = window.location.pathname.split('/');
+                        const eventId = urlParts[urlParts.length - 3];
+                        navigate(`/event/${eventId}/share`, {
                           replace: true
                         });
                       }
@@ -297,15 +295,12 @@ function AppContent() {
                   Path: /event/share
                 */}
               <Route
-                path="/event/share"
+                path="/event/:eventId/share"
                 element={
                   <AnimatedPage variant="bottom">
                     <EventShareScreen
-                      eventData={location.state?.eventData}
                       onBack={() => navigate(-1)}
-                      onComplete={() => navigate('/event/completed', {
-                        state: { eventData: location.state?.eventData }
-                      })}
+                      onComplete={(eventId) => navigate(`/event/${eventId}/completed`)}
                       onHomeClick={() => navigate('/home')}
                       onCreateEvent={() => navigate('/event/create')}
                       onScanClick={() => navigate('/scan')}
@@ -319,14 +314,11 @@ function AppContent() {
                   Path: /event/completed
                 */}
               <Route
-                path="/event/completed"
+                path="/event/:eventId/completed"
                 element={
                   <EventDetailCompleted
-                    event={location.state?.eventData}
                     onBack={() => navigate(-1)}
-                    onShowQR={() => navigate('/event/share', {
-                      state: { eventData: location.state?.eventData }
-                    })}
+                    onShowQR={(eventId) => navigate(`/event/${eventId}/share`)}
                     onHomeClick={() => navigate('/home')}
                     onCreateEvent={() => navigate('/event/create')}
                     onScanClick={() => navigate('/scan')}
@@ -395,7 +387,7 @@ function AppContent() {
                   For guests to share emotions/comments about event
                 */}
               <Route
-                path="/event/share-comment"
+                path="/event/:eventId/share-emotion"
                 element={
                   <AnimatedPage variant="bottom">
                     <ShareCommentPage
@@ -484,7 +476,7 @@ function AppContent() {
                   Can open specific comment detail if commentId provided
                 */}
               <Route
-                path="/event/comments"
+                path="/event/:eventId/comments"
                 element={
                   <AnimatedPage variant="bottom">
                     <EventComments
@@ -555,7 +547,7 @@ function AppContent() {
                   )
                 }
               />
-              <Route path="/guest/share-comment" element={<GuestSharePage />} />
+              <Route path="/event/:eventId/share-comment" element={<GuestSharePage />} />
             </Routes>
           </AnimatePresence>
         </React.Suspense>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Image as ImageIcon, FileVideo, QrCode } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from '../Common/TabBar';
@@ -28,8 +28,9 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    // Get eventId from navigation state
-    const eventId = location.state?.eventId;
+    // Get eventId from URL parameters
+    const params = useParams();
+    const eventId = params.eventId;
 
     // Fetch event details from API
     useEffect(() => {
@@ -321,7 +322,7 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                         <div className="mt-5 sm:mt-6">
                             <button
                                 className="w-full flex items-center gap-3 bg-gray-100 rounded-xl sm:rounded-2xl px-4 py-3 cursor-text transition-colors hover:bg-gray-200"
-                                onClick={() => navigate('/event/share-comment', {
+                                onClick={() => navigate(`/event/${eventId}/share-emotion`, {
                                     state: {
                                         eventData: { ...eventData, eventId },
                                         isHost: eventData.owner
@@ -351,7 +352,7 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                         {/* Show QR Code Button - Moved below Share Emotion Section */}
                         <div className="mt-5 sm:mt-6">
                             <button
-                                onClick={() => navigate('/event/share', { state: { eventId } })}
+                                onClick={() => navigate(`/event/${eventId}/share`, { state: { eventId } })}
                                 className="w-full flex items-center justify-center gap-2.5 bg-[#ff5722] hover:bg-[#f4511e] active:bg-[#e64a19] text-white px-4 py-3 rounded-xl shadow-lg shadow-orange-500/30 transition-all active:scale-98"
                             >
                                 <QrCode className="w-5 h-5" strokeWidth={2.5} />

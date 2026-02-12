@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect, useContext } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, Image as ImageIcon, FileVideo, Play, MessageCircle, Heart, MoreHorizontal, Lock, Trash2, Edit, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import CommentDetailView from '../Notification/CommentDetailView';
@@ -386,7 +386,7 @@ const MasonryCard = ({ item, onClick, isHost, currentUserId, onLongPress }) => {
                 <div className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 p-4 flex items-center justify-center min-h-[100px] cursor-not-allowed bg-gray-50/50">
                     <div className="text-center opacity-50">
                         <Lock className="w-6 h-6 mx-auto mb-2 text-gray-400" />
-                        <p className="text-xs text-gray-600 font-medium">Chỉ Host mới thấy</p>
+                        <p className="text-xs text-gray-600 font-medium">Chỉ chủ sự kiện mới thấy</p>
                     </div>
                 </div>
             </div>
@@ -472,10 +472,11 @@ const EventComments = ({ onBack, eventData: eventDataProp, isGuest: isGuestProp 
     const isGuestSession = localStorage.getItem('Joysnap_is_guest') === 'true';
     const isGuest = isGuestProp || (isGuestSession && !isRealUser);
 
-    // Get event data from prop or location state (passed from Detail Page)
+    // Get event data from prop or URL params
+    const params = useParams();
     const eventFromState = location.state?.event || {};
     const event = eventDataProp || eventFromState;
-    const eventId = event.eventId || event.id;
+    const eventId = params.eventId || event.eventId || event.id;
 
     // State for comments list
     const [comments, setComments] = useState([]);
@@ -630,7 +631,7 @@ const EventComments = ({ onBack, eventData: eventDataProp, isGuest: isGuestProp 
         if (menuData) {
             const isGuestUser = isGuest;
             setMenuData(null);
-            navigate(isGuestUser ? '/guest/share-comment' : '/event/share-comment', {
+            navigate(isGuestUser ? `/event/${eventId}/share-comment` : `/event/${eventId}/share-emotion`, {
                 state: {
                     eventData: event,
                     isHost: false, // Comment editing for normal user/guest
@@ -657,7 +658,7 @@ const EventComments = ({ onBack, eventData: eventDataProp, isGuest: isGuestProp 
         } else {
             // Include isHost flag for the host-specific UI
             // matching EventDetailPage.jsx navigation state naming (eventData)
-            navigate('/event/share-comment', {
+            navigate(`/event/${eventId}/share-emotion`, {
                 state: {
                     eventData: event,
                     isHost: isHost

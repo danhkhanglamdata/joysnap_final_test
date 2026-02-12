@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { User, UserX, Lock, Globe, ImageIcon, X, Repeat2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -14,8 +14,10 @@ import { useShareComment } from '../../hooks/useShareComment';
  */
 const ShareCommentPage = ({ onBack }) => {
     const navigate = useNavigate();
+    const params = useParams();
     const location = useLocation();
-    const eventData = location.state?.eventData || {};
+    const eventFromState = location.state?.eventData || {};
+    const eventId = params.eventId || eventFromState.eventId || eventFromState.id;
     const isHost = location.state?.isHost;
     const editComment = location.state?.editComment;
 
@@ -35,7 +37,7 @@ const ShareCommentPage = ({ onBack }) => {
         handleGifSelect,
         handleRemoveMedia,
         handleSubmit
-    } = useShareComment(eventData, navigate, isHost, editComment);
+    } = useShareComment({ ...eventFromState, eventId }, navigate, isHost, editComment);
 
     // Refs
     const imageInputRef = useRef(null);

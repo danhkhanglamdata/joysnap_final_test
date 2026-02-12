@@ -151,7 +151,8 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
      * Navigate to EventDetailCompleted with eventId
      */
     const handleEventClick = (event) => {
-        navigate('/event/completed', { state: { eventId: event.id } });
+        const eventId = event.eventId || event.id;
+        navigate(`/event/${eventId}/completed`);
     };
 
     return (

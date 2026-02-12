@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, Loader2 } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { getThanksCardByEventId } from '../../services/eventService';
 
 /**
@@ -10,11 +10,12 @@ import { getThanksCardByEventId } from '../../services/eventService';
  * UPDATED: Gọi API lấy dữ liệu thực tế từ backend
  */
 const ThanksCardReveal = ({ cardData: initialCardData, onClose }) => {
+    const params = useParams();
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const eventIdFromQuery = queryParams.get('eventId');
     const eventIdFromState = location.state?.eventId;
-    const finalEventId = eventIdFromQuery || eventIdFromState;
+    const finalEventId = params.eventId || eventIdFromQuery || eventIdFromState;
 
     // FORCE fetch from API, ignore initialCardData for real data display
     const [cardData, setCardData] = useState(null);

@@ -1,5 +1,5 @@
 import React, { useState, useRef, Suspense } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { ChevronLeft, User, Image as ImageIcon, X, Repeat2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -12,8 +12,10 @@ import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 
 const GuestSharePage = () => {
     const navigate = useNavigate();
+    const params = useParams();
     const location = useLocation();
     const event = location.state?.event || {};
+    const eventId = params.eventId || event.eventId || event.id;
 
     // Guest Form State
     const [guestName, setGuestName] = useState('');
@@ -146,7 +148,7 @@ const GuestSharePage = () => {
             const commentPayload = {
                 owner: displayedName,
                 content: finalContent || (mediaId ? '' : 'Sent a media'),
-                eventId: event.eventId || event.id,
+                eventId: eventId,
                 isAnonymous: true, // Guests are always anonymous in the system's eyes if no token
                 media: mediaId,
                 isPrivate: visibility === 'host-only'
@@ -185,7 +187,7 @@ const GuestSharePage = () => {
 
                 navigate('/event/thanks/reveal', {
                     state: {
-                        eventId: event.eventId || event.id,
+                        eventId: eventId,
                         eventData: event,
                         nextPath: '/event/comments',
                         nextState: { newComment, event, fromGuest: true }
