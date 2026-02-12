@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ChevronLeft, Globe, Lock, Tag, ImageIcon, X, Play } from 'lucide-react';
+import { ChevronLeft, Globe, Lock, Tag, ImageIcon, X, Play, Loader2 } from 'lucide-react';
 import { useCreateEvent } from '../../hooks/useCreateEvent';
 import MediaPickerSheet from '../Common/MediaPickerSheet';
 import TabBar from '../Common/TabBar';
@@ -227,11 +227,25 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                         {selectedFiles.map((file) => (
                             <div key={file.id} className="relative aspect-square rounded-lg overflow-hidden bg-gray-100">
                                 <img src={file.preview} alt="preview" className="w-full h-full object-cover" />
-                                {file.type === 'video' && (
+                                {file.type === 'video' && !file.isUploading && (
                                     <div className="absolute inset-0 flex items-center justify-center bg-black/30">
                                         <div className="w-8 h-8 bg-white/90 rounded-full flex items-center justify-center">
                                             <Play className="w-4 h-4 text-gray-900 ml-0.5" fill="currentColor" />
                                         </div>
+                                    </div>
+                                )}
+
+                                {file.isUploading && (
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[1px]">
+                                        <Loader2 className="w-6 h-6 text-white animate-spin mb-1" />
+                                        <span className="text-[10px] text-white font-medium">Uploading...</span>
+                                    </div>
+                                )}
+
+                                {file.error && (
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-red-500/60 backdrop-blur-[1px]">
+                                        <X className="w-6 h-6 text-white mb-1" />
+                                        <span className="text-[10px] text-white font-medium px-1 text-center">Lỗi upload</span>
                                     </div>
                                 )}
                                 <button

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { generateShortCode } from '../utils/generateShortCode';
 import { generateAccessCode } from '../utils/generateAccessCode';
 import { generateVideoThumbnail, processImageFile } from '../utils/fileUtils';
+import { uploadMedia, createEvent, EVENT_TYPES } from '../services/eventService';
 
 /**
  * useCreateEvent Hook
@@ -70,7 +71,7 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
         }
 
         // Process files (Convert HEIC → JPEG + Resize)
-        const newFiles = await Promise.all(
+        const processedNewFiles = await Promise.all(
             files.map(async (file) => {
                 let processedFile = file;
                 let preview;
@@ -88,23 +89,44 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
                     preview = URL.createObjectURL(processedFile);
                 }
 
+                const tempId = Date.now() + Math.random();
+
                 return {
+                    id: tempId,
                     file: processedFile,
                     type: fileType,
                     preview,
                     videoUrl,
                     name: processedFile.name,
                     size: processedFile.size,
-                    id: Date.now() + Math.random()
+                    isUploading: true,
+                    mediaId: null
                 };
             })
         );
 
-        setSelectedFiles(prev => [...prev, ...newFiles]);
+        setSelectedFiles(prev => [...prev, ...processedNewFiles]);
         setShowMediaSheet(false);
 
         // Reset input value
         event.target.value = '';
+
+        // ===== UPLOAD CHỖ NÀY LUÔN =====
+        processedNewFiles.forEach(async (fileObj) => {
+            try {
+                const uploadResult = await uploadMedia([fileObj.file]);
+                const mediaId = uploadResult.media[0].id;
+
+                setSelectedFiles(prev => prev.map(f =>
+                    f.id === fileObj.id ? { ...f, isUploading: false, mediaId } : f
+                ));
+            } catch (err) {
+                console.error('Upload error for file:', fileObj.name, err);
+                setSelectedFiles(prev => prev.map(f =>
+                    f.id === fileObj.id ? { ...f, isUploading: false, error: 'Upload failed' } : f
+                ));
+            }
+        });
     };
 
     /**
@@ -135,10 +157,6 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
         }
 
         try {
-            // Import API functions
-            const { uploadMedia, createEvent } = await import('../services/eventService');
-            const { EVENT_TYPES } = await import('../services/eventService');
-
             // Map category to EVENT_TYPE
             const categoryToEventType = {
                 'family': EVENT_TYPES.FAMILY,
@@ -149,15 +167,16 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
                 'other': EVENT_TYPES.OTHER
             };
 
-            let mediaIds = [];
-
-            // Step 1: Upload media files if any
-            const filesToUpload = selectedFiles.filter(f => !f.isExisting && f.file);
-            if (filesToUpload.length > 0) {
-                const files = filesToUpload.map(f => f.file);
-                const uploadResult = await uploadMedia(files);
-                mediaIds = uploadResult.media.map(m => m.id);
+            // Step 1: Collect mediaIds from already uploaded files
+            const uploadingFiles = selectedFiles.filter(f => f.isUploading);
+            if (uploadingFiles.length > 0) {
+                alert('Vui lòng đợi quá trình upload ảnh/video hoàn tất!');
+                return;
             }
+
+            const mediaIds = selectedFiles
+                .filter(f => !f.isExisting && f.mediaId)
+                .map(f => f.mediaId);
 
             // Step 2: Create event
             const eventData = {

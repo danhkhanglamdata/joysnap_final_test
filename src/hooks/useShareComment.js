@@ -59,17 +59,40 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
             preview = URL.createObjectURL(processedFile);
         }
 
-        setMediaFile({
+        const tempMediaFile = {
             file: processedFile,
             type,
             preview,
-            name: processedFile.name
-        });
+            name: processedFile.name,
+            isUploading: true,
+            mediaId: null
+        };
+
+        setMediaFile(tempMediaFile);
         setIsFlipped(false);
         setShowMediaSheet(false);
 
         // Reset input value
         e.target.value = '';
+
+        // ===== UPLOAD CHỖ NÀY LUÔN =====
+        try {
+            const uploadResult = await uploadMedia([processedFile]);
+            if (uploadResult.success && uploadResult.media.length > 0) {
+                setMediaFile(prev => ({
+                    ...prev,
+                    isUploading: false,
+                    mediaId: uploadResult.media[0].id
+                }));
+            }
+        } catch (err) {
+            console.error('Upload error:', err);
+            setMediaFile(prev => ({
+                ...prev,
+                isUploading: false,
+                error: 'Upload failed'
+            }));
+        }
     };
 
     // Removed handleCapture - no longer using CameraModal
@@ -100,39 +123,27 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
             return;
         }
 
+        if (mediaFile?.isUploading) {
+            alert('Vui lòng đợi quá trình upload ảnh/video hoàn tất!');
+            return;
+        }
+
         setError('');
 
         try {
-            let finalMediaFile = mediaFile;
+            let mediaId = mediaFile?.mediaId || null;
 
-            // Process Flip (Image Only)
+            // Handle Flip (If flipped, we need to upload the flipped version)
+            // Note: This is a backup in case the immediate upload of flipped version is missing
             if (mediaFile && mediaFile.type === 'image' && isFlipped && !mediaFile.isExisting) {
                 try {
                     const flippedFile = await flipImageFile(mediaFile.file);
-                    const newPreview = URL.createObjectURL(flippedFile);
-
-                    finalMediaFile = {
-                        ...mediaFile,
-                        file: flippedFile,
-                        preview: newPreview
-                    };
-                } catch (err) {
-                    console.error("Error flipping image:", err);
-                }
-            }
-
-            // Upload media if exists (not GIF, not existing)
-            let mediaId = null;
-            if (finalMediaFile && finalMediaFile.type !== 'gif' && !finalMediaFile.isExisting && finalMediaFile.file) {
-                try {
-                    const uploadResult = await uploadMedia([finalMediaFile.file]);
+                    const uploadResult = await uploadMedia([flippedFile]);
                     if (uploadResult.success && uploadResult.media.length > 0) {
                         mediaId = uploadResult.media[0].id;
                     }
                 } catch (err) {
-                    console.error('Media upload error:', err);
-                    setError('Không thể upload ảnh/video. Vui lòng thử lại.');
-                    return;
+                    console.error("Error uploading flipped image:", err);
                 }
             }
 

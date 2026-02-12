@@ -62,7 +62,9 @@ const GuestSharePage = () => {
             file: processedFile,
             type,
             preview,
-            name: processedFile.name
+            name: processedFile.name,
+            isUploading: true,
+            mediaId: null
         });
         setIsFlipped(false);
         setShowMediaSheet(false);
@@ -70,6 +72,23 @@ const GuestSharePage = () => {
 
         // Reset input value
         e.target.value = '';
+
+        // ===== UPLOAD CHỖ NÀY LUÔN =====
+        try {
+            const uploadRes = await uploadMedia(processedFile);
+            setMediaFile(prev => prev ? {
+                ...prev,
+                isUploading: false,
+                mediaId: uploadRes.id
+            } : null);
+        } catch (err) {
+            console.error('Immediate upload error:', err);
+            setMediaFile(prev => prev ? {
+                ...prev,
+                isUploading: false,
+                error: 'Upload failed'
+            } : null);
+        }
     };
 
     const handleGifSelect = (gif) => {
@@ -103,21 +122,20 @@ const GuestSharePage = () => {
         setError('');
 
         try {
-            let mediaId = null;
-            let finalMediaFile = mediaFile;
+            if (mediaFile?.isUploading) {
+                alert('Vui lòng đợi quá trình upload ảnh/video hoàn tất!');
+                setIsSubmitting(false);
+                return;
+            }
 
-            // 1. Handle Media Flip & Upload
-            if (mediaFile) {
-                if (mediaFile.type === 'image' && isFlipped) {
-                    const flippedFile = await flipImageFile(mediaFile.file);
-                    finalMediaFile = { ...mediaFile, file: flippedFile };
-                }
+            let mediaId = mediaFile?.mediaId || null;
 
-                if (finalMediaFile.type !== 'gif') {
-                    // Upload real file
-                    const uploadRes = await uploadMedia(finalMediaFile.file);
-                    mediaId = uploadRes.id;
-                }
+            // 1. Handle Media Flip (If flipped, we re-upload the flipped version at the end)
+            // Note: Ideally flipping should also trigger immediate upload, but let's keep it simple for now
+            if (mediaFile && mediaFile.type === 'image' && isFlipped) {
+                const flippedFile = await flipImageFile(mediaFile.file);
+                const uploadRes = await uploadMedia(flippedFile);
+                mediaId = uploadRes.id;
             }
 
             // 2. Prepare Comment Data
@@ -276,16 +294,32 @@ const GuestSharePage = () => {
                                     alt="Preview"
                                 />
                             )}
+
+                            {/* Upload Status Overlay */}
+                            {mediaFile.isUploading && (
+                                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[1px] z-10">
+                                    <div className="w-10 h-10 border-4 border-[#ff5722] border-t-transparent rounded-full animate-spin mb-2"></div>
+                                    <span className="text-white text-xs font-bold">Đang tải lên...</span>
+                                </div>
+                            )}
+
+                            {mediaFile.error && (
+                                <div className="absolute inset-0 flex flex-col items-center justify-center bg-red-500/60 backdrop-blur-[1px] z-10">
+                                    <X className="w-8 h-8 text-white mb-2" />
+                                    <span className="text-white text-xs font-bold text-center px-4">Lỗi tải lên. Vui lòng thử lại.</span>
+                                </div>
+                            )}
+
                             <button
                                 onClick={handleRemoveMedia}
-                                className="absolute top-2 right-2 w-8 h-8 bg-black/50 rounded-full flex items-center justify-center text-white backdrop-blur-sm"
+                                className="absolute top-2 right-2 w-8 h-8 bg-black/50 rounded-full flex items-center justify-center text-white backdrop-blur-sm z-20"
                             >
                                 <X className="w-4 h-4" />
                             </button>
-                            {mediaFile.type === 'image' && (
+                            {mediaFile.type === 'image' && !mediaFile.isUploading && (
                                 <button
                                     onClick={() => setIsFlipped(!isFlipped)}
-                                    className="absolute bottom-2 right-2 px-3 py-1.5 bg-black/50 rounded-lg flex items-center gap-1.5 text-white backdrop-blur-sm"
+                                    className="absolute bottom-2 right-2 px-3 py-1.5 bg-black/50 rounded-lg flex items-center gap-1.5 text-white backdrop-blur-sm z-20"
                                 >
                                     <Repeat2 className="w-4 h-4" />
                                     <span className="text-xs font-semibold">Lật</span>

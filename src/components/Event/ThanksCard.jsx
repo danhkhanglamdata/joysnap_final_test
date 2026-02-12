@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, ImagePlus, X, Loader2 } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import TabBar from '../Common/TabBar';
-import { getThanksCardBackgrounds } from '../../services/eventService';
+import { getThanksCardBackgrounds, uploadMedia, createThanksCard } from '../../services/eventService';
 
 /**
  * ThanksCard - Màn hình tạo thiệp cảm ơn
@@ -60,7 +60,7 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
         fetchBackgrounds();
     }, []);
 
-    const handleImageSelect = (event) => {
+    const handleImageSelect = async (event) => {
         const file = event.target.files[0];
         if (!file) return;
 
@@ -71,7 +71,31 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
         }
 
         const preview = URL.createObjectURL(file);
-        setSelectedImage({ file, preview });
+        setSelectedImage({
+            file,
+            preview,
+            isUploading: true,
+            mediaId: null
+        });
+
+        // ===== UPLOAD CHỖ NÀY LUÔN =====
+        try {
+            const uploadRes = await uploadMedia([file]);
+            if (uploadRes.success && uploadRes.media.length > 0) {
+                setSelectedImage(prev => prev ? {
+                    ...prev,
+                    isUploading: false,
+                    mediaId: uploadRes.media[0].id
+                } : null);
+            }
+        } catch (err) {
+            console.error('Immediate upload error:', err);
+            setSelectedImage(prev => prev ? {
+                ...prev,
+                isUploading: false,
+                error: 'Upload failed'
+            } : null);
+        }
     };
 
     const handleRemoveImage = () => {
@@ -98,19 +122,12 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
         }
 
         try {
-            // Import API functions
-            const { uploadMedia, createThanksCard } = await import('../../services/eventService');
-
-            let mediaId = null;
-
-            // Step 1: Upload image if user selected one
-            if (selectedImage && selectedImage.file) {
-                const uploadResult = await uploadMedia([selectedImage.file]);
-                // Verify background response structure (media property vs data property fix from previous user request)
-                if (uploadResult.success && uploadResult.media?.length > 0) {
-                    mediaId = uploadResult.media[0].id;
-                }
+            if (selectedImage?.isUploading) {
+                alert('Vui lòng đợi quá trình upload ảnh hoàn tất!');
+                return;
             }
+
+            let mediaId = selectedImage?.mediaId || null;
 
             // Step 2: Create thanks card
             const thanksCardData = {
@@ -215,12 +232,30 @@ const ThanksCard = ({ onSubmit, onSkip, onBack, onHomeClick, onCreateEvent, onSc
                                                     alt="Selected"
                                                     className="max-w-full h-auto object-contain"
                                                 />
-                                                <button
-                                                    onClick={handleRemoveImage}
-                                                    className="absolute top-2 right-2 w-6 h-6 bg-black/60 rounded-full flex items-center justify-center hover:bg-black/80 transition-all opacity-0 group-hover:opacity-100"
-                                                >
-                                                    <X className="w-3.5 h-3.5 text-white" />
-                                                </button>
+
+                                                {/* Upload Status */}
+                                                {selectedImage.isUploading && (
+                                                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[1px]">
+                                                        <Loader2 className="w-6 h-6 text-white animate-spin mb-1" />
+                                                        <span className="text-[10px] text-white font-medium">Uploading...</span>
+                                                    </div>
+                                                )}
+
+                                                {selectedImage.error && (
+                                                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-red-500/60 backdrop-blur-[1px]">
+                                                        <X className="w-6 h-6 text-white mb-1" />
+                                                        <span className="text-[10px] text-white font-medium">Lỗi upload</span>
+                                                    </div>
+                                                )}
+
+                                                {!selectedImage.isUploading && (
+                                                    <button
+                                                        onClick={handleRemoveImage}
+                                                        className="absolute top-2 right-2 w-6 h-6 bg-black/60 rounded-full flex items-center justify-center hover:bg-black/80 transition-all opacity-0 group-hover:opacity-100 z-10"
+                                                    >
+                                                        <X className="w-3.5 h-3.5 text-white" />
+                                                    </button>
+                                                )}
                                             </div>
                                         )}
 
