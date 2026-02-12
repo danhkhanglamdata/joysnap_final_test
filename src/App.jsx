@@ -182,7 +182,7 @@ function AppContent() {
                   <HomeScreen
                     onEventClick={(event) => {
                       const eventId = event.eventId || event.id;
-                      navigate(`/event/${eventId}/completed`);
+                      navigate(`/event/${eventId}`);
                     }}
                     onCreateEvent={() => navigate('/event/create')}
                     onScanClick={() => navigate('/scan')}

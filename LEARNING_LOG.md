@@ -466,6 +466,77 @@ JSX SYNTAX CHECKLIST (MANDATORY):
 
 ---
 
+### Issue #10: API Signature Mismatch - Array vs Single Object
+
+**Date:** 2026-02-12
+**Context:** Guest Photo Upload Bug (`GuestSharePage.jsx`)
+
+**What I Did Wrong:**
+- Called `uploadMedia(file)` (single object)
+- Backend/Service expected `uploadMedia([file])` (array)
+- Caused "TypeError" and silent upload failure
+- Didn't check service definition before using
+
+**User Feedback:**
+> "lỗi không tải lên được... hãy kiểm tra tính năng chụp ảnh này cho tôi"
+
+**Root Cause:**
+- Assumed `uploadMedia` handled single file automatically
+- Didn't verify function signature in `eventService.js`
+- Copy-pasted older/incorrect code snippet
+
+**Lesson Learned:**
+```
+API TYPE CHECKING RULE:
+1. ALWAYS check service function signature
+   - Does it take Object, Array, or ID?
+   - Return type? (response.data vs response.data.items)
+
+2. Critical Pattern for THIS Project:
+   - uploadMedia(files: File[]) -> returns { media: [] }
+   - ALWAYS wrap single file in array: uploadMedia([file])
+   - ALWAYS access result as: res.media[0].id
+```
+
+**Applied To:**
+- ✅ Fixed `GuestSharePage.jsx`
+- ✅ Audited `useCreateEvent`, `ProfileScreen`, `ThanksCard` (all correct)
+
+---
+
+### Issue #11: Invisible Async Operations (UX Race Conditions)
+
+**Date:** 2026-02-12
+**Context:** ShareCommentPage Photo Upload Failure
+**What I Did Wrong:**
+- Implemented correct API logic but NO visual feedback
+- Allowed user to click "Submit" while upload was pending
+- No "Loading..." spinner or disabled button state
+
+**User Feedback:**
+> "tôi thấy creaevent không bị lỗi ảnh khi up lên... bạn hãy kiểm tra ngay nhé"
+
+**Root Cause:**
+- **Race Condition:** User clicked "Submit" before upload finished
+- **Lack of Guardrails:** UI didn't block invalid actions
+- **Assumption:** Assumed fast network or patient user
+
+**Lesson Learned:**
+```
+ASYNC INTERACTION RULE:
+1. START ASYNC OP (Upload/Fetch) -> SHOW SPINNER immediately
+2. DISABLE ACTION BUTTONS (Submit/Next) until op finishes
+3. HANDLE ERRORS VISIBLY (Red Toast/Overlay)
+4. NEVER trust network speed - User is faster than Request
+```
+
+**Applied To:**
+- ✅ `ShareCommentPage.jsx` (Added Spinner & Disabled Submit)
+- Future: All image uploaders must have visible progress
+
+
+---
+
 ## 🔄 Continuous Improvement Strategy
 
 ### Daily Practice

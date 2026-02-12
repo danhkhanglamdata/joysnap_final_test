@@ -77,11 +77,11 @@ const GuestSharePage = () => {
 
         // ===== UPLOAD CHỖ NÀY LUÔN =====
         try {
-            const uploadRes = await uploadMedia(processedFile);
+            const uploadRes = await uploadMedia([processedFile]);
             setMediaFile(prev => prev ? {
                 ...prev,
                 isUploading: false,
-                mediaId: uploadRes.id
+                mediaId: uploadRes.media[0].id
             } : null);
         } catch (err) {
             console.error('Immediate upload error:', err);
@@ -136,8 +136,8 @@ const GuestSharePage = () => {
             // Note: Ideally flipping should also trigger immediate upload, but let's keep it simple for now
             if (mediaFile && mediaFile.type === 'image' && isFlipped) {
                 const flippedFile = await flipImageFile(mediaFile.file);
-                const uploadRes = await uploadMedia(flippedFile);
-                mediaId = uploadRes.id;
+                const uploadRes = await uploadMedia([flippedFile]);
+                mediaId = uploadRes.media[0].id;
             }
 
             // 2. Prepare Comment Data

@@ -250,7 +250,7 @@ Dự án đã được cấu hình sẵn cho Vercel:
 
 | Tính Năng | Trạng Thái |
 |---------|--------|
-| Luồng Xác Thực | ✅ Hoàn Thành |
+| Luồng Xác Thực | ✅ Hoàn Thành (Backend Integrated) |
 | Tạo Sự Kiện | ✅ Hoàn Thành |
 | Luồng Khách Mời | ✅ Hoàn Thành |
 | Thiệp Cảm Ơn | ✅ Hoàn Thành |
@@ -269,7 +269,7 @@ Dự án đã được cấu hình sẵn cho Vercel:
 | Bản Địa Hóa Tiếng Việt | ✅ Hoàn Thành |
 | UI/UX Consistency | ✅ Hoàn Thành |
 | Event Comments System | ✅ Hoàn Thành |
-| Tích Hợp Backend | ⏳ Đang Chờ |
+| Tích Hợp Backend | 🔄 Đang Tiến Hành (Auth Done) |
 | Bộ Kiểm Thử | ⏳ Đang Chờ |
 
 ---
@@ -277,10 +277,9 @@ Dự án đã được cấu hình sẵn cho Vercel:
 ## 🔮 Lộ Trình Tương Lai
 
 ### Ưu Tiên Cao
-- [ ] Tích hợp API Backend
-- [ ] Xác thực thực (JWT/OAuth)
-- [ ] Lưu trữ tệp đám mây
-- [ ] Triển khai schema cơ sở dữ liệu
+- [ ] Tích hợp API Backend cho Sự Kiện và Bình Luận
+- [ ] Lưu trữ tệp đám mây (Cloudinary/S3)
+- [ ] Triển khai schema cơ sở dữ liệu hoàn chỉnh
 
 ### Ưu Tiên Trung Bình
 - [ ] Unit & Integration tests
@@ -291,7 +290,6 @@ Dự án đã được cấu hình sẵn cho Vercel:
 ### Ưu Tiên Thấp
 - [ ] Tìm kiếm/lọc sự kiện
 - [ ] Phản ứng/thích bình luận
-- [ ] Hồ sơ người dùng với avatar
 - [ ] Mở rộng danh mục sự kiện
 
 ---
@@ -303,89 +301,54 @@ Tham khảo thêm:
 - [Hệ Thống Thông Báo](NOTIFICATION_SCREEN.md)
 - [Luồng Thông Báo đến Bình Luận](NOTIFICATION_TO_COMMENT_FLOW.md)
 - [Màn Hình Cài Đặt](SETTINGS_SCREEN.md)
+- [Design Desktop](DESIGN_DESKTOP.md)
 
 ---
 
 ## 🎯 Cải Tiến Gần Đây
 
-### Phiên Bản Mới Nhất (03/02/2026)
+### Phiên Bản Mới Nhất (10/02/2026) - v1.3.0
 
-#### 1. **Chuẩn Hóa UI/UX Toàn Ứng Dụng**
-- **Header Consistency**: Tất cả màn hình có cùng kích thước tiêu đề (`text-base`) và padding (`py-4`)
-  - Cập nhật: ProfileScreen, SettingsScreen, NotificationScreen, EditProfileScreen, ChangePasswordScreen
-  - Cập nhật: EventShareScreen, CreateEvent, EventDetailPage, TermsOfService, UserPolicy
-- **Event Card Standardization**: Đồng bộ thiết kế event cards giữa ProfileScreen và HomeScreen
-  - Footer layout chuẩn hóa (participant count, comment button)
-  - Icon sizes đồng nhất (`w-3.5 h-3.5`)
-  - Spacing nhất quán (`space-y-3`)
+#### 1. **Tích Hợp Backend (Authentication)**
+- **Đăng Ký Thực**: Chuyển từ mock service sang gọi API thực tế (`/api/v1/auth/register`).
+- **Validation**: Cập nhật validation mật khẩu (tối thiểu 8 ký tự) và kiểm tra username availability qua API.
+- **Dữ Liệu Thật**: Đảm bảo luồng đăng ký gửi đúng payload lên server.
 
-#### 2. **Event Comments System Improvements**
-- **Empty State UI**: Thêm trạng thái trống với icon và message "Hãy là người chia sẻ đầu tiên"
-- **Background Consistency**: Màu nền trắng đồng nhất cho toàn màn hình
-- **Event-Specific Comments**: Mỗi sự kiện hiển thị đúng comments của riêng nó
-  - Import centralized `getCommentsByEventId` từ mockComments.js
-  - Fix undefined MOCK_COMMENTS errors
-  - Proper comment filtering by eventId
+#### 2. **Khôi Phục & Ổn Định Code**
+- **Khôi Phục File**: Đã khôi phục các component quan trọng bị mất (`ThanksCard.jsx`, `ThanksCardReveal.jsx`, `eventTemplates.js`).
+- **Sửa Lỗi Import**: Khắc phục lỗi import `updateAvatar` trong `EditProfileScreen`.
 
-#### 3. **Mock Data Enhancements**
-- **Comment Counts**: Thêm trường `comments` với giá trị đa dạng cho tất cả events
-- **Test Event**: Sự kiện test (ID 999) không có ảnh và 0 comments để test empty state
-- **Bug Fixes**: 
-  - Sửa lỗi duplicate key (event ID 7)
-  - Chuẩn hóa cấu trúc mock data
+#### 3. **Cải Tiến Giao Diện Desktop (Desktop Redesign)**
+- **Layout Dọc**: Thiết kế lại trang chi tiết sự kiện trên desktop với bố cục dọc.
+- **Masonry Grid**: Tách logic Masonry Layout thành component tái sử dụng, hiển thị comment/ảnh đẹp mắt.
+- **Đồng Bộ Mobile-Desktop**: Đảm bảo trải nghiệm nhất quán giữa các thiết bị.
 
-#### 4. **Profile & Settings Fixes**
-- **Date Picker**: Thêm WheelColumn component cho EditProfileScreen
-  - Scroll wheel picker cho ngày/tháng/năm
-  - Looping effect cho ngày và tháng
-  - Fix undefined component error
+### Phiên Bản Trước (03/02/2026) - v1.2.0
 
-### Phiên Bản Trước (02/02/2026)
+#### 4. **Chuẩn Hóa UI/UX Toàn Ứng Dụng**
+- **Header Consistency**: Đồng bộ kích thước và padding header trên tất cả màn hình.
+- **Event Card**: Chuẩn hóa thiết kế thẻ sự kiện.
 
-#### 5. **Quét QR Chuyên Nghiệp**
-- Đèn flash/torch cho quét trong điều kiện thiếu sáng
-- Rung phản hồi khi quét thành công (Vibration API)
-- Hoạt ảnh quét với đường laser di chuyển mượt mà
-- Sửa lỗi thanh điều khiển video iOS/Safari
-- Tải QR từ thư viện với hỗ trợ HEIC
-
-#### 6. **Camera & Xử Lý Ảnh**
-- Modal camera thời gian thực với chuyển đổi trước/sau
-- Chuyển đổi HEIC của iPhone sang JPEG tự động
-- Tối ưu ảnh kiểu Twitter (auto-resize 2048px)
-- Tạo thumbnail video và lật ảnh selfie
-
-#### 7. **Quản Lý Hồ Sơ & Sự Kiện**
-- Chỉnh sửa thông tin hồ sơ người dùng
-- Đổi mật khẩu với xác thực
-- Xóa và chỉnh sửa sự kiện đã tạo
-- Trang Điều Khoản Dịch Vụ và Chính Sách
-
-#### 8. **Bản Địa Hóa**
-- Hoàn thành tiếng Việt toàn ứng dụng
-- Cập nhật logo và nhận diện thương hiệu
-- Tinh chỉnh khoảng cách và tỉ lệ giao diện
-
-### Cải Tiến Trước Đó
-- **Tối Ưu Frontend** - Code splitting, lazy loading, sửa lỗi rò rỉ bộ nhớ
-- **Tổ Chức Lại Component** - Cấu trúc thư mục theo tính năng
-- **Trải Nghiệm Khách Mời** - Điều hướng liền mạch với bảo vệ xác thực
-- **Tinh Chỉnh Hiệu Suất** - Native scroll, tối ưu re-render
-- **Nâng Cao Xác Thực** - Lỗi trực tiếp, UX tốt hơn
+#### 5. **Event Comments System**
+- **Empty State**: Thêm trạng thái khi chưa có bình luận.
+- **Filtering**: Lọc bình luận theo đúng ID sự kiện.
 
 ---
 
 ## 🐛 Bug Fixes Log
 
-### Latest Fixes (03/02/2026)
-- ✅ Fixed duplicate event ID 7 (changed to ID 11)
-- ✅ Fixed `MOCK_COMMENTS is not defined` error in EventComments
-- ✅ Fixed `WheelColumn is not defined` error in EditProfileScreen
-- ✅ Fixed event comments showing all comments instead of event-specific ones
-- ✅ Fixed inconsistent header heights across screens
-- ✅ Fixed inconsistent header text sizes
+### Latest Fixes (10/02/2026)
+- ✅ Fixed Registration API mock dependency.
+- ✅ Fixed `EditProfileScreen` import error (`updateAvatar`).
+- ✅ Restored missing `ThanksCard` components.
+- ✅ Fixed Password validation rules.
+
+### Previous Fixes (03/02/2026)
+- ✅ Fixed duplicate event ID 7.
+- ✅ Fixed `MOCK_COMMENTS is not defined` error.
+- ✅ Fixed `WheelColumn is not defined` error.
 
 ---
 
-*Tài liệu được cập nhật lần cuối: 03/02/2026*  
-*Phiên bản: 1.2.0 (Sẵn Sàng Production)*
+*Tài liệu được cập nhật lần cuối: 10/02/2026*  
+*Phiên bản: 1.3.0 (Đang Tích Hợp Backend)*

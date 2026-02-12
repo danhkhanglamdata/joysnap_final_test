@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
-import { User, UserX, Lock, Globe, ImageIcon, X, Repeat2 } from 'lucide-react';
+import { User, UserX, Lock, Globe, ImageIcon, X, Repeat2, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const GifPicker = React.lazy(() => import('../Common/GifPicker'));
@@ -29,6 +29,7 @@ const ShareCommentPage = ({ onBack }) => {
         error, setError,
         mediaFile,
         isFlipped, setIsFlipped,
+        isSubmitting,
 
         showMediaSheet, setShowMediaSheet,
         showGifPicker, setShowGifPicker,
@@ -50,7 +51,13 @@ const ShareCommentPage = ({ onBack }) => {
             <div className="sticky top-0 z-50 bg-white border-b border-gray-100 flex items-center justify-between px-4 py-3" style={{ paddingTop: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.75rem))' }}>
                 <button onClick={() => navigate(-1)} className="text-gray-600 font-medium text-sm">Hủy</button>
                 <h1 className="font-bold text-gray-900">{editComment ? 'Chỉnh sửa chia sẻ' : 'Chia sẻ cảm xúc'}</h1>
-                <button onClick={handleSubmit} className="text-[#ff5722] font-bold text-sm">{editComment ? 'Lưu' : 'Đăng'}</button>
+                <button
+                    onClick={handleSubmit}
+                    disabled={isSubmitting || mediaFile?.isUploading}
+                    className={`text-[#ff5722] font-bold text-sm ${(isSubmitting || mediaFile?.isUploading) ? 'opacity-50' : ''}`}
+                >
+                    {isSubmitting ? 'Đang đăng...' : (editComment ? 'Lưu' : 'Đăng')}
+                </button>
             </div>
 
             <div className="flex-1 overflow-y-auto py-2 flex flex-col gap-2">
@@ -129,16 +136,33 @@ const ShareCommentPage = ({ onBack }) => {
                                     alt="Preview"
                                 />
                             )}
+
+                            {/* Upload Status Overlay */}
+                            {mediaFile.isUploading && (
+                                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[1px] z-10">
+                                    <Loader2 className="w-8 h-8 text-[#ff5722] animate-spin mb-2" />
+                                    <span className="text-white text-xs font-bold">Đang tải lên...</span>
+                                </div>
+                            )}
+
+                            {/* Error Overlay */}
+                            {mediaFile.error && (
+                                <div className="absolute inset-0 flex flex-col items-center justify-center bg-red-500/60 backdrop-blur-[1px] z-10">
+                                    <X className="w-8 h-8 text-white mb-2" />
+                                    <span className="text-white text-xs font-bold px-4 text-center">Lỗi tải lên</span>
+                                </div>
+                            )}
+
                             <button
                                 onClick={handleRemoveMedia}
-                                className="absolute top-2 right-2 w-8 h-8 bg-black/50 rounded-full flex items-center justify-center text-white backdrop-blur-sm"
+                                className="absolute top-2 right-2 w-8 h-8 bg-black/50 rounded-full flex items-center justify-center text-white backdrop-blur-sm z-20"
                             >
                                 <X className="w-4 h-4" />
                             </button>
-                            {mediaFile.type === 'image' && (
+                            {mediaFile.type === 'image' && !mediaFile.isUploading && !mediaFile.error && (
                                 <button
                                     onClick={() => setIsFlipped(!isFlipped)}
-                                    className="absolute bottom-2 right-2 px-3 py-1.5 bg-black/50 rounded-lg flex items-center gap-1.5 text-white backdrop-blur-sm"
+                                    className="absolute bottom-2 right-2 px-3 py-1.5 bg-black/50 rounded-lg flex items-center gap-1.5 text-white backdrop-blur-sm z-20"
                                 >
                                     <Repeat2 className="w-4 h-4" />
                                     <span className="text-xs font-semibold">Lật</span>
