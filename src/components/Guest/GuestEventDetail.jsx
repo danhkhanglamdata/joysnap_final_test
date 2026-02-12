@@ -6,6 +6,7 @@ import EventComments from '../Event/EventComments';
 import TabBar from '../Common/TabBar';
 import AuthRequiredModal from '../Auth/AuthRequiredModal';
 import { getEventDetails } from '../../services/eventService';
+import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 import JoinEventScreen from './JoinEventScreen';
 
 /**
@@ -255,7 +256,12 @@ const GuestEventDetail = () => {
                                 onClick={() => navigate(`/event/${eventId}/share-comment`, { state: { event: { ...eventData, eventId } } })}
                             >
                                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
-                                    <img src="/logo/default-avatar.png" alt="Guest" className="w-full h-full object-cover" />
+                                    <img
+                                        src={DEFAULT_AVATAR}
+                                        alt="Guest"
+                                        className="w-full h-full object-cover"
+                                        onError={(e) => { e.target.src = DEFAULT_AVATAR; }}
+                                    />
                                 </div>
                                 <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">
                                     Hãy gửi lời chia sẻ!

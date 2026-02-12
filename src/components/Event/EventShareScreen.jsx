@@ -102,24 +102,28 @@ const EventShareScreen = ({ onBack, onComplete, onHomeClick, onCreateEvent, onSc
             const svgData = new XMLSerializer().serializeToString(svg);
             const img = new Image();
 
+            const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+
             img.onload = () => {
                 canvas.width = img.width;
                 canvas.height = img.height;
                 ctx.drawImage(img, 0, 0);
 
                 canvas.toBlob((blob) => {
-                    const url = URL.createObjectURL(blob);
+                    const pngUrl = URL.createObjectURL(blob);
                     const link = document.createElement('a');
-                    link.href = url;
+                    link.href = pngUrl;
                     link.download = `Joysnap-${eventData?.name || 'event'}.png`;
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
-                    URL.revokeObjectURL(url);
-                });
+                    URL.revokeObjectURL(pngUrl);
+                    URL.revokeObjectURL(url); // Clean up the SVG object URL
+                }, 'image/png');
             };
 
-            img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+            img.src = url;
         } catch (error) {
             console.error('Error downloading QR code:', error);
         }

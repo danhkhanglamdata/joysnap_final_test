@@ -5,6 +5,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { getMyEvents, uploadMedia } from '../../services/eventService';
 import { updateAvatar } from '../../services/authService';
 import TabBar from '../Common/TabBar';
+import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 
 /**
  * ProfileScreen - Màn hình profile cá nhân
@@ -27,7 +28,7 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
      * Resolve image URL - handles relative paths from server
      */
     const resolveUrl = (url) => {
-        if (!url) return '/logo/default-avatar.png';
+        if (!url) return DEFAULT_AVATAR;
         if (url.startsWith('http') || url.startsWith('data:')) return url;
         // Prefix with API base URL if relative
         const cleanUrl = url.startsWith('/') ? url : `/${url}`;
@@ -186,9 +187,10 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
                     {/* Avatar with upload button */}
                     <div className="relative w-16 h-16 flex-shrink-0">
                         <img
-                            src={avatar}
+                            src={avatar || DEFAULT_AVATAR}
                             alt="Profile"
                             className="w-full h-full rounded-full object-cover border-2 border-gray-200"
+                            onError={(e) => { e.target.src = DEFAULT_AVATAR; }}
                         />
                         {/* Camera button overlay */}
                         <button

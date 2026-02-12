@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Lock, Globe, FileText, Shield, MessageCircle } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 
 /**
  * SettingsScreen - Màn hình cài đặt
@@ -101,7 +102,8 @@ const SettingsScreen = () => {
                     onClick={handleProfileClick}
                     icon={
                         <img
-                            src={user?.avatarUrl || user?.avatar || '/logo/default-avatar.png'}
+                            src={user?.avatarUrl || user?.avatar || DEFAULT_AVATAR}
+                            onError={(e) => { e.target.src = DEFAULT_AVATAR; }}
                             alt="Profile"
                             className="w-10 h-10 rounded-full object-cover"
                         />

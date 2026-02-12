@@ -330,7 +330,12 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                                 })}
                             >
                                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
-                                    <img src={user?.avatarUrl || user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
+                                    <img
+                                        src={user?.avatarUrl || user?.avatar || DEFAULT_AVATAR}
+                                        alt="User"
+                                        className="w-full h-full object-cover"
+                                        onError={(e) => e.target.src = DEFAULT_AVATAR}
+                                    />
                                 </div>
                                 <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">
                                     Hãy gửi lời chia sẻ!

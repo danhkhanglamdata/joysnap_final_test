@@ -129,7 +129,7 @@ const EditProfileScreen = () => {
             setLastName(savedUser.lastName || 'Khang');
             setUsername(savedUser.username || 'khanghehe');
             setPassword(savedUser.password || 'password123');
-            setAvatar(resolveUrl(savedUser.avatarUrl || savedUser.avatar));
+            setAvatar(savedUser.avatarUrl || savedUser.avatar || DEFAULT_AVATAR);
 
             // Parse DOB
             if (savedUser.dob) {

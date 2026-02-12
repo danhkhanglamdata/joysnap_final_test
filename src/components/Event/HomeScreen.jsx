@@ -5,6 +5,7 @@ import EventCard from './EventCard';
 import { Bell, Image as ImageIcon, FileVideo, Loader2 } from 'lucide-react';
 import { useNotifications } from '../../hooks/useNotifications';
 import { useAuth } from '../../hooks/useAuth';
+import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 import { getUserInfo } from '../../services/authService';
 import { getEvents, EVENT_TYPES, EVENT_TYPE_LABELS } from '../../services/eventService';
 import LogoHeaderFinal from '../../assets/logo_header_final.png';
@@ -94,7 +95,7 @@ const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
         ? `${userInfo.firstName || ''} ${userInfo.lastName || ''}`.trim() || userInfo.username
         : user?.name || 'User';
 
-    const avatarUrl = userInfo?.avatarUrl || user?.avatar || '/logo/default-avatar.png';
+    const avatarUrl = userInfo?.avatarUrl || user?.avatar || DEFAULT_AVATAR;
 
     // Category buttons
     const categories = [
@@ -142,7 +143,7 @@ const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
                                 alt={displayName}
                                 className="w-full h-full object-cover"
                                 onError={(e) => {
-                                    e.target.src = '/logo/default-avatar.png';
+                                    e.target.src = DEFAULT_AVATAR;
                                 }}
                             />
                         </div>

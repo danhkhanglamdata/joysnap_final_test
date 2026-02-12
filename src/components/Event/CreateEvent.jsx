@@ -5,6 +5,7 @@ import { useCreateEvent } from '../../hooks/useCreateEvent';
 import MediaPickerSheet from '../Common/MediaPickerSheet';
 import TabBar from '../Common/TabBar';
 import { EVENT_TYPE_LABELS } from '../../services/eventService';
+import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 
 /**
  * Component CreateEvent - Màn hình tạo event/khoảnh khắc mới
@@ -143,10 +144,10 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                 <div className="flex items-center gap-3 mb-4">
                     <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200">
                         <img
-                            src={userInfo?.avatarUrl || '/logo/default-avatar.png'}
+                            src={userInfo?.avatarUrl || DEFAULT_AVATAR}
                             alt="Avatar"
                             className="w-full h-full object-cover"
-                            onError={(e) => e.target.src = '/logo/default-avatar.png'}
+                            onError={(e) => e.target.src = DEFAULT_AVATAR}
                         />
                     </div>
                     <div>

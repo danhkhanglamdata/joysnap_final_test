@@ -750,9 +750,10 @@ const EventComments = ({ onBack, eventData: eventDataProp, isGuest: isGuestProp 
                 >
                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
                         <img
-                            src={isGuest ? "/logo/default-avatar.png" : (user?.avatarUrl || user?.avatar || DEFAULT_AVATAR)}
+                            src={isGuest ? DEFAULT_AVATAR : (user?.avatarUrl || user?.avatar || DEFAULT_AVATAR)}
                             alt="User"
                             className="w-full h-full object-cover"
+                            onError={(e) => { e.target.src = DEFAULT_AVATAR; }}
                         />
                     </div>
                     <span className="flex-1 text-left text-sm sm:text-base text-gray-500 font-medium">

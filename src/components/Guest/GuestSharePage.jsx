@@ -182,14 +182,14 @@ const GuestSharePage = () => {
                         back: '/thankscard-template.png'
                     },
                     message: event.thanksMessage || 'Cảm ơn bạn đã tham gia sự kiện và chia sẻ những khoảnh khắc tuyệt vời này! ❤️',
-                    imagePreview: event?.authorAvatar || '/logo/default-avatar.png'
+                    imagePreview: event?.authorAvatar || DEFAULT_AVATAR
                 };
 
-                navigate('/event/thanks/reveal', {
+                navigate(`/event/${eventId}/thanks/reveal`, {
                     state: {
                         eventId: eventId,
                         eventData: event,
-                        nextPath: '/event/comments',
+                        nextPath: `/event/${eventId}/comments`,
                         nextState: { newComment, event, fromGuest: true }
                     },
                     replace: true

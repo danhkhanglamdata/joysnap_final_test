@@ -12,8 +12,8 @@ import * as authService from '../services/authService';
  * - logout: Function to logout user
  * - register: Function to register new user
  */
-// Default White Avatar (SVG Base64)
-export const DEFAULT_AVATAR = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEyIDEyQzE0Ljc2MTQgMTIgMTcgOS43NjE0MiAxNyA3QzE3IDQuMjM4NTggMTQuNzYxNCAyIDEyIDJDOTLjIzODU4IDIgNyA0LjIzODU4IDcgN0M3IDkuNzYxNDIgOS4yMzg1OCAxMiAxMiAxMloiIGZpbGw9IiNFNUU3RUIiLz4KPHBhdGggZD0iTTEyLjAwMDIgMTQuNUM2Ljk5MDE2IDE0LjUgMi45MTAxNiAxNy44NiAyLjkxMDE2IDIySDIxLjA5MDJDMjEuMDkwMiAxNy44NiAxNy4wMTAyIDE0LjUgMTIuMDAwMiAxNC41WiIgZmlsbD0iI0U1RTdFQiIvPgo8L3N2Zz4=";
+// Default Avatar Path
+export const DEFAULT_AVATAR = "/logo/default-avatar.png";
 
 export const AuthContext = createContext();
 

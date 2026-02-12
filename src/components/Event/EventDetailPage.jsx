@@ -360,10 +360,10 @@ const EventDetailPage = ({ onBack, onCreateEvent, onHomeClick, onScanClick }) =>
                 <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
                     <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 shadow-sm flex-shrink-0">
                         <img
-                            src={eventData.ownerAvatar || '/logo/default-avatar.png'}
+                            src={eventData.ownerAvatar || DEFAULT_AVATAR}
                             alt={eventData.ownerName}
                             className="w-full h-full object-cover"
-                            onError={(e) => { e.target.src = '/logo/default-avatar.png'; }}
+                            onError={(e) => { e.target.src = DEFAULT_AVATAR; }}
                         />
                     </div>
                     <div className="flex-1">
@@ -400,7 +400,7 @@ const EventDetailPage = ({ onBack, onCreateEvent, onHomeClick, onScanClick }) =>
                     {/* Right Side - Comment Button */}
                     <button
                         className="rounded-xl sm:rounded-2xl bg-[#ff5722] text-white px-3 sm:px-4 py-2 sm:py-2.5 flex items-center gap-2 sm:gap-3 shadow-lg shadow-orange-500/30 hover:bg-[#f4511e] transition-all flex-shrink-0"
-                        onClick={() => navigate('/event/comments', { state: { event: eventData } })}
+                        onClick={() => navigate(`/event/${eventData.eventId || eventData.id}/comments`, { state: { event: eventData } })}
                     >
                         <MessageCircle className="w-7 h-7 sm:w-8 sm:h-8" fill="currentColor" />
                         <div className="flex flex-col items-start justify-center">
@@ -417,7 +417,12 @@ const EventDetailPage = ({ onBack, onCreateEvent, onHomeClick, onScanClick }) =>
                         onClick={() => navigate(`/event/${eventData.eventId || eventData.id}/share-emotion`, { state: { eventData, isHost: eventData.owner } })}
                     >
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
-                            <img src={user?.avatarUrl || user?.avatar || DEFAULT_AVATAR} alt="User" className="w-full h-full object-cover" />
+                            <img
+                                src={eventData?.authorAvatar || DEFAULT_AVATAR}
+                                alt="User"
+                                className="w-full h-full object-cover"
+                                onError={(e) => e.target.src = DEFAULT_AVATAR}
+                            />
                         </div>
                         <span className="flex-1 text-left text-sm sm:text-base text-gray-600 font-medium">
                             Chia sẻ cảm xúc của bạn...

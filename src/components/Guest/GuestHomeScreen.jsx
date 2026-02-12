@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, Image as ImageIcon, FileVideo } from 'lucide-react';
 import TabBar from '../Common/TabBar';
+import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 import AuthRequiredModal from '../Auth/AuthRequiredModal';
 import LogoHeaderFinal from '../../assets/logo_header_final.png';
 
@@ -46,7 +47,12 @@ const GuestHomeScreen = () => {
                 <div className="flex items-center justify-between mt-2 mb-2">
                     <div className="flex items-center gap-3 sm:gap-4 flex-1">
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 shadow-sm">
-                            <img src="/logo/default-avatar.png" alt="Me" className="w-full h-full object-cover" />
+                            <img
+                                src={DEFAULT_AVATAR}
+                                alt="Me"
+                                className="w-full h-full object-cover"
+                                onError={(e) => e.target.src = DEFAULT_AVATAR}
+                            />
                         </div>
                         <button
                             onClick={handleAuthRequiredAction}

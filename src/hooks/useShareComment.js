@@ -163,8 +163,8 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
                 const commentData = {
                     id: editComment ? editComment.id : Date.now(),
                     content: message,
-                    type: finalMediaFile ? (finalMediaFile.type === 'video' ? 'video_text' : (finalMediaFile.type === 'gif' ? 'gif_text' : 'image_text')) : 'text',
-                    mediaUrl: finalMediaFile ? finalMediaFile.preview : null,
+                    type: mediaFile ? (mediaFile.type === 'video' ? 'video_text' : (mediaFile.type === 'gif' ? 'gif_text' : 'image_text')) : 'text',
+                    mediaUrl: mediaFile ? mediaFile.preview : null,
                     user: {
                         name: mode === 'anonymous' ? 'Người ẩn danh' : 'Tôi',
                         avatar: mode === 'anonymous' ? 'https://i.pravatar.cc/150?img=0' : 'https://i.pravatar.cc/150?img=99'
@@ -175,13 +175,14 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
                 };
 
                 // Refine type if no text
-                if (!message && finalMediaFile) {
-                    commentData.type = finalMediaFile.type === 'video' ? 'video' : (finalMediaFile.type === 'gif' ? 'gif' : 'image');
+                if (!message && mediaFile) {
+                    commentData.type = mediaFile.type === 'video' ? 'video' : (mediaFile.type === 'gif' ? 'gif' : 'image');
                 }
 
                 // IF HOST OR EDITING -> SKIP THANKS REVEAL
                 if (isHost || editComment) {
-                    navigate('/event/comments', {
+                    const eventId = eventData?.eventId || eventData?.id;
+                    navigate(`/event/${eventId}/comments`, {
                         state: {
                             [editComment ? 'updatedComment' : 'newComment']: commentData,
                             event: eventData
@@ -204,11 +205,12 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
                 };
 
                 // Navigate to Thanks Reveal first
-                navigate('/event/thanks/reveal', {
+                const targetId = eventData?.eventId || eventData?.id;
+                navigate(`/event/${targetId}/thanks/reveal`, {
                     state: {
-                        eventId: eventData?.eventId || eventData?.id,
+                        eventId: targetId,
                         eventData: eventData,
-                        nextPath: '/event/comments',
+                        nextPath: `/event/${targetId}/comments`,
                         nextState: { newComment: commentData, event: eventData }
                     },
                     replace: true
