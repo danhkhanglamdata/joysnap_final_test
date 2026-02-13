@@ -224,7 +224,7 @@ const NotificationScreen = ({ onHomeClick, onCreateEvent, onScanClick }) => {
 
             {/* ============ TAB BAR ============ */}
             <TabBar
-                activeTab="home"
+                activeTab="notifications"
                 onHomeClick={onHomeClick}
                 onCreateEvent={onCreateEvent}
                 onScanClick={onScanClick}

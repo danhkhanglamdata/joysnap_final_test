@@ -485,6 +485,8 @@ const EventComments = ({ onBack, eventData: eventDataProp, isGuest: isGuestProp 
 
     // Fetch comments from API
     useEffect(() => {
+        const controller = new AbortController();
+
         const fetchComments = async () => {
             if (!eventId) {
                 setError('Không tìm thấy event ID');
@@ -494,9 +496,10 @@ const EventComments = ({ onBack, eventData: eventDataProp, isGuest: isGuestProp 
 
             try {
                 const response = await getCommentsByEventId(eventId);
+                if (controller.signal.aborted) return;
 
                 // Transform API data to match UI format
-                const transformedComments = response.items.map((item, index) => {
+                const transformedComments = (response.items || []).map((item, index) => {
                     // Determine type based on media and message
                     let type = 'text';
                     if (item.media && item.message) {
@@ -524,14 +527,16 @@ const EventComments = ({ onBack, eventData: eventDataProp, isGuest: isGuestProp 
 
                 setComments(transformedComments);
             } catch (err) {
+                if (controller.signal.aborted) return;
                 console.error('Failed to fetch comments:', err);
                 setError('Không thể tải bình luận');
             } finally {
-                setIsLoading(false);
+                if (!controller.signal.aborted) setIsLoading(false);
             }
         };
 
         fetchComments();
+        return () => controller.abort();
     }, [eventId]);
 
     // Updated Comment from Edit

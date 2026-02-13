@@ -28,9 +28,13 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
     const [userInfo, setUserInfo] = useState(null);
 
     useEffect(() => {
-        const storedUser = localStorage.getItem('Joysnap_user');
-        if (storedUser) {
-            setUserInfo(JSON.parse(storedUser));
+        try {
+            const storedUser = localStorage.getItem('Joysnap_user');
+            if (storedUser) {
+                setUserInfo(JSON.parse(storedUser));
+            }
+        } catch {
+            // localStorage parse error - ignore, user info will be missing
         }
     }, []);
 
@@ -48,7 +52,8 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
         titleError, setTitleError,
         handleFileSelect,
         handleRemoveFile,
-        handleSubmit
+        handleSubmit,
+        isSubmitting
     } = useCreateEvent(onEventCreated, onBack, editEvent);
 
 
@@ -300,9 +305,10 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                         <button
                             onMouseDown={(e) => e.preventDefault()} // Prevent focus loss on click
                             onClick={handleSubmit}
-                            className={`w-full py-3.5 text-white font-bold text-lg rounded-full shadow-lg transition-all active:scale-[0.98] ${title.trim() ? 'bg-[#ff5722] hover:bg-[#f4511e] shadow-orange-500/25' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                            disabled={!title.trim() || isSubmitting}
+                            className={`w-full py-3.5 text-white font-bold text-lg rounded-full shadow-lg transition-all active:scale-[0.98] ${title.trim() && !isSubmitting ? 'bg-[#ff5722] hover:bg-[#f4511e] shadow-orange-500/25' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
                         >
-                            {editEvent ? 'Lưu thay đổi' : 'Đăng'}
+                            {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : (editEvent ? 'Lưu thay đổi' : 'Đăng')}
                         </button>
                     </div>
                 )}
@@ -311,9 +317,10 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                 <div className={`px-4 pb-6 ${isFocused ? 'opacity-0 pointer-events-none h-0' : ''}`}>
                     <button
                         onClick={handleSubmit}
-                        className={`w-full py-3.5 text-white font-bold text-lg rounded-full shadow-lg transition-all active:scale-[0.98] ${title.trim() ? 'bg-[#ff5722] hover:bg-[#f4511e] shadow-orange-500/25' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                        disabled={!title.trim() || isSubmitting}
+                        className={`w-full py-3.5 text-white font-bold text-lg rounded-full shadow-lg transition-all active:scale-[0.98] ${title.trim() && !isSubmitting ? 'bg-[#ff5722] hover:bg-[#f4511e] shadow-orange-500/25' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
                     >
-                        {editEvent ? 'Lưu thay đổi' : 'Đăng'}
+                        {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : (editEvent ? 'Lưu thay đổi' : 'Đăng')}
                     </button>
                 </div>
 

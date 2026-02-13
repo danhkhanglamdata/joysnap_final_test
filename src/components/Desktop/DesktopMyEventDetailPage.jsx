@@ -69,6 +69,8 @@ const DesktopMyEventDetailPage = () => {
 
     // ========== FETCH COMMENTS (same as mobile EventComments) ==========
     useEffect(() => {
+        const controller = new AbortController();
+
         const fetchComments = async () => {
             if (!eventId) {
                 setIsLoadingComments(false);
@@ -77,9 +79,10 @@ const DesktopMyEventDetailPage = () => {
 
             try {
                 const response = await getCommentsByEventId(eventId);
+                if (controller.signal.aborted) return;
 
                 // Transform API data to match UI format (identical to mobile EventComments)
-                const transformedComments = response.items.map((item, index) => {
+                const transformedComments = (response.items || []).map((item, index) => {
                     let type = 'text';
                     if (item.media && item.message) {
                         type = 'image_text';
@@ -106,13 +109,15 @@ const DesktopMyEventDetailPage = () => {
 
                 setComments(transformedComments);
             } catch (err) {
+                if (controller.signal.aborted) return;
                 console.error('Failed to fetch comments:', err);
             } finally {
-                setIsLoadingComments(false);
+                if (!controller.signal.aborted) setIsLoadingComments(false);
             }
         };
 
         fetchComments();
+        return () => controller.abort();
     }, [eventId]);
 
     // Masonry Layout Logic (Fixed 3 Columns)

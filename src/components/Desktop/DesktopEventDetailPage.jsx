@@ -37,6 +37,8 @@ const DesktopEventDetailPage = ({ showNavbar = true }) => {
     // Fixed 3 Columns for PC Web
     const columnCount = 3;
 
+    const backPath = user ? '/home' : '/guest';
+
     const handleJoinSuccess = (data) => {
         setEventData(data);
         setRequirePassword(false);
@@ -75,10 +77,13 @@ const DesktopEventDetailPage = ({ showNavbar = true }) => {
     }, [eventId]);
 
     // ========== FETCH COMMENTS ==========
+    // Chỉ phụ thuộc vào eventId và requirePassword.
+    // eventData được đọc trực tiếp để guard, không cần trong deps (tránh re-fetch thừa).
     useEffect(() => {
+        const controller = new AbortController();
+
         const fetchComments = async () => {
-            // Only fetch comments if we have event data and don't require password
-            if (!eventId || requirePassword || !eventData) {
+            if (!eventId || requirePassword) {
                 setIsLoadingComments(false);
                 return;
             }
@@ -86,9 +91,10 @@ const DesktopEventDetailPage = ({ showNavbar = true }) => {
             try {
                 setIsLoadingComments(true);
                 const response = await getCommentsByEventId(eventId);
+                if (controller.signal.aborted) return;
 
                 // Transform API data to match UI format (identical to mobile EventComments)
-                const transformedComments = response.items.map((item, index) => {
+                const transformedComments = (response.items || []).map((item, index) => {
                     let type = 'text';
                     if (item.media && item.message) {
                         type = 'image_text';
@@ -115,14 +121,16 @@ const DesktopEventDetailPage = ({ showNavbar = true }) => {
 
                 setComments(transformedComments);
             } catch (err) {
+                if (controller.signal.aborted) return;
                 console.error('Failed to fetch comments:', err);
             } finally {
-                setIsLoadingComments(false);
+                if (!controller.signal.aborted) setIsLoadingComments(false);
             }
         };
 
         fetchComments();
-    }, [eventId, requirePassword, eventData]); // Add dependencies
+        return () => controller.abort();
+    }, [eventId, requirePassword]);
 
     // Masonry Layout Logic (Fixed 3 Columns)
     const columns = useMemo(() => {
@@ -143,7 +151,7 @@ const DesktopEventDetailPage = ({ showNavbar = true }) => {
                         eventId={eventId}
                         eventName={eventData?.name || ''}
                         onJoinSuccess={handleJoinSuccess}
-                        onBack={() => navigate('/home')}
+                        onBack={() => navigate(backPath)}
                     />
                 </div>
             </div>
@@ -165,7 +173,7 @@ const DesktopEventDetailPage = ({ showNavbar = true }) => {
             <div className="min-h-screen bg-[#faf9f9] flex flex-col items-center justify-center p-6">
                 <p className="text-red-500 text-center mb-4">{eventError || 'Không tìm thấy event'}</p>
                 <button
-                    onClick={() => navigate('/home')}
+                    onClick={() => navigate(backPath)}
                     className="px-6 py-2 bg-[#ff5722] text-white rounded-full"
                 >
                     Quay lại
@@ -194,11 +202,11 @@ const DesktopEventDetailPage = ({ showNavbar = true }) => {
                 {/* 0. BREADCRUMBS / BACK BUTTON */}
                 <div className="flex items-center gap-4 mb-6">
                     <button
-                        onClick={() => navigate('/home')}
+                        onClick={() => navigate(backPath)}
                         className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-100 rounded-xl text-sm font-bold text-gray-600 hover:text-[#ff5722] hover:border-[#ff5722] transition-all shadow-sm active:scale-95"
                     >
                         <ChevronLeft className="w-5 h-5" />
-                        Quay lại bảng tin
+                        {user ? 'Quay lại bảng tin' : 'Quay lại trang chủ'}
                     </button>
                 </div>
 

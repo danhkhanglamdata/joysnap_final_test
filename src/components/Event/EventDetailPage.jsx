@@ -102,12 +102,12 @@ const EventDetailPage = ({ onBack, onCreateEvent, onHomeClick, onScanClick }) =>
         toast.className = 'fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-black/80 text-white px-4 py-2 rounded-full text-sm z-[100] animate-fade-in-up';
         toast.innerText = 'Đã xóa sự kiện';
         document.body.appendChild(toast);
-        setTimeout(() => toast.remove(), 2000);
-
-        // Navigate Home
-        setTimeout(() => {
+        const toastTimer = setTimeout(() => toast.remove(), 2000);
+        const navTimer = setTimeout(() => {
             onHomeClick ? onHomeClick() : navigate('/home');
         }, 500);
+        // Cleanup timers nếu component unmount trước khi timeout hoàn thành
+        return () => { clearTimeout(toastTimer); clearTimeout(navTimer); };
     };
 
     const handleEditEvent = () => {

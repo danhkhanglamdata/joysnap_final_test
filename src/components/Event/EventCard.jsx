@@ -106,9 +106,11 @@ const EventCard = React.memo(({ event, onEventClick }) => {
         </div>
     );
 }, (prevProps, nextProps) => {
-    // Only re-render if event data or active status changes
+    // Re-render nếu id, active status, hoặc comment count thay đổi
     return prevProps.event.id === nextProps.event.id &&
-        prevProps.event.active === nextProps.event.active;
+        prevProps.event.active === nextProps.event.active &&
+        prevProps.event.comments === nextProps.event.comments &&
+        prevProps.event.totalComments === nextProps.event.totalComments;
 });
 
 export default EventCard;

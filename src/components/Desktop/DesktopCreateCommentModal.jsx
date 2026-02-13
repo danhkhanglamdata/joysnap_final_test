@@ -1,9 +1,16 @@
-import React, { useRef, useEffect } from 'react';
-import { User, UserX, Lock, Globe, ImageIcon, X, Repeat2, Send, Smile } from 'lucide-react';
+import React, { useRef, useEffect, useState } from 'react';
+import { User, UserX, Lock, Globe, ImageIcon, X, Repeat2, Send, Smile, Search } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useShareComment } from '../../hooks/useShareComment';
 import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 import CustomSelect from '../Common/CustomSelect';
+
+// Giphy Imports
+import { Grid } from '@giphy/react-components';
+import { GiphyFetch } from '@giphy/js-fetch-api';
+
+// Initialize Giphy
+const gf = new GiphyFetch(import.meta.env.VITE_GIPHY_API_KEY || 'OIvCEUaOHkFlceDKCHsozX0Endlh00eO');
 
 const DesktopCreateCommentModal = ({ isOpen, onClose, eventData, currentUser, onCommentAdded, isHost = false }) => {
     const fileInputRef = useRef(null);
@@ -35,10 +42,16 @@ const DesktopCreateCommentModal = ({ isOpen, onClose, eventData, currentUser, on
         mediaFile,
         isFlipped, setIsFlipped,
         handleFileSelect,
+        handleGifSelect, // Existing handler from hook
         handleRemoveMedia,
         handleSubmit,
-        guestName, setGuestName
+        guestName, setGuestName,
+        showGifPicker, setShowGifPicker // UI state from hook
     } = useShareComment(eventData, mockNavigate, isHost, null);
+
+    // Giphy Search State
+    const [gifTerm, setGifTerm] = useState('');
+    const fetchGifs = (offset) => gf.search(gifTerm || 'trending', { offset, limit: 10 });
 
     // Force profile mode for Host/Guest initial state
     useEffect(() => {
@@ -59,6 +72,9 @@ const DesktopCreateCommentModal = ({ isOpen, onClose, eventData, currentUser, on
     const currentName = mode === 'anonymous'
         ? 'Người ẩn danh'
         : (currentUser ? (currentUser.name || currentUser.firstName + ' ' + currentUser.lastName || 'Tôi') : (guestName || 'Người dùng ẩn danh'));
+
+    // Responsive Grid Width
+    const gridWidth = Math.min(600, window.innerWidth - 48);
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -90,7 +106,7 @@ const DesktopCreateCommentModal = ({ isOpen, onClose, eventData, currentUser, on
                 </div>
 
                 {/* Scrollable Content */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar">
+                <div className="flex-1 overflow-y-auto custom-scrollbar relative">
                     {/* User Profile Info */}
                     <div className="p-4 flex items-center gap-6 bg-gray-50/30">
                         {currentUser ? (
@@ -204,6 +220,48 @@ const DesktopCreateCommentModal = ({ isOpen, onClose, eventData, currentUser, on
                             </div>
                         </div>
                     )}
+
+                    {/* GIF PICKER OVERLAY - Absolute, covering the textarea area */}
+                    <AnimatePresence>
+                        {showGifPicker && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: 20 }}
+                                className="absolute inset-0 z-20 bg-white flex flex-col"
+                            >
+                                <div className="p-4 border-b border-gray-100 flex items-center gap-3">
+                                    <div className="flex-1 relative">
+                                        <input
+                                            type="text"
+                                            placeholder="Tìm kiếm GIF..."
+                                            className="w-full pl-10 pr-4 py-2 bg-gray-100 rounded-xl outline-none focus:ring-2 focus:ring-[#ff5722]"
+                                            value={gifTerm}
+                                            onChange={(e) => setGifTerm(e.target.value)}
+                                            autoFocus
+                                        />
+                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                    </div>
+                                    <button
+                                        onClick={() => setShowGifPicker(false)}
+                                        className="p-2 hover:bg-gray-100 rounded-full"
+                                    >
+                                        <X className="w-6 h-6 text-gray-500" />
+                                    </button>
+                                </div>
+                                <div className="flex-1 overflow-y-auto p-4 flex justify-center custom-scrollbar">
+                                    <Grid
+                                        width={gridWidth}
+                                        columns={3}
+                                        fetchGifs={fetchGifs}
+                                        key={gifTerm} // Force re-render on search
+                                        onGifClick={handleGifSelect}
+                                        noLink
+                                    />
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
 
                 {/* Footer Actions */}
@@ -216,7 +274,10 @@ const DesktopCreateCommentModal = ({ isOpen, onClose, eventData, currentUser, on
                             <ImageIcon className="w-6 h-6" />
                             <span className="hidden sm:inline font-bold text-sm">Ảnh / Video</span>
                         </button>
-                        <button className="p-3 rounded-xl hover:bg-blue-50 text-gray-500 hover:text-blue-600 transition-all flex items-center gap-2">
+                        <button
+                            onClick={() => setShowGifPicker(true)}
+                            className={`p-3 rounded-xl hover:bg-blue-50 transition-all flex items-center gap-2 ${showGifPicker ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:text-blue-600'}`}
+                        >
                             <div className="border-[1.5px] border-current rounded px-1 text-[9px] font-bold leading-none h-4 flex items-center">GIF</div>
                             <span className="hidden sm:inline font-bold text-sm">GIF</span>
                         </button>

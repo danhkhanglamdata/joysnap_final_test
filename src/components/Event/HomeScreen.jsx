@@ -203,7 +203,7 @@ const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
                 onCreateEvent={onCreateEvent}
                 onScanClick={onScanClick}
                 onHomeClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                onProfileClick={() => window.location.href = '/profile'}
+                onProfileClick={() => navigate('/profile')}
             />
         </div>
     );

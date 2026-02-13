@@ -10,6 +10,8 @@ import { useCreateEvent } from '../../hooks/useCreateEvent';
 import { useAuth } from '../../hooks/useAuth';
 import { EventContext } from '../../contexts/EventContext';
 import { EVENT_TYPES, EVENT_TYPE_LABELS } from '../../services/eventService';
+// Import DEFAULT_AVATAR from AuthContext to ensure consistency
+import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 import DesktopThanksCard from './DesktopThanksCard';
 import DesktopEventShareScreen from './DesktopEventShareScreen';
 
@@ -34,7 +36,6 @@ const DesktopCreateEventModal = ({ isOpen, onClose }) => {
 
     // API Base URL for resolving relative image paths
     const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://84.247.147.193:8080';
-    const DEFAULT_AVATAR = "https://i.pravatar.cc/150?img=12";
 
     /**
      * Resolve image URL - handles relative paths from server
@@ -47,7 +48,8 @@ const DesktopCreateEventModal = ({ isOpen, onClose }) => {
     };
 
     const userAvatar = resolveUrl(user?.avatarUrl || user?.avatar);
-    const userName = user?.name || (user?.firstName ? `${user.firstName} ${user.lastName}` : "User");
+    // Consistent name display matching DesktopSettingsPage and DesktopProfilePage
+    const userName = user?.name || (user?.firstName ? `${user.firstName} ${user.lastName || ''}` : "User");
 
     // Determine current step from URL
     const getStepFromUrl = () => {
@@ -87,7 +89,8 @@ const DesktopCreateEventModal = ({ isOpen, onClose }) => {
         selectedFiles,
         handleFileSelect,
         handleRemoveFile,
-        handleSubmit
+        handleSubmit,
+        isSubmitting
     } = useCreateEvent(
         (eventDataFromHook) => {
             setCreatedEventId(eventDataFromHook.eventId);
@@ -422,13 +425,13 @@ const DesktopCreateEventModal = ({ isOpen, onClose }) => {
                 <div className="p-6 border-t border-gray-100 bg-white">
                     <button
                         onClick={handleSubmit}
-                        disabled={!title.trim()}
-                        className={`w-full py-3 rounded-xl font-bold text-lg transition-all ${title.trim()
+                        disabled={!title.trim() || isSubmitting}
+                        className={`w-full py-3 rounded-xl font-bold text-lg transition-all ${title.trim() && !isSubmitting
                             ? 'bg-[#ff5722] hover:bg-[#f4511e] text-white shadow-lg shadow-orange-500/20 active:scale-[0.98]'
                             : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                             }`}
                     >
-                        Đăng bài
+                        {isSubmitting ? 'Đang đăng...' : 'Đăng bài'}
                     </button>
                 </div>
             </div>

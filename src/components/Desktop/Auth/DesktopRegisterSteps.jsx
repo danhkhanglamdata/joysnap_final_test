@@ -62,31 +62,108 @@ export const DesktopStepName = ({ onNext, initialData }) => {
 
 // ============ STEP 2: DOB ============
 export const DesktopStepDOB = ({ onNext, initialData }) => {
-    const [dob, setDob] = useState(initialData?.dob || '');
-    const isValid = dob.length > 0;
+    // Parse initial data if exists
+    const parseInitialDate = () => {
+        if (!initialData?.dob) return { d: '', m: '', y: '' };
+        const [year, month, day] = initialData.dob.split('-');
+        return { d: parseInt(day).toString(), m: parseInt(month).toString(), y: year };
+    };
+
+    const initial = parseInitialDate();
+    const [day, setDay] = useState(initial.d);
+    const [month, setMonth] = useState(initial.m);
+    const [year, setYear] = useState(initial.y);
+
+    // Generate ranges
+    const currentYear = new Date().getFullYear();
+    const days = Array.from({ length: 31 }, (_, i) => i + 1);
+    const months = Array.from({ length: 12 }, (_, i) => i + 1);
+    const years = Array.from({ length: 100 }, (_, i) => currentYear - i);
+
+    const isValidDate = () => {
+        if (!day || !month || !year) return false;
+        const d = parseInt(day);
+        const m = parseInt(month);
+        const y = parseInt(year);
+        const date = new Date(y, m - 1, d);
+        return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
+    };
+
+    const handleNext = () => {
+        if (isValidDate()) {
+            // Format to YYYY-MM-DD for consistency with backend expectation
+            const formattedDate = `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+            onNext({ dob: formattedDate });
+        }
+    };
 
     return (
         <div className="space-y-6 animate-fade-in">
             <div>
                 <label className="block text-[11px] sm:text-xs font-bold text-gray-400 mb-1.5 sm:mb-2 ml-1 uppercase tracking-wider">Ngày sinh <span className="text-red-500">*</span></label>
-                <div className="relative">
-                    <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                        type="date"
-                        value={dob}
-                        onChange={(e) => setDob(e.target.value)}
-                        className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 pl-12 pr-4 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white"
-                    />
+
+                <div className="grid grid-cols-3 gap-3">
+                    {/* DAY */}
+                    <div className="relative">
+                        <select
+                            value={day}
+                            onChange={(e) => setDay(e.target.value)}
+                            className="w-full bg-gray-100 text-gray-900 px-4 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white appearance-none cursor-pointer"
+                        >
+                            <option value="" disabled>Ngày</option>
+                            {days.map(d => (
+                                <option key={d} value={d}>{d}</option>
+                            ))}
+                        </select>
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                    </div>
+
+                    {/* MONTH */}
+                    <div className="relative">
+                        <select
+                            value={month}
+                            onChange={(e) => setMonth(e.target.value)}
+                            className="w-full bg-gray-100 text-gray-900 px-4 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white appearance-none cursor-pointer"
+                        >
+                            <option value="" disabled>Tháng</option>
+                            {months.map(m => (
+                                <option key={m} value={m}>Tháng {m}</option>
+                            ))}
+                        </select>
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                    </div>
+
+                    {/* YEAR */}
+                    <div className="relative">
+                        <select
+                            value={year}
+                            onChange={(e) => setYear(e.target.value)}
+                            className="w-full bg-gray-100 text-gray-900 px-4 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white appearance-none cursor-pointer"
+                        >
+                            <option value="" disabled>Năm</option>
+                            {years.map(y => (
+                                <option key={y} value={y}>{y}</option>
+                            ))}
+                        </select>
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                    </div>
                 </div>
+
                 <p className="text-xs text-gray-500 mt-2 ml-1">
                     Thông tin này giúp chúng tôi mang đến trải nghiệm phù hợp với lứa tuổi của bạn.
                 </p>
             </div>
 
             <button
-                onClick={() => onNext({ dob })}
-                disabled={!isValid}
-                className={`w-full py-4 rounded-xl font-bold text-lg transition-all ${isValid
+                onClick={handleNext}
+                disabled={!isValidDate()}
+                className={`w-full py-4 rounded-xl font-bold text-lg transition-all ${isValidDate()
                     ? 'bg-[#ff5722] text-white hover:bg-[#f4511e] shadow-lg shadow-orange-500/20 active:scale-[0.98]'
                     : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                     }`}

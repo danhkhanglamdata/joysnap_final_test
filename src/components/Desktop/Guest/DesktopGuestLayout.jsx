@@ -2,12 +2,10 @@ import React, { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
 import LoginRequestModal from './LoginRequestModal';
-import { useAuth } from '../../../hooks/useAuth'; // Import for Dev Switch
 
 const DesktopGuestLayout = () => {
     const navigate = useNavigate();
     const [showLoginModal, setShowLoginModal] = useState(false);
-    const { login } = useAuth(); // For Dev Switch
 
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col font-sans text-gray-900 relative">
@@ -24,17 +22,6 @@ const DesktopGuestLayout = () => {
 
                     {/* Actions */}
                     <div className="flex items-center gap-4">
-                        {/* DEV SWITCH */}
-                        <button
-                            onClick={async () => {
-                                await login('test@example.com', 'password');
-                                navigate('/');
-                            }}
-                            className="bg-gray-800 text-white px-2 py-1 rounded text-xs opacity-50 hover:opacity-100 mr-2"
-                        >
-                            🔄 Dev: User
-                        </button>
-
                         <button
                             onClick={() => navigate('/login')}
                             className="text-sm font-semibold text-gray-600 hover:text-[#ff5722] transition-colors"

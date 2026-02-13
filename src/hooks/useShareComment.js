@@ -128,19 +128,52 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
         }
     };
 
-    const handleGifSelect = (gif) => {
-        const gifUrl = gif.images.original.url;
-        setMediaFile({
-            type: 'gif',
-            preview: gifUrl,
-            id: gif.id,
-            name: 'funny.gif',
-            isUploading: false,
-            mediaId: null // GIFs usually just store URL or ID differently, assume URL for now
-        });
-        setIsFlipped(false);
-        setShowGifPicker(false);
-        setError('');
+    const handleGifSelect = async (gif, e) => {
+        if (e) e.preventDefault();
+
+        try {
+            const gifUrl = gif.images.original.url;
+
+            // Set temporary state for preview
+            setMediaFile({
+                type: 'gif',
+                preview: gifUrl,
+                id: gif.id,
+                name: `giphy-${gif.id}.gif`,
+                isUploading: true,
+                mediaId: null,
+                error: null
+            });
+
+            setShowGifPicker(false);
+            setError('');
+
+            // Fetch the GIF blob to upload to backend
+            const response = await fetch(gifUrl);
+            const blob = await response.blob();
+            const file = new File([blob], `giphy-${gif.id}.gif`, { type: 'image/gif' });
+
+            // Upload immediately like images
+            const uploadResult = await uploadMedia([file]);
+
+            if (uploadResult.success && uploadResult.media.length > 0) {
+                setMediaFile(prev => ({
+                    ...prev,
+                    isUploading: false,
+                    mediaId: uploadResult.media[0].id
+                }));
+            } else {
+                throw new Error('Upload failed');
+            }
+        } catch (err) {
+            console.error("GIF processing error:", err);
+            setMediaFile(prev => ({
+                ...prev,
+                isUploading: false,
+                error: 'Failed to process GIF'
+            }));
+            setError('Không thể tải GIF. Vui lòng thử lại.');
+        }
     };
 
     const handleRemoveMedia = () => {

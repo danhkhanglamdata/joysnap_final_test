@@ -40,6 +40,7 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
     const [showDescriptionEditor, setShowDescriptionEditor] = useState(false);
     const [titleError, setTitleError] = useState('');
     const [isInputFocused, setIsInputFocused] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     // ============ HANDLERS ============
 
@@ -60,6 +61,13 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
                 alert('Chỉ được upload tối đa 20 ảnh!');
                 return;
             }
+            // Kiểm tra kích thước từng ảnh (tối đa 10MB)
+            for (const file of files) {
+                if (file.size > 10 * 1024 * 1024) {
+                    alert(`Ảnh "${file.name}" quá lớn! Vui lòng chọn ảnh nhỏ hơn 10MB.`);
+                    return;
+                }
+            }
         }
 
         if (fileType === 'video') {
@@ -67,6 +75,13 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
             if (currentVideos.length + files.length > 2) {
                 alert('Chỉ được upload tối đa 2 video!');
                 return;
+            }
+            // Kiểm tra kích thước từng video (tối đa 100MB)
+            for (const file of files) {
+                if (file.size > 100 * 1024 * 1024) {
+                    alert(`Video "${file.name}" quá lớn! Vui lòng chọn video nhỏ hơn 100MB.`);
+                    return;
+                }
             }
         }
 
@@ -149,6 +164,9 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
      * Submit Form
      */
     const handleSubmit = async () => {
+        // Tránh double submit
+        if (isSubmitting) return;
+
         // Validation
         setTitleError('');
         if (!title.trim()) {
@@ -156,6 +174,7 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
             return;
         }
 
+        setIsSubmitting(true);
         try {
             // Map category to EVENT_TYPE
             const categoryToEventType = {
@@ -203,15 +222,21 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
         } catch (error) {
             console.error('Submit error:', error);
             alert('Có lỗi xảy ra khi tạo event. Vui lòng thử lại.');
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
     /**
-     * Cleanup Object URLs on unmount to prevent memory leaks
+     * Cleanup Object URLs khi unmount để tránh memory leak.
+     * Dùng ref để luôn có danh sách mới nhất mà không cần selectedFiles trong deps.
      */
+    const selectedFilesRef = useRef(selectedFiles);
+    useEffect(() => { selectedFilesRef.current = selectedFiles; }, [selectedFiles]);
+
     useEffect(() => {
         return () => {
-            selectedFiles.forEach(file => {
+            selectedFilesRef.current.forEach(file => {
                 if (file.preview && file.preview.startsWith('blob:')) {
                     URL.revokeObjectURL(file.preview);
                 }
@@ -220,7 +245,7 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
                 }
             });
         };
-    }, [selectedFiles]);
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps -- cleanup chỉ cần chạy khi unmount
 
     return {
         // State
@@ -241,6 +266,7 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
         // Action Handlers
         handleFileSelect,
         handleRemoveFile,
-        handleSubmit
+        handleSubmit,
+        isSubmitting
     };
 };

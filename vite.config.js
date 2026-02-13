@@ -80,13 +80,22 @@ export default defineConfig({
 
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/api\.Joysnap\.com\/.*$/,
+            // Cache API responses - match cả IP backend và domain nếu đổi sau
+            urlPattern: ({ url }) => {
+              const apiBase = import.meta?.env?.VITE_API_BASE_URL || 'http://84.247.147.193:8080';
+              try {
+                const base = new URL(apiBase);
+                return url.origin === base.origin && url.pathname.startsWith('/api');
+              } catch {
+                return false;
+              }
+            },
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api-cache',
               expiration: {
                 maxEntries: 50,
-                maxAgeSeconds: 60 * 60 * 24
+                maxAgeSeconds: 60 * 60 * 2 // 2 giờ thay vì 24 giờ để data luôn fresh
               },
               cacheableResponse: {
                 statuses: [0, 200]

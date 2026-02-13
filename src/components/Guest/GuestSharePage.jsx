@@ -93,17 +93,48 @@ const GuestSharePage = () => {
         }
     };
 
-    const handleGifSelect = (gif) => {
-        const gifUrl = gif.images.original.url;
-        setMediaFile({
-            type: 'gif',
-            preview: gifUrl,
-            id: gif.id,
-            name: 'funny.gif'
-        });
-        setIsFlipped(false);
-        setShowGifPicker(false);
-        setError(''); // Clear error
+    const handleGifSelect = async (gif) => {
+        try {
+            const gifUrl = gif.images.original.url;
+
+            // Set preview immediately
+            setMediaFile({
+                type: 'gif',
+                preview: gifUrl,
+                id: gif.id,
+                name: 'funny.gif',
+                isUploading: true,
+                mediaId: null
+            });
+            setIsFlipped(false);
+            setShowGifPicker(false);
+            setError('');
+
+            // Fetch the GIF as a blob
+            const response = await fetch(gifUrl);
+            const blob = await response.blob();
+            const file = new File([blob], 'giphy.gif', { type: 'image/gif' });
+
+            // Upload to backend
+            const uploadRes = await uploadMedia([file]);
+
+            if (uploadRes.success && uploadRes.media.length > 0) {
+                setMediaFile(prev => prev ? {
+                    ...prev,
+                    isUploading: false,
+                    mediaId: uploadRes.media[0].id
+                } : null);
+            } else {
+                throw new Error('Upload failed');
+            }
+        } catch (err) {
+            console.error('Error processing GIF:', err);
+            setMediaFile(prev => prev ? {
+                ...prev,
+                isUploading: false,
+                error: 'Failed to upload GIF'
+            } : null);
+        }
     };
 
     const handleRemoveMedia = () => {
