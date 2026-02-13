@@ -132,8 +132,8 @@ export const flipImageFile = (file) => {
  */
 export const processImageFile = (file) => {
     return new Promise((resolve) => {
-        // Nếu không phải ảnh, trả về luôn
-        if (!file.type.startsWith('image/')) {
+        // Nếu không phải ảnh hoặc là ảnh GIF, trả về luôn để giữ nguyên hiệu ứng động
+        if (!file.type.startsWith('image/') || file.type === 'image/gif') {
             resolve(file);
             return;
         }

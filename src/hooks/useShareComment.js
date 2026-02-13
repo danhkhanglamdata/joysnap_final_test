@@ -116,13 +116,17 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
             }
         } catch (err) {
             console.error('Upload error:', err);
+            const errorMessage = err.message === 'Network Error'
+                ? 'Lỗi kết nối mạng'
+                : (err.status === 413 ? 'File quá lớn cho server' : 'Upload thất bại');
+
             // Update state with error
             setMediaFile(prev => {
                 if (!prev || prev.preview !== preview) return prev;
                 return {
                     ...prev,
                     isUploading: false,
-                    error: 'Upload failed'
+                    error: errorMessage
                 };
             });
         }

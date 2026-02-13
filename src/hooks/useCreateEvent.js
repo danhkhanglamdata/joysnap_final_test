@@ -131,8 +131,12 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
                 ));
             } catch (err) {
                 console.error('Upload error for file:', fileObj.name, err);
+                const errorMessage = err.message === 'Network Error'
+                    ? 'Lỗi kết nối mạng'
+                    : (err.status === 413 ? 'File quá lớn cho server' : 'Upload thất bại');
+
                 setSelectedFiles(prev => prev.map(f =>
-                    f.id === fileObj.id ? { ...f, isUploading: false, error: 'Upload failed' } : f
+                    f.id === fileObj.id ? { ...f, isUploading: false, error: errorMessage } : f
                 ));
             }
         });
@@ -187,6 +191,12 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
             const uploadingFiles = selectedFiles.filter(f => f.isUploading);
             if (uploadingFiles.length > 0) {
                 alert('Vui lòng đợi quá trình upload ảnh/video hoàn tất!');
+                return;
+            }
+
+            const errorFiles = selectedFiles.filter(f => f.error);
+            if (errorFiles.length > 0) {
+                alert('Có một số file bị lỗi upload. Vui lòng xóa chúng trước khi tiếp tục.');
                 return;
             }
 
