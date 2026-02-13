@@ -164,6 +164,9 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
                 'work': EVENT_TYPES.WORK,
                 'travel': EVENT_TYPES.TRAVEL,
                 'individual': EVENT_TYPES.INDIVIDUAL,
+                'entertainment': EVENT_TYPES.OTHER,
+                'company': EVENT_TYPES.WORK,
+                'birthday': EVENT_TYPES.OTHER,
                 'other': EVENT_TYPES.OTHER
             };
 

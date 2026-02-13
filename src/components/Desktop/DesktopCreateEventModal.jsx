@@ -1,13 +1,15 @@
-import React, { useRef, useState, useContext } from 'react';
+import React, { useRef, useState, useContext, useEffect } from 'react';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-    X, Image as ImageIcon, Globe, Lock, Tag, Smile,
+    X, Image as ImageIcon, Globe, Lock, Tag, AlignLeft,
     Users, Plane, Cake, Briefcase, Heart, PartyPopper,
-    Eye, Sparkles, Check, ChevronDown
+    Eye, Sparkles, Check, ChevronDown, Smile, Plus
 } from 'lucide-react';
 import { useCreateEvent } from '../../hooks/useCreateEvent';
 import { useAuth } from '../../hooks/useAuth';
 import { EventContext } from '../../contexts/EventContext';
+import { EVENT_TYPES, EVENT_TYPE_LABELS } from '../../services/eventService';
 import DesktopThanksCard from './DesktopThanksCard';
 import DesktopEventShareScreen from './DesktopEventShareScreen';
 
@@ -20,23 +22,61 @@ import DesktopEventShareScreen from './DesktopEventShareScreen';
  * - Template title suggestions
  * - Better visual hierarchy
  * - Smooth animations
+ * - URL Routing synchronized (Sync with Mobile)
  */
 const DesktopCreateEventModal = ({ isOpen, onClose }) => {
-    if (!isOpen) return null;
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { eventId: urlEventId } = useParams();
 
     const { user } = useAuth();
-    const { updateEvent } = useContext(EventContext);
+    const { updateEvent, events } = useContext(EventContext);
+
+    // API Base URL for resolving relative image paths
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://84.247.147.193:8080';
+    const DEFAULT_AVATAR = "https://i.pravatar.cc/150?img=12";
+
+    /**
+     * Resolve image URL - handles relative paths from server
+     */
+    const resolveUrl = (url) => {
+        if (!url) return DEFAULT_AVATAR;
+        if (url.startsWith('http') || url.startsWith('data:')) return url;
+        const cleanUrl = url.startsWith('/') ? url : `/${url}`;
+        return `${API_BASE_URL}${cleanUrl}`;
+    };
+
+    const userAvatar = resolveUrl(user?.avatarUrl || user?.avatar);
+    const userName = user?.name || (user?.firstName ? `${user.firstName} ${user.lastName}` : "User");
+
+    // Determine current step from URL
+    const getStepFromUrl = () => {
+        if (location.pathname.includes('/thanks')) return 'thanks';
+        if (location.pathname.includes('/share')) return 'share';
+        return 'create';
+    };
 
     // State for flows
-    const [step, setStep] = useState('create');
-    const [createdEventId, setCreatedEventId] = useState(null);
+    const [step, setStep] = useState(getStepFromUrl());
+    const [createdEventId, setCreatedEventId] = useState(urlEventId || null);
     const [eventData, setEventData] = useState(null);
+
+    // Sync state with URL when it changes
+    useEffect(() => {
+        const newStep = getStepFromUrl();
+        setStep(newStep);
+        if (urlEventId) setCreatedEventId(urlEventId);
+
+        // If we have an eventId but no eventData (e.g. refresh on thanks page), try to get it from context
+        if (urlEventId && !eventData && events) {
+            const found = events.find(e => e.id === urlEventId || e.eventId === urlEventId);
+            if (found) setEventData(found);
+        }
+    }, [location.pathname, urlEventId, events]);
+
     // Dropdown states
     const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
     const [showPrivacyDropdown, setShowPrivacyDropdown] = useState(false);
-
-    const userAvatar = user?.avatar || "https://i.pravatar.cc/150?img=12";
-    const userName = user?.firstName ? `${user.firstName} ${user.lastName}` : "Danh Khang";
 
     // Hook logic
     const {
@@ -50,9 +90,9 @@ const DesktopCreateEventModal = ({ isOpen, onClose }) => {
         handleSubmit
     } = useCreateEvent(
         (eventDataFromHook) => {
-            setCreatedEventId(eventDataFromHook.id);
+            setCreatedEventId(eventDataFromHook.eventId);
             setEventData(eventDataFromHook);
-            setStep('thanks');
+            navigate(`/event/${eventDataFromHook.eventId}/thanks`);
         },
         onClose
     );
@@ -64,37 +104,38 @@ const DesktopCreateEventModal = ({ isOpen, onClose }) => {
         if (createdEventId) {
             await updateEvent(createdEventId, { thanksCard: cardData });
         }
-        setStep('share');
+        navigate(`/event/${createdEventId}/share`);
     };
 
     const handleSkipThanks = () => {
-        setStep('share');
+        navigate(`/event/${createdEventId}/share`);
     };
 
     const handleShareComplete = () => {
-        onClose();
-        setStep('create');
-        setCreatedEventId(null);
-        setEventData(null);
+        if (createdEventId) {
+            navigate(`/event/my/${createdEventId}`);
+        } else {
+            onClose();
+        }
     };
 
     // Template suggestions
     const templates = [
-        { title: 'Chuyến đi đáng nhớ', category: 'travel' },
-        { title: 'Sinh nhật vui vẻ', category: 'birthday' },
-        { title: 'Khoảnh khắc gia đình', category: 'family' },
-        { title: 'Họp mặt bạn bè', category: 'friends' },
-        { title: 'Sự kiện công ty', category: 'company' },
+        { title: 'Chuyến đi đáng nhớ', category: EVENT_TYPES.TRAVEL },
+        { title: 'Sinh nhật vui vẻ', category: EVENT_TYPES.OTHER }, // No specific BIRTHDAY type in service
+        { title: 'Khoảnh khắc gia đình', category: EVENT_TYPES.FAMILY },
+        { title: 'Họp mặt bạn bè', category: EVENT_TYPES.FRIENDS },
+        { title: 'Sự kiện công ty', category: EVENT_TYPES.WORK },
     ];
 
-    // Category options with icons
+    // Category options (Text only as requested)
     const categories = [
-        { value: 'family', label: 'Gia Đình', icon: Heart, color: 'pink' },
-        { value: 'friends', label: 'Bạn Bè', icon: Users, color: 'blue' },
-        { value: 'travel', label: 'Du Lịch', icon: Plane, color: 'cyan' },
-        { value: 'entertainment', label: 'Giải Trí', icon: PartyPopper, color: 'purple' },
-        { value: 'company', label: 'Công Ty', icon: Briefcase, color: 'gray' },
-        { value: 'birthday', label: 'Sinh Nhật', icon: Cake, color: 'orange' },
+        { value: EVENT_TYPES.FAMILY, label: EVENT_TYPE_LABELS.FAMILY, color: 'pink' },
+        { value: EVENT_TYPES.FRIENDS, label: EVENT_TYPE_LABELS.FRIENDS, color: 'blue' },
+        { value: EVENT_TYPES.TRAVEL, label: EVENT_TYPE_LABELS.TRAVEL, color: 'cyan' },
+        { value: EVENT_TYPES.INDIVIDUAL, label: EVENT_TYPE_LABELS.INDIVIDUAL, color: 'purple' },
+        { value: EVENT_TYPES.WORK, label: EVENT_TYPE_LABELS.WORK, color: 'gray' },
+        { value: EVENT_TYPES.OTHER, label: EVENT_TYPE_LABELS.OTHER, color: 'orange' },
     ];
 
     const selectedCategory = categories.find(c => c.value === category);
@@ -110,67 +151,10 @@ const DesktopCreateEventModal = ({ isOpen, onClose }) => {
         visible: { opacity: 1, scale: 1, y: 0 }
     };
 
-    // RENDER SHARE STEP
-    if (step === 'share') {
-        return (
-            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 text-gray-900 font-sans">
-                <motion.div
-                    className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-                    variants={backdropVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit="hidden"
-                />
-                <motion.div
-                    className="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden relative z-10 h-[85vh] flex flex-col"
-                    variants={modalVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit="hidden"
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    <DesktopEventShareScreen
-                        eventData={eventData}
-                        onComplete={handleShareComplete}
-                        onBack={() => setStep('thanks')}
-                    />
-                </motion.div>
-            </div>
-        );
-    }
+    if (!isOpen) return null;
 
-    // RENDER THANKS STEP
-    if (step === 'thanks') {
-        return (
-            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 text-gray-900 font-sans">
-                <motion.div
-                    className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-                    variants={backdropVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit="hidden"
-                    onClick={handleSkipThanks}
-                />
-                <motion.div
-                    className="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden relative z-10 h-[85vh] flex flex-col"
-                    variants={modalVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit="hidden"
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    <DesktopThanksCard
-                        onSubmit={handleThanksSubmit}
-                        onSkip={handleSkipThanks}
-                        onBack={handleSkipThanks}
-                    />
-                </motion.div>
-            </div>
-        );
-    }
-
-    // RENDER CREATE STEP
-    return (
+    // Helper to wrap steps in consistent modal shell
+    const renderModalShell = (content, size = "max-w-7xl", isThanksShare = false, isShareStep = false) => (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 text-gray-900 font-sans">
             {/* Backdrop */}
             <motion.div
@@ -179,414 +163,278 @@ const DesktopCreateEventModal = ({ isOpen, onClose }) => {
                 initial="hidden"
                 animate="visible"
                 exit="hidden"
-                onClick={onClose}
+                onClick={isShareStep ? handleShareComplete : (isThanksShare ? handleSkipThanks : onClose)}
             />
 
             {/* Modal Container */}
             <motion.div
-                className="bg-white w-full max-w-7xl rounded-3xl shadow-2xl overflow-hidden relative z-10 flex flex-col md:flex-row h-[90vh]"
+                className={`bg-white w-full ${size} rounded-3xl shadow-2xl overflow-hidden relative z-10 h-[90vh] flex flex-col`}
                 variants={modalVariants}
                 initial="hidden"
                 animate="visible"
                 exit="hidden"
+                onClick={(e) => e.stopPropagation()}
             >
                 {/* Close Button */}
-                <button
-                    onClick={onClose}
-                    className="absolute top-6 right-6 z-20 w-10 h-10 flex items-center justify-center rounded-full bg-black/5 hover:bg-black/10 transition-colors"
-                >
-                    <X className="w-6 h-6 text-gray-500" />
-                </button>
+                {!isThanksShare && (
+                    <button
+                        onClick={onClose}
+                        className="absolute top-6 right-6 z-20 w-10 h-10 flex items-center justify-center rounded-full bg-black/5 hover:bg-black/10 transition-colors"
+                    >
+                        <X className="w-6 h-6 text-gray-500" />
+                    </button>
+                )}
+                {content}
+            </motion.div>
+        </div>
+    );
 
-                {/* LEFT: FORM (60%) */}
-                <div className="w-full md:w-[60%] flex flex-col h-full bg-white">
-                    {/* Header */}
-                    <div className="p-8 border-b border-gray-100">
-                        <h2 className="font-bold text-3xl text-gray-900 mb-2">Tạo bài viết mới</h2>
-                        <p className="text-gray-500">Chia sẻ khoảnh khắc đáng nhớ của bạn</p>
-                    </div>
+    // RENDER SHARE STEP
+    if (step === 'share') {
+        return renderModalShell(
+            <div className="w-full h-full flex flex-col">
+                <DesktopEventShareScreen
+                    eventData={eventData}
+                    onComplete={handleShareComplete}
+                    onBack={() => navigate(`/event/${createdEventId}/thanks`)}
+                />
+            </div>,
+            "max-w-4xl",
+            true, // isThanksShare
+            true  // isShareStep
+        );
+    }
 
-                    {/* User Profile */}
-                    <div className="px-8 py-6 border-b border-gray-50">
+    // RENDER THANKS STEP
+    if (step === 'thanks') {
+        return renderModalShell(
+            <div className="w-full h-full flex flex-col">
+                <DesktopThanksCard
+                    eventId={createdEventId}
+                    onSubmit={handleThanksSubmit}
+                    onSkip={handleSkipThanks}
+                    onBack={handleSkipThanks}
+                />
+            </div>,
+            "max-w-2xl",
+            true
+        );
+    }
+
+    // RENDER CREATE STEP
+    return renderModalShell(
+        <>
+            {/* FORM CONTAINER */}
+            <div className="w-full flex flex-col h-full bg-white">
+                {/* Header */}
+                <div className="p-8 border-b border-gray-100">
+                    <h2 className="font-bold text-3xl text-gray-900 mb-2">Tạo bài viết mới</h2>
+                    <p className="text-gray-500">Chia sẻ khoảnh khắc đáng nhớ của bạn</p>
+                </div>
+
+                {/* User Profile + Selectors */}
+                <div className="px-8 py-6 border-b border-gray-50">
+                    <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
-                            <div className="w-14 h-14 rounded-full bg-gray-200 overflow-hidden shadow-sm">
+                            <div className="w-12 h-12 rounded-full bg-gray-200 overflow-hidden shadow-sm">
                                 <img src={userAvatar} alt="user" className="w-full h-full object-cover" />
                             </div>
-                            <div className="flex-1">
-                                <h4 className="font-bold text-lg text-gray-900">{userName}</h4>
-                            </div>
-                        </div>
+                            <div>
+                                <h4 className="font-bold text-gray-900">{userName}</h4>
+                                <div className="flex items-center gap-2 mt-1">
+                                    {/* Small Category Selector */}
+                                    <div className="relative">
+                                        <button
+                                            onClick={() => {
+                                                setShowCategoryDropdown(!showCategoryDropdown);
+                                                setShowPrivacyDropdown(false);
+                                            }}
+                                            className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-bold text-gray-500 hover:text-gray-900 transition-colors"
+                                        >
+                                            <Tag className="w-3 h-3" />
+                                            {categories.find(c => c.value === category)?.label || 'Thể loại'}
+                                            <ChevronDown className="w-3 h-3" />
+                                        </button>
+                                        <AnimatePresence>
+                                            {showCategoryDropdown && (
+                                                <motion.div
+                                                    initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 5 }}
+                                                    className="absolute top-full left-0 mt-1 bg-white border border-gray-100 rounded-lg shadow-xl overflow-hidden z-50 w-40"
+                                                >
+                                                    {categories.map((cat) => (
+                                                        <button
+                                                            key={cat.value}
+                                                            onClick={() => { setCategory(cat.value); setShowCategoryDropdown(false); }}
+                                                            className={`w-full flex items-center justify-between px-3 py-2 text-xs font-semibold hover:bg-gray-50 ${category === cat.value ? 'text-[#ff5722]' : 'text-gray-700'}`}
+                                                        >
+                                                            {cat.label}
+                                                            {category === cat.value && <Check className="w-3 h-3" />}
+                                                        </button>
+                                                    ))}
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+                                    </div>
 
-                        {/* Category & Privacy - Side by Side Dropdowns */}
-                        {/* Category & Privacy - Side by Side Custom Dropdowns */}
-                        <div className="grid grid-cols-2 gap-3 mt-4 relative z-20">
-                            {/* Category Dropdown */}
-                            <div className="space-y-2">
-                                <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                    <Tag className="w-4 h-4" />
-                                    Thể loại
-                                </label>
-                                <div className="relative">
-                                    <button
-                                        onClick={() => {
-                                            setShowCategoryDropdown(!showCategoryDropdown);
-                                            setShowPrivacyDropdown(false);
-                                        }}
-                                        className="w-full flex items-center justify-between px-4 py-2.5 bg-white border-2 border-gray-200 rounded-lg hover:border-gray-300 focus:outline-none focus:border-[#ff5722] transition-all"
-                                    >
-                                        <span className="text-sm font-semibold text-gray-700">
-                                            {categories.find(c => c.value === category)?.label || 'Chọn thể loại'}
-                                        </span>
-                                        <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${showCategoryDropdown ? 'rotate-180' : ''}`} />
-                                    </button>
+                                    <span className="text-gray-300">•</span>
 
-                                    {/* Dropdown Menu */}
-                                    <AnimatePresence>
-                                        {showCategoryDropdown && (
-                                            <motion.div
-                                                initial={{ opacity: 0, y: 5 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                exit={{ opacity: 0, y: 5 }}
-                                                className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden z-50 max-h-60 overflow-y-auto"
-                                            >
-                                                {categories.map((cat) => (
+                                    {/* Small Privacy Selector */}
+                                    <div className="relative">
+                                        <button
+                                            onClick={() => {
+                                                setShowPrivacyDropdown(!showPrivacyDropdown);
+                                                setShowCategoryDropdown(false);
+                                            }}
+                                            className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-bold text-gray-500 hover:text-gray-900 transition-colors"
+                                        >
+                                            {privacy === 'public' ? <Globe className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                                            {privacy === 'public' ? 'Công khai' : 'Riêng tư'}
+                                            <ChevronDown className="w-3 h-3" />
+                                        </button>
+                                        <AnimatePresence>
+                                            {showPrivacyDropdown && (
+                                                <motion.div
+                                                    initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 5 }}
+                                                    className="absolute top-full left-0 mt-1 bg-white border border-gray-100 rounded-lg shadow-xl overflow-hidden z-50 w-40"
+                                                >
                                                     <button
-                                                        key={cat.value}
-                                                        onClick={() => {
-                                                            setCategory(cat.value);
-                                                            setShowCategoryDropdown(false);
-                                                        }}
-                                                        className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-orange-50 transition-colors ${category === cat.value ? 'bg-orange-50 text-[#ff5722]' : 'text-gray-700'
-                                                            }`}
+                                                        onClick={() => { setPrivacy('public'); setShowPrivacyDropdown(false); }}
+                                                        className={`w-full flex items-center justify-between px-3 py-2 text-xs font-semibold hover:bg-gray-50 ${privacy === 'public' ? 'text-[#ff5722]' : 'text-gray-700'}`}
                                                     >
-                                                        <div className={`p-1.5 rounded-full ${category === cat.value ? 'bg-white' : 'bg-gray-100'}`}>
-                                                            <cat.icon className={`w-4 h-4 ${category === cat.value ? 'text-[#ff5722]' : 'text-gray-500'}`} />
-                                                        </div>
-                                                        <span className="text-sm font-semibold flex-1 text-left">{cat.label}</span>
-                                                        {category === cat.value && <Check className="w-4 h-4 text-[#ff5722]" />}
+                                                        Công khai
+                                                        {privacy === 'public' && <Check className="w-3 h-3" />}
                                                     </button>
-                                                ))}
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
-
-                                    {/* Click Outside Overlay */}
-                                    {showCategoryDropdown && (
-                                        <div
-                                            className="fixed inset-0 z-40 bg-transparent"
-                                            onClick={() => setShowCategoryDropdown(false)}
-                                        />
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Privacy Dropdown */}
-                            <div className="space-y-2">
-                                <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                    {privacy === 'public' ? <Globe className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-                                    Quyền riêng tư
-                                </label>
-                                <div className="relative">
-                                    <button
-                                        onClick={() => {
-                                            setShowPrivacyDropdown(!showPrivacyDropdown);
-                                            setShowCategoryDropdown(false);
-                                        }}
-                                        className="w-full flex items-center justify-between px-4 py-2.5 bg-white border-2 border-gray-200 rounded-lg hover:border-gray-300 focus:outline-none focus:border-[#ff5722] transition-all"
-                                    >
-                                        <div className="flex items-center gap-2">
-                                            {privacy === 'public' ? <Globe className="w-4 h-4 text-gray-500" /> : <Lock className="w-4 h-4 text-gray-500" />}
-                                            <span className="text-sm font-semibold text-gray-700">
-                                                {privacy === 'public' ? 'Công khai' : 'Riêng tư'}
-                                            </span>
-                                        </div>
-                                        <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${showPrivacyDropdown ? 'rotate-180' : ''}`} />
-                                    </button>
-
-                                    {/* Dropdown Menu */}
-                                    <AnimatePresence>
-                                        {showPrivacyDropdown && (
-                                            <motion.div
-                                                initial={{ opacity: 0, y: 5 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                exit={{ opacity: 0, y: 5 }}
-                                                className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden z-50"
-                                            >
-                                                <button
-                                                    onClick={() => {
-                                                        setPrivacy('public');
-                                                        setShowPrivacyDropdown(false);
-                                                    }}
-                                                    className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-orange-50 transition-colors ${privacy === 'public' ? 'bg-orange-50 text-[#ff5722]' : 'text-gray-700'
-                                                        }`}
-                                                >
-                                                    <div className={`p-1.5 rounded-full ${privacy === 'public' ? 'bg-white' : 'bg-gray-100'}`}>
-                                                        <Globe className={`w-4 h-4 ${privacy === 'public' ? 'text-[#ff5722]' : 'text-gray-500'}`} />
-                                                    </div>
-                                                    <div className="flex-1 text-left">
-                                                        <span className="text-sm font-semibold block">Công khai</span>
-                                                        <span className="text-xs text-gray-500">Mọi người đều có thể nhìn thấy</span>
-                                                    </div>
-                                                    {privacy === 'public' && <Check className="w-4 h-4 text-[#ff5722]" />}
-                                                </button>
-
-                                                <button
-                                                    onClick={() => {
-                                                        setPrivacy('private');
-                                                        setShowPrivacyDropdown(false);
-                                                    }}
-                                                    className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-orange-50 transition-colors ${privacy === 'private' ? 'bg-orange-50 text-[#ff5722]' : 'text-gray-700'
-                                                        }`}
-                                                >
-                                                    <div className={`p-1.5 rounded-full ${privacy === 'private' ? 'bg-white' : 'bg-gray-100'}`}>
-                                                        <Lock className={`w-4 h-4 ${privacy === 'private' ? 'text-[#ff5722]' : 'text-gray-500'}`} />
-                                                    </div>
-                                                    <div className="flex-1 text-left">
-                                                        <span className="text-sm font-semibold block">Riêng tư</span>
-                                                        <span className="text-xs text-gray-500">Chỉ mình bạn được nhìn thấy</span>
-                                                    </div>
-                                                    {privacy === 'private' && <Check className="w-4 h-4 text-[#ff5722]" />}
-                                                </button>
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
-
-                                    {/* Click Outside Overlay */}
-                                    {showPrivacyDropdown && (
-                                        <div
-                                            className="fixed inset-0 z-40 bg-transparent"
-                                            onClick={() => setShowPrivacyDropdown(false)}
-                                        />
-                                    )}
+                                                    <button
+                                                        onClick={() => { setPrivacy('private'); setShowPrivacyDropdown(false); }}
+                                                        className={`w-full flex items-center justify-between px-3 py-2 text-xs font-semibold hover:bg-gray-50 ${privacy === 'private' ? 'text-[#ff5722]' : 'text-gray-700'}`}
+                                                    >
+                                                        Riêng tư
+                                                        {privacy === 'private' && <Check className="w-3 h-3" />}
+                                                    </button>
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    {/* Scrollable Content */}
-                    <div className="flex-1 overflow-y-auto px-8 py-4 space-y-4">
-                        {/* Title with Templates */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                <Sparkles className="w-4 h-4 text-[#ff5722]" />
-                                Tiêu đề
-                            </label>
-                            <textarea
-                                placeholder="Đặt tiêu đề cho bài viết..."
-                                className="w-full text-xl font-bold placeholder-gray-300 border-2 border-gray-100 focus:border-[#ff5722] outline-none ring-0 px-3 py-2.5 text-gray-900 bg-white rounded-lg transition-all resize-none overflow-hidden"
-                                value={title}
-                                onChange={(e) => {
-                                    setTitle(e.target.value);
-                                    e.target.style.height = 'auto';
-                                    e.target.style.height = e.target.scrollHeight + 'px';
-                                }}
-                                rows={1}
-                                autoFocus
-                            />
+                {/* Overlays for dropdown closure */}
+                {(showCategoryDropdown || showPrivacyDropdown) && (
+                    <div className="fixed inset-0 z-40 bg-transparent" onClick={() => { setShowCategoryDropdown(false); setShowPrivacyDropdown(false); }} />
+                )}
 
-                            {/* Template Suggestions */}
-                            {!title && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: -10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    className="flex flex-wrap gap-1.5"
-                                >
-                                    <span className="text-[10px] text-gray-500 font-semibold">Gợi ý:</span>
-                                    {templates.map((template, idx) => (
+
+                {/* Scrollable Content */}
+                <div className="flex-1 overflow-y-auto px-8 py-4 space-y-6">
+                    {/* Media Upload Section - MOVED TO TOP */}
+                    <div className="space-y-3">
+                        <label className="text-sm font-bold text-gray-900 flex items-center gap-2">
+                            <ImageIcon className="w-4 h-4" />
+                            Ảnh & Video
+                        </label>
+
+                        {selectedFiles.length > 0 ? (
+                            <div className="grid grid-cols-4 gap-3">
+                                {selectedFiles.map(file => (
+                                    <div key={file.id} className="relative aspect-square rounded-xl overflow-hidden group shadow-sm border border-gray-100">
+                                        <img src={file.preview} alt="preview" className="w-full h-full object-cover" />
                                         <button
-                                            key={idx}
-                                            onClick={() => {
-                                                setTitle(template.title);
-                                                setCategory(template.category);
-                                            }}
-                                            className="px-2.5 py-1 bg-orange-50 hover:bg-orange-100 text-[#ff5722] text-[10px] font-semibold rounded-md transition-all"
+                                            onClick={() => handleRemoveFile(file.id)}
+                                            className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/80"
                                         >
-                                            {template.title}
+                                            <X className="w-3.5 h-3.5 text-white" />
                                         </button>
-                                    ))}
-                                </motion.div>
-                            )}
-                        </div>
+                                    </div>
+                                ))}
 
-
-                        {/* Description */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                <Smile className="w-4 h-4" />
-                                Mô tả
-                            </label>
-                            <textarea
-                                placeholder="Hãy chia sẻ câu chuyện của bạn..."
-                                className="w-full min-h-[120px] resize-none text-sm text-gray-800 placeholder-gray-400 border-2 border-gray-100 focus:border-[#ff5722] outline-none ring-0 px-3 py-2.5 bg-white rounded-lg leading-relaxed transition-all"
-                                value={description}
-                                onChange={(e) => setDescription(e.target.value)}
-                            />
-                        </div>
-
-                        {/* Media Upload Section */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                <ImageIcon className="w-4 h-4" />
-                                Ảnh & Video ({selectedFiles.length})
-                            </label>
-
-                            {selectedFiles.length > 0 ? (
-                                <div className="grid grid-cols-3 gap-2">
-                                    {selectedFiles.map(file => (
-                                        <div key={file.id} className="relative aspect-square rounded-lg overflow-hidden group shadow-sm border border-gray-100">
-                                            <img src={file.preview} alt="preview" className="w-full h-full object-cover" />
-                                            <button
-                                                onClick={() => handleRemoveFile(file.id)}
-                                                className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/80"
-                                            >
-                                                <X className="w-4 h-4 text-white" />
-                                            </button>
-                                        </div>
-                                    ))}
-
-                                    {/* Add More Button */}
-                                    <button
-                                        onClick={() => fileInputRef.current?.click()}
-                                        className="aspect-square rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center hover:bg-gray-50 transition-all gap-1"
-                                    >
-                                        <ImageIcon className="w-6 h-6 text-gray-400" />
-                                        <span className="text-[10px] text-gray-500 font-semibold">Thêm</span>
-                                    </button>
-                                </div>
-                            ) : (
+                                {/* Add More Button */}
                                 <button
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="w-full p-6 border-2 border-dashed border-gray-300 rounded-lg hover:bg-gray-50 transition-all flex flex-col items-center gap-2"
+                                    className="aspect-square rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center hover:bg-gray-50 transition-all gap-1"
                                 >
-                                    <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
-                                        <ImageIcon className="w-6 h-6 text-gray-400" />
-                                    </div>
-                                    <div className="text-center">
-                                        <p className="text-sm font-semibold text-gray-700">Thêm ảnh hoặc video</p>
-                                        <p className="text-xs text-gray-500 mt-0.5">Click hoặc kéo thả file vào đây</p>
-                                    </div>
+                                    <Plus className="w-5 h-5 text-gray-400" />
                                 </button>
-                            )}
-
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                multiple
-                                accept="image/*,video/*"
-                                className="hidden"
-                                onChange={(e) => handleFileSelect(e, 'mixed')}
-                            />
-                        </div>
-                    </div>
-
-                    {/* Footer Actions */}
-                    <div className="p-6 border-t border-gray-100 bg-white">
-                        <button
-                            onClick={handleSubmit}
-                            disabled={!title.trim()}
-                            className={`w-full py-3 rounded-xl font-bold text-lg transition-all ${title.trim()
-                                ? 'bg-[#ff5722] hover:bg-[#f4511e] text-white shadow-lg shadow-orange-500/20 active:scale-[0.98]'
-                                : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                }`}
-                        >
-                            Đăng bài
-                        </button>
-                    </div>
-                </div>
-
-                {/* RIGHT: LIVE PREVIEW (40%) - Always visible */}
-                <div className="w-full md:w-[40%] bg-gradient-to-br from-gray-50 to-gray-100 border-l border-gray-200 p-8 overflow-y-auto">
-                    <div className="sticky top-0">
-                        <div className="flex items-center gap-2 mb-6">
-                            <Eye className="w-5 h-5 text-[#ff5722]" />
-                            <h3 className="font-bold text-lg text-gray-900">Xem trước</h3>
-                        </div>
-
-                        {/* Preview Card */}
-                        <motion.div
-                            key={`${title}-${category}-${selectedFiles.length}`}
-                            initial={{ opacity: 0.5 }}
-                            animate={{ opacity: 1 }}
-                            className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden"
-                        >
-                            {/* Post Header */}
-                            <div className="p-4">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <img src={userAvatar} alt="avatar" className="w-12 h-12 rounded-full object-cover" />
-                                    <div className="flex-1">
-                                        <p className="font-bold text-gray-900">{userName}</p>
-                                        <div className="flex items-center gap-2 text-xs text-gray-500">
-                                            {privacy === 'public' ? <Globe className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
-                                            <span>{privacy === 'public' ? 'Công khai' : 'Riêng tư'}</span>
-                                            {selectedCategory && (
-                                                <>
-                                                    <span>•</span>
-                                                    <Tag className="w-3 h-3" />
-                                                    <span>{selectedCategory.label}</span>
-                                                </>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Title */}
-                                {title && (
-                                    <h4 className="font-bold text-xl text-gray-900 mb-2">{title}</h4>
-                                )}
-
-                                {/* Description */}
-                                {description && (
-                                    <p className="text-gray-700 text-sm leading-relaxed mb-3">{description}</p>
-                                )}
                             </div>
-
-                            {/* Media Preview */}
-                            {selectedFiles.length > 0 && (
-                                <div className={`grid gap-1 ${selectedFiles.length === 1 ? 'grid-cols-1' :
-                                    selectedFiles.length === 2 ? 'grid-cols-2' :
-                                        selectedFiles.length === 3 ? 'grid-cols-3' :
-                                            'grid-cols-2'
-                                    }`}>
-                                    {selectedFiles.slice(0, 4).map((file, idx) => (
-                                        <div
-                                            key={file.id}
-                                            className={`relative ${selectedFiles.length === 1 ? 'aspect-[4/3]' :
-                                                idx === 0 && selectedFiles.length === 3 ? 'col-span-3 aspect-[16/9]' :
-                                                    'aspect-square'
-                                                } overflow-hidden bg-gray-100`}
-                                        >
-                                            <img src={file.preview} alt="" className="w-full h-full object-cover" />
-                                            {idx === 3 && selectedFiles.length > 4 && (
-                                                <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                                                    <span className="text-white font-bold text-2xl">+{selectedFiles.length - 4}</span>
-                                                </div>
-                                            )}
-                                        </div>
-                                    ))}
+                        ) : (
+                            <button
+                                onClick={() => fileInputRef.current?.click()}
+                                className="w-full p-8 border-2 border-dashed border-gray-200 rounded-2xl hover:bg-gray-50 transition-all flex flex-col items-center gap-3"
+                            >
+                                <div className="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center">
+                                    <ImageIcon className="w-6 h-6 text-gray-400" />
                                 </div>
-                            )}
-
-                            {/* Empty State */}
-                            {!title && !description && selectedFiles.length === 0 && (
-                                <div className="p-12 text-center">
-                                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                        <Sparkles className="w-8 h-8 text-gray-400" />
-                                    </div>
-                                    <p className="text-gray-400 text-sm">Bắt đầu tạo bài viết để xem preview</p>
+                                <div className="text-center">
+                                    <p className="text-sm font-bold text-gray-800">Thêm ảnh hoặc video</p>
+                                    <p className="text-xs text-gray-500 mt-1">Kéo thả hoặc click để tải lên</p>
                                 </div>
-                            )}
-                        </motion.div>
+                            </button>
+                        )}
 
-                        {/* Tips */}
-                        <div className="mt-6 p-4 bg-orange-50 border border-orange-200 rounded-xl">
-                            <p className="text-xs text-orange-800">
-                                <strong>💡 Mẹo:</strong> Chọn thể loại và thêm mô tả để bài viết của bạn dễ tìm kiếm hơn!
-                            </p>
-                        </div>
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            multiple
+                            accept="image/*,video/*"
+                            className="hidden"
+                            onChange={(e) => handleFileSelect(e, 'mixed')}
+                        />
+                    </div>
+
+                    {/* Title */}
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-900 flex items-center gap-2">
+                            <Sparkles className="w-4 h-4" />
+                            Tiêu đề
+                        </label>
+                        <textarea
+                            placeholder="Đặt tiêu đề cho bài viết..."
+                            className="w-full text-xl font-bold placeholder-gray-200 border-none outline-none ring-0 px-0 py-1 text-gray-900 bg-transparent transition-all resize-none overflow-hidden"
+                            value={title}
+                            onChange={(e) => {
+                                setTitle(e.target.value);
+                                e.target.style.height = 'auto';
+                                e.target.style.height = e.target.scrollHeight + 'px';
+                            }}
+                            rows={1}
+                        />
+                    </div>
+
+
+                    {/* Description */}
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-900 flex items-center gap-2">
+                            <AlignLeft className="w-4 h-4" />
+                            Mô tả
+                        </label>
+                        <textarea
+                            placeholder="Hãy chia sẻ câu chuyện của bạn..."
+                            className="w-full min-h-[100px] resize-none text-sm text-gray-800 placeholder-gray-400 border-none outline-none ring-0 px-0 py-1 bg-transparent leading-relaxed transition-all"
+                            value={description}
+                            onChange={(e) => setDescription(e.target.value)}
+                        />
                     </div>
                 </div>
-            </motion.div >
-        </div >
+
+                {/* Footer Actions */}
+                <div className="p-6 border-t border-gray-100 bg-white">
+                    <button
+                        onClick={handleSubmit}
+                        disabled={!title.trim()}
+                        className={`w-full py-3 rounded-xl font-bold text-lg transition-all ${title.trim()
+                            ? 'bg-[#ff5722] hover:bg-[#f4511e] text-white shadow-lg shadow-orange-500/20 active:scale-[0.98]'
+                            : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                            }`}
+                    >
+                        Đăng bài
+                    </button>
+                </div>
+            </div>
+
+        </>,
+        "max-w-2xl"
     );
 };
 

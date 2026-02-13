@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, Settings, Camera, MessageCircle, Users as UsersIcon } from 'lucide-react';
+import { ChevronLeft, Settings, Camera, MessageCircle, Users as UsersIcon, Loader2 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { getMyEvents, uploadMedia } from '../../services/eventService';
 import { updateAvatar } from '../../services/authService';
 import TabBar from '../Common/TabBar';
 import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
+import AlertModal from '../Common/AlertModal';
 
 /**
  * ProfileScreen - Màn hình profile cá nhân
@@ -50,7 +51,14 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
     // Events state
     const [userEvents, setUserEvents] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [isAvatarUpdating, setIsAvatarUpdating] = useState(false);
     const [error, setError] = useState(null);
+    const [alertConfig, setAlertConfig] = useState({
+        isOpen: false,
+        type: 'info',
+        title: '',
+        message: ''
+    });
 
     // Fetch user's events
     useEffect(() => {
@@ -95,13 +103,23 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
 
         // Validate file type
         if (!file.type.startsWith('image/')) {
-            alert('Vui lòng chọn file ảnh hợp lệ');
+            setAlertConfig({
+                isOpen: true,
+                type: 'warning',
+                title: '',
+                message: 'Vui lòng chọn file ảnh hợp lệ'
+            });
             return;
         }
 
         // Validate file size (max 5MB)
         if (file.size > 5 * 1024 * 1024) {
-            alert('Ảnh quá lớn! Vui lòng chọn ảnh nhỏ hơn 5MB');
+            setAlertConfig({
+                isOpen: true,
+                type: 'warning',
+                title: 'Ảnh quá lớn',
+                message: 'Vui lòng chọn ảnh nhỏ hơn 5MB'
+            });
             return;
         }
 
@@ -111,7 +129,7 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
             reader.onloadend = () => setAvatar(reader.result);
             reader.readAsDataURL(file);
 
-            setIsLoading(true);
+            setIsAvatarUpdating(true);
 
             // 1. Upload media to get ID
             const uploadResponse = await uploadMedia([file]);
@@ -134,16 +152,21 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
                 // Ensure local state is updated even if effect is delayed
                 setAvatar(finalUrl);
 
-                // Alert success
-                alert('Cập nhật ảnh đại diện thành công!');
+                // No alert - silent success for better UX
             } else {
                 throw new Error('Upload failed');
             }
         } catch (error) {
             console.error('Failed to change avatar:', error);
-            alert('Không thể cập nhật ảnh đại diện. Vui lòng thử lại!');
+            // Only alert on failure using AlertModal
+            setAlertConfig({
+                isOpen: true,
+                type: 'error',
+                title: 'Lỗi cập nhật',
+                message: 'Không thể cập nhật ảnh đại diện. Vui lòng thử lại!'
+            });
         } finally {
-            setIsLoading(false);
+            setIsAvatarUpdating(false);
         }
     };
 
@@ -186,19 +209,28 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
                 <div className="flex items-center gap-4">
                     {/* Avatar with upload button */}
                     <div className="relative w-16 h-16 flex-shrink-0">
-                        <img
-                            src={avatar || DEFAULT_AVATAR}
-                            alt="Profile"
-                            className="w-full h-full rounded-full object-cover border-2 border-gray-200"
-                            onError={(e) => { e.target.src = DEFAULT_AVATAR; }}
-                        />
+                        <div className={`relative w-full h-full rounded-full overflow-hidden border-2 border-gray-200 ${isAvatarUpdating ? 'opacity-50' : ''}`}>
+                            <img
+                                src={avatar || DEFAULT_AVATAR}
+                                alt="Profile"
+                                className="w-full h-full object-cover"
+                                onError={(e) => { e.target.src = DEFAULT_AVATAR; }}
+                            />
+                            {isAvatarUpdating && (
+                                <div className="absolute inset-0 flex items-center justify-center bg-black/10">
+                                    <Loader2 className="w-6 h-6 text-[#ff5722] animate-spin" />
+                                </div>
+                            )}
+                        </div>
                         {/* Camera button overlay */}
-                        <button
-                            onClick={() => avatarInputRef.current?.click()}
-                            className="absolute bottom-0 right-0 w-6 h-6 bg-[#ff5722] rounded-full flex items-center justify-center shadow-lg hover:bg-[#f4511e] transition-colors"
-                        >
-                            <Camera className="w-3 h-3 text-white" />
-                        </button>
+                        {!isAvatarUpdating && (
+                            <button
+                                onClick={() => avatarInputRef.current?.click()}
+                                className="absolute bottom-0 right-0 w-6 h-6 bg-[#ff5722] rounded-full flex items-center justify-center shadow-lg hover:bg-[#f4511e] transition-colors z-10"
+                            >
+                                <Camera className="w-3 h-3 text-white" />
+                            </button>
+                        )}
                         {/* Hidden file input */}
                         <input
                             ref={avatarInputRef}
@@ -278,6 +310,15 @@ const ProfileScreen = ({ onBack, onHomeClick, onCreateEvent, onScanClick }) => {
                 onCreateEvent={onCreateEvent}
                 onScanClick={onScanClick}
                 onProfileClick={() => { }} // Already on profile
+            />
+
+            {/* ============ ALERT MODAL ============ */}
+            <AlertModal
+                isOpen={alertConfig.isOpen}
+                type={alertConfig.type}
+                title={alertConfig.title}
+                message={alertConfig.message}
+                onClose={() => setAlertConfig(prev => ({ ...prev, isOpen: false }))}
             />
         </div>
     );

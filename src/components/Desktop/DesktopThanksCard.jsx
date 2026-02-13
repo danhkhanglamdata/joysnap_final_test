@@ -8,9 +8,9 @@ import { getThanksCardBackgrounds, uploadMedia, createThanksCard } from '../../s
  * Based on src/components/Event/ThanksCard.jsx
  * Uses REAL APIs: getThanksCardBackgrounds, uploadMedia, createThanksCard
  */
-const DesktopThanksCard = ({ onSubmit, onSkip, onBack }) => {
+const DesktopThanksCard = ({ eventId: propEventId, onSubmit, onSkip, onBack }) => {
     const params = useParams();
-    const eventId = params.eventId;
+    const eventId = propEventId || params.eventId;
 
     const [selectedImage, setSelectedImage] = useState(null);
     const [message, setMessage] = useState('');
@@ -175,8 +175,8 @@ const DesktopThanksCard = ({ onSubmit, onSkip, onBack }) => {
             </div>
 
             {/* CONTENT */}
-            <div className="flex-1 overflow-y-auto px-6 py-8 flex flex-col items-center">
-                <p className="text-gray-500 text-sm mb-6 text-center">
+            <div className="flex-1 overflow-y-auto px-6 py-4 flex flex-col items-center">
+                <p className="text-gray-500 text-[13px] mb-4 text-center px-4 leading-relaxed">
                     Thiệp cảm ơn sẽ được gửi tới người tham gia chia sẻ khoảnh khắc với bạn
                 </p>
 
@@ -189,7 +189,7 @@ const DesktopThanksCard = ({ onSubmit, onSkip, onBack }) => {
                         {/* CARD PREVIEW */}
                         {selectedTemplate && (
                             <div
-                                className="relative w-[340px] rounded-3xl shadow-xl mb-6 transition-all duration-300"
+                                className="relative w-[340px] rounded-3xl shadow-xl mb-4 transition-all duration-300"
                                 style={cardStyle}
                             >
                                 {/* Frame */}
@@ -267,8 +267,8 @@ const DesktopThanksCard = ({ onSubmit, onSkip, onBack }) => {
                         )}
 
                         {/* TEMPLATE SELECTOR */}
-                        <div className="w-full mb-8">
-                            <h3 className="text-sm font-semibold text-gray-700 mb-3 text-center">Chọn Mẫu Thiệp</h3>
+                        <div className="w-full mb-6">
+                            <h3 className="text-xs font-semibold text-gray-500 mb-2.5 text-center">Chọn Mẫu Thiệp</h3>
                             <div className="flex gap-3 overflow-x-auto pb-4 justify-center px-4 scrollbar-hide">
                                 {templates.map((template) => (
                                     <button
@@ -294,7 +294,7 @@ const DesktopThanksCard = ({ onSubmit, onSkip, onBack }) => {
                         <button
                             onClick={handleSubmit}
                             disabled={!canSubmit}
-                            className={`w-full max-w-[300px] py-3.5 font-bold text-lg rounded-full shadow-lg transition-all transform hover:-translate-y-1 active:scale-[0.98] flex items-center justify-center gap-2 ${canSubmit
+                            className={`w-full max-w-[280px] py-3 font-bold text-base rounded-full shadow-lg transition-all transform hover:-translate-y-1 active:scale-[0.98] flex items-center justify-center gap-2 mb-4 ${canSubmit
                                 ? 'bg-[#ff5722] hover:bg-[#f4511e] text-white shadow-orange-500/25'
                                 : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                                 }`}

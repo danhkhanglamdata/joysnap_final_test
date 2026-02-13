@@ -1,5 +1,5 @@
 import React from 'react';
-import { MessageCircle, MapPin, Globe, Users } from 'lucide-react';
+import { MessageCircle, Tag, Globe, User } from 'lucide-react';
 
 const DesktopEventCard = ({ event, onClick }) => {
     // Logic: Use first image or fallback
@@ -11,7 +11,7 @@ const DesktopEventCard = ({ event, onClick }) => {
             <div className="flex flex-col items-center min-w-[70px] relative pt-0 justify-start">
                 {/* Month Label: Absolute positioning to float above */}
                 {event.isNewMonth && (
-                    <div className="absolute -top-10 text-[#ff5722] font-bold text-base uppercase tracking-wider px-1 z-20 whitespace-nowrap">
+                    <div className="absolute -top-8 text-[#ff5722] font-bold text-base uppercase tracking-wider px-1 z-20 whitespace-nowrap">
                         {event.month}
                     </div>
                 )}
@@ -58,13 +58,13 @@ const DesktopEventCard = ({ event, onClick }) => {
                     {/* Meta Info */}
                     <div className="flex items-center gap-4 text-sm text-gray-500 mb-6 font-medium shrink-0">
                         <span className="flex items-center gap-1.5 hover:text-gray-900 transition-colors">
-                            <Users className="w-4 h-4" /> {event.author}
+                            <User className="w-4 h-4" /> {event.author}
                         </span>
                         <span className="flex items-center gap-1.5 hover:text-gray-900 transition-colors">
                             <Globe className="w-4 h-4" /> {event.privacy === 'private' ? 'Riêng tư' : 'Công khai'}
                         </span>
                         <span className="flex items-center gap-1.5 hover:text-gray-900 transition-colors">
-                            <MapPin className="w-4 h-4" /> {event.category || 'Sự kiện'}
+                            <Tag className="w-4 h-4" /> {event.category || 'Khác'}
                         </span>
                     </div>
 

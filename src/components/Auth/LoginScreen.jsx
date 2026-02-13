@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { ChevronLeft, Eye, EyeOff, Mail, Lock, CheckCircle2, User, ArrowRight, Check, AlertCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../contexts/AuthContext';
+import { useUI } from '../../hooks/useUI';
 import * as authService from '../../services/authService';
 
 
@@ -13,6 +14,7 @@ import * as authService from '../../services/authService';
 const LoginScreen = () => {
     const navigate = useNavigate();
     const { login, isAuthenticated, isLoading: isAuthLoading } = useContext(AuthContext);
+    const { showToast } = useUI();
 
     // Redirect if already authenticated
     useEffect(() => {
@@ -90,6 +92,7 @@ const LoginScreen = () => {
             if (response.success) {
                 setResetStep(2);
                 setTimer(30);
+                showToast('Mã xác minh đã được gửi', 'success');
             } else {
                 setError(response.message || 'Không thể gửi mã OTP. Vui lòng thử lại.');
             }
@@ -115,6 +118,7 @@ const LoginScreen = () => {
                 setVerifyCode(response.data.data);
                 setResetStep(3);
                 setError('');
+                showToast('Xác minh thành công', 'success');
             } else {
                 setError(response.message || 'Mã OTP không hợp lệ hoặc đã hết hạn.');
             }
@@ -177,14 +181,16 @@ const LoginScreen = () => {
             const response = await authService.changeForgotPassword(verifyCode, newResetPassword, resetEmail);
 
             if (response.success) {
-                alert('Đổi mật khẩu thành công! Vui lòng đăng nhập lại.');
-                setShowForgotPassword(false);
-                setResetStep(1);
-                setResetEmail('');
-                setOtp(['', '', '', '', '', '']);
-                setNewResetPassword('');
-                setConfirmResetPassword('');
-                setVerifyCode('');
+                showToast('Đổi mật khẩu thành công! Vui lòng đăng nhập lại.', 'success');
+                setTimeout(() => {
+                    setShowForgotPassword(false); // Close Modal
+                    setResetStep(1);
+                    setResetEmail('');
+                    setOtp(['', '', '', '', '', '']);
+                    setNewResetPassword('');
+                    setConfirmResetPassword('');
+                    setVerifyCode('');
+                }, 1500); // Wait for toast
             } else {
                 setError(response.message || 'Đổi mật khẩu thất bại. Vui lòng thử lại.');
             }

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DesktopEventCard from './DesktopEventCard';
 import { getEvents, EVENT_TYPES, EVENT_TYPE_LABELS } from '../../services/eventService';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Heart, Users, Plane, Sparkles, Briefcase, PartyPopper, LayoutGrid } from 'lucide-react';
 
 /**
  * DesktopHome - Desktop homepage showing event feed
@@ -11,9 +11,25 @@ import { Loader2 } from 'lucide-react';
  */
 const DesktopHome = ({ onEventClick }) => {
     const navigate = useNavigate();
+
+    // State declarations
     const [events, setEvents] = useState([]);
-    const [selectedType, setSelectedType] = useState('ALL');
     const [isLoadingEvents, setIsLoadingEvents] = useState(true);
+    const [selectedType, setSelectedType] = useState(EVENT_TYPES.ALL);
+
+    // API Base URL for resolving relative image paths
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://84.247.147.193:8080';
+
+    /**
+     * Resolve image URL - handles relative paths from server
+     */
+    const resolveUrl = (url) => {
+        if (!url) return null;
+        if (url.startsWith('http') || url.startsWith('data:')) return url;
+        // Prefix with API base URL if relative
+        const cleanUrl = url.startsWith('/') ? url : `/${url}`;
+        return `${API_BASE_URL}${cleanUrl}`;
+    };
 
     // Fetch events from API (same logic as mobile HomeScreen)
     useEffect(() => {
@@ -43,12 +59,13 @@ const DesktopHome = ({ onEventClick }) => {
                         date: day.toString(),
                         month: month,
                         isNewMonth: isNewMonth,
-                        image: item.eventMedia,
-                        images: item.eventMedia ? [item.eventMedia] : [],
+                        image: resolveUrl(item.eventMedia),
+                        images: item.eventMedia ? [resolveUrl(item.eventMedia)] : [],
                         comments: item.comments || 0,
                         participants: item.participants || 0,
-                        isPrivate: item.isPrivate,
+                        privacy: item.isPrivate ? 'private' : 'public',
                         eventType: item.eventType,
+                        category: EVENT_TYPE_LABELS[item.eventType] || item.eventType,
                         description: item.description,
                         active: false
                     };
@@ -74,7 +91,7 @@ const DesktopHome = ({ onEventClick }) => {
         }
     };
 
-    // Category filter buttons
+    // Category filter buttons - now just types as requested (no icons)
     const categories = [
         EVENT_TYPES.ALL,
         EVENT_TYPES.FAMILY,
@@ -88,14 +105,14 @@ const DesktopHome = ({ onEventClick }) => {
     return (
         <div className="w-full">
             {/* Category Filter Bar */}
-            <div className="flex gap-2 mb-8 overflow-x-auto pb-2 scrollbar-hide">
+            <div className="flex gap-2 mb-12 overflow-x-auto pb-4 scrollbar-hide justify-center">
                 {categories.map((type) => (
                     <button
                         key={type}
                         onClick={() => setSelectedType(type)}
-                        className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 ${selectedType === type
-                                ? 'bg-[#ff5722] text-white shadow-md shadow-orange-500/20'
-                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                        className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 ${selectedType === type
+                            ? 'bg-[#ff5722] text-white shadow-md shadow-orange-500/20'
+                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                             }`}
                     >
                         {EVENT_TYPE_LABELS[type] || type}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { MessageCircle, MapPin, Globe, Users, Lock } from 'lucide-react';
+import { MessageCircle, Tag, Globe, Users, Lock, User } from 'lucide-react';
 import { EVENT_TYPE_LABELS } from '../../services/eventService';
 
 /**
@@ -77,13 +77,13 @@ const EventCard = React.memo(({ event, onEventClick }) => {
                     {/* Meta Info */}
                     <div className="flex items-center gap-3 text-xs text-gray-200 mb-4 font-medium">
                         <span className="flex items-center gap-1.5 text-white">
-                            <Users className="w-3.5 h-3.5" /> {event.author}
+                            <User className="w-3.5 h-3.5" /> {event.author}
                         </span>
                         <span className="flex items-center gap-1.5 text-white">
                             <PrivacyIcon className="w-3.5 h-3.5" /> {privacyLabel}
                         </span>
                         <span className="flex items-center gap-1.5 text-white">
-                            <MapPin className="w-3.5 h-3.5" /> {eventTypeLabel}
+                            <Tag className="w-3.5 h-3.5" /> {eventTypeLabel}
                         </span>
                     </div>
 

@@ -11,6 +11,7 @@ import { Lock } from 'lucide-react';
  * - Line-clamp -> Cắt chữ nếu quá dài 4 dòng.
  */
 const MasonryCard = ({ item, onClick, isHost, currentUserId, onLongPress }) => {
+    if (!item) return null;
     // Logic check visibility
     // 1. If public -> Show
     // 2. If host-only -> Show only if (isHost OR isAuthor)
@@ -20,7 +21,7 @@ const MasonryCard = ({ item, onClick, isHost, currentUserId, onLongPress }) => {
     // Simplification for Mock:
     // If visibility === 'host-only' AND !isMine AND !isHost -> HIDE CONTENT
 
-    const isPrivate = item.visibility === 'host-only';
+    const isPrivate = item?.visibility === 'host-only';
 
     // Check if I am the author
     const isMine = item.isMine || (currentUserId && item.userId === currentUserId);
@@ -90,7 +91,7 @@ const MasonryCard = ({ item, onClick, isHost, currentUserId, onLongPress }) => {
     return (
         <div className="mb-0 break-inside-avoid select-none">
             <div
-                className={`bg-white rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.08)] cursor-pointer ${isMine ? 'border-2 border-[#ff5722]' : 'border border-gray-100'}`}
+                className={`bg-white rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.08)] cursor-pointer border border-gray-100 hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:scale-[1.02] hover:-translate-y-1 transition-all duration-300 active:scale-[0.98]`}
                 onClick={() => {
                     if (!isLongPress.current) {
                         onClick && onClick(item);
@@ -143,7 +144,7 @@ const MasonryCard = ({ item, onClick, isHost, currentUserId, onLongPress }) => {
                         </p>
                     )}
                     <span className="text-[11px] text-gray-400 font-medium block truncate flex items-center gap-1">
-                        {item.user.name}
+                        {item.user?.name || 'Vô danh'}
                         {isPrivate && <Lock className="w-3 h-3 text-[#ff5722]" />}
                     </span>
                 </div>

@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Eye, EyeOff, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useUI } from '../../hooks/useUI';
 import { changePassword } from '../../services/authService';
 
 const ChangePasswordScreen = () => {
     const navigate = useNavigate();
     const { user } = useAuth();
+    const { showToast } = useUI();
 
     // Form State
     const [currentPassword, setCurrentPassword] = useState('');
@@ -107,8 +109,10 @@ const ChangePasswordScreen = () => {
         try {
             await changePassword(currentPassword, newPassword);
             setIsLoading(false);
-            alert('Đổi mật khẩu thành công!');
-            navigate(-1);
+            showToast('Đổi mật khẩu thành công!', 'success');
+            setTimeout(() => {
+                navigate(-1);
+            }, 1500);
         } catch (error) {
             console.error('Change password error:', error);
             setIsLoading(false);
@@ -117,7 +121,7 @@ const ChangePasswordScreen = () => {
             if (error.message && error.message.includes('Mật khẩu hiện tại không đúng')) {
                 setDebouncedErrors(prev => ({ ...prev, current: 'Mật khẩu hiện tại không đúng' }));
             } else {
-                alert(error.message || 'Đổi mật khẩu thất bại. Vui lòng thử lại.');
+                showToast(error.message || 'Đổi mật khẩu thất bại. Vui lòng thử lại.', 'error');
             }
         }
     };

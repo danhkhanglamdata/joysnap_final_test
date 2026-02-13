@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import DesktopSettingsPage from './DesktopSettingsPage';
 import DesktopResetPasswordPage from './DesktopResetPasswordPage';
+// import DesktopForgotPasswordPage from './DesktopForgotPasswordPage'; // Moved to DesktopApp
 import DesktopTermsOfServicePage from './DesktopTermsOfServicePage';
 import DesktopPrivacyPolicyPage from './DesktopPrivacyPolicyPage';
 import DesktopFeedbackPage from './DesktopFeedbackPage';
@@ -20,6 +21,7 @@ const DesktopSettingsLayout = () => {
         <Routes>
             <Route path="/" element={<DesktopSettingsPage />} />
             <Route path="/change-password" element={<DesktopResetPasswordPage />} />
+            {/* Route path="/forgot-password" moved to DesktopApp for shared access */}
             <Route path="/terms" element={<DesktopTermsOfServicePage />} />
             <Route path="/policy" element={<DesktopPrivacyPolicyPage />} />
             <Route path="/feedback" element={<DesktopFeedbackPage />} />

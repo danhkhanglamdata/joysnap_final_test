@@ -1,18 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Eye, EyeOff, Lock, AlertCircle, CheckCircle } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useUI } from '../../hooks/useUI';
+import { changePassword } from '../../services/authService';
 import DesktopNavbar from './DesktopNavbar';
 
 /**
  * DesktopResetPasswordPage - Change password page
  * 
  * Features:
- * - Current password verification
- * - New password with confirmation
- * - Password strength indicator
- * - Input validation
+ * - Syncs validation logic with Mobile (Debounced checks)
+ * - Real API integration (changePassword)
+ * - Forgot Password link
  */
 const DesktopResetPasswordPage = () => {
     const navigate = useNavigate();
@@ -29,7 +29,14 @@ const DesktopResetPasswordPage = () => {
 
     const [isLoading, setIsLoading] = useState(false);
 
-    // Password strength calculation
+    // Debounced Error State
+    const [debouncedErrors, setDebouncedErrors] = useState({
+        current: '',
+        new: '',
+        confirm: ''
+    });
+
+    // Password strength visual calculation (kept for UI enhancement, but validation follows mobile rules)
     const getPasswordStrength = (password) => {
         if (!password) return { level: 0, text: '', color: '' };
 
@@ -48,51 +55,92 @@ const DesktopResetPasswordPage = () => {
 
     const passwordStrength = getPasswordStrength(newPassword);
 
-    const handleSave = () => {
-        // Validation
-        if (!currentPassword) {
-            showToast('Vui lòng nhập mật khẩu hiện tại', 'error');
-            return;
-        }
+    // --- DEBOUNCED VALIDATION EFFECTS (Synced with Mobile) ---
 
-        if (currentPassword !== user?.password) {
-            showToast('Mật khẩu hiện tại không đúng', 'error');
-            return;
+    // 1. Current Password Validation
+    useEffect(() => {
+        setDebouncedErrors(prev => ({ ...prev, current: '' }));
+    }, [currentPassword]);
+
+    // 2. New Password Validation
+    useEffect(() => {
+        setDebouncedErrors(prev => ({ ...prev, new: '' }));
+        if (!newPassword) return;
+
+        const timer = setTimeout(() => {
+            if (newPassword.length < 8) {
+                setDebouncedErrors(prev => ({ ...prev, new: 'Mật khẩu phải có ít nhất 8 ký tự' }));
+            }
+        }, 800);
+        return () => clearTimeout(timer);
+    }, [newPassword]);
+
+    // 3. Confirm Password Validation
+    useEffect(() => {
+        setDebouncedErrors(prev => ({ ...prev, confirm: '' }));
+        if (!confirmPassword) return;
+
+        const timer = setTimeout(() => {
+            if (newPassword !== confirmPassword) {
+                setDebouncedErrors(prev => ({ ...prev, confirm: 'Mật khẩu không khớp' }));
+            }
+        }, 800);
+        return () => clearTimeout(timer);
+    }, [confirmPassword, newPassword]);
+
+
+    const handleSave = async () => {
+        // Instant check before submit
+        let isValid = true;
+        const submitErrors = { ...debouncedErrors };
+
+        if (!currentPassword) {
+            submitErrors.current = 'Vui lòng nhập mật khẩu hiện tại';
+            isValid = false;
         }
 
         if (!newPassword) {
-            showToast('Vui lòng nhập mật khẩu mới', 'error');
-            return;
+            submitErrors.new = 'Vui lòng nhập mật khẩu mới';
+            isValid = false;
+        } else if (newPassword.length < 8) {
+            submitErrors.new = 'Mật khẩu phải có ít nhất 8 ký tự';
+            isValid = false;
         }
 
-        if (newPassword.length < 8) {
-            showToast('Mật khẩu mới phải có ít nhất 8 ký tự', 'error');
-            return;
+        if (!confirmPassword) {
+            submitErrors.confirm = 'Vui lòng xác nhận mật khẩu';
+            isValid = false;
+        } else if (newPassword !== confirmPassword) {
+            submitErrors.confirm = 'Mật khẩu không khớp';
+            isValid = false;
         }
 
-        if (newPassword !== confirmPassword) {
-            showToast('Mật khẩu xác nhận không khớp', 'error');
-            return;
-        }
+        setDebouncedErrors(submitErrors);
 
-        if (currentPassword === newPassword) {
-            showToast('Mật khẩu mới phải khác mật khẩu hiện tại', 'error');
+        if (!isValid) {
+            // Also show toast for visibility
+            // showToast('Vui lòng kiểm tra lại thông tin', 'error');
             return;
         }
 
         setIsLoading(true);
 
-        setTimeout(() => {
-            const updatedUser = {
-                ...(user || JSON.parse(localStorage.getItem('Joysnap_user'))),
-                password: newPassword
-            };
-
-            localStorage.setItem('Joysnap_user', JSON.stringify(updatedUser));
+        try {
+            await changePassword(currentPassword, newPassword);
             setIsLoading(false);
             showToast('Đổi mật khẩu thành công!', 'success');
-            navigate(-1);
-        }, 800);
+            navigate('/settings');
+        } catch (error) {
+            console.error('Change password error:', error);
+            setIsLoading(false);
+
+            if (error.message && error.message.includes('Mật khẩu hiện tại không đúng')) {
+                setDebouncedErrors(prev => ({ ...prev, current: 'Mật khẩu hiện tại không đúng' }));
+                showToast('Mật khẩu hiện tại không đúng', 'error');
+            } else {
+                showToast(error.message || 'Đổi mật khẩu thất bại', 'error');
+            }
+        }
     };
 
     return (
@@ -131,22 +179,44 @@ const DesktopResetPasswordPage = () => {
                     <div className="space-y-6">
                         {/* CURRENT PASSWORD */}
                         <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-700">
-                                Mật khẩu hiện tại <span className="text-red-500">*</span>
-                            </label>
+                            <div className="flex justify-between items-center">
+                                <label className="text-sm font-semibold text-gray-700">
+                                    Mật khẩu hiện tại <span className="text-red-500">*</span>
+                                </label>
+                            </div>
+
                             <div className="relative">
                                 <input
                                     type={showCurrentPassword ? 'text' : 'password'}
                                     value={currentPassword}
                                     onChange={(e) => setCurrentPassword(e.target.value)}
                                     placeholder="Nhập mật khẩu hiện tại"
-                                    className="w-full px-4 py-3 pr-12 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#ff5722]/20 focus:border-[#ff5722] transition-all text-gray-900"
+                                    className={`w-full px-4 py-3 pr-12 bg-gray-50 border rounded-lg focus:outline-none transition-all text-gray-900 ${debouncedErrors.current
+                                        ? 'border-red-500 focus:border-red-500 bg-red-50/50'
+                                        : 'border-gray-200 focus:ring-2 focus:ring-[#ff5722]/20 focus:border-[#ff5722]'
+                                        }`}
                                 />
                                 <button
                                     onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                                     className="absolute right-0 top-0 bottom-0 px-4 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
                                 >
                                     {showCurrentPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                </button>
+                            </div>
+
+                            {/* Validation & Forgot Link */}
+                            <div className="flex justify-between items-start min-h-[20px]">
+                                {debouncedErrors.current ? (
+                                    <p className="text-xs text-red-500 font-medium animate-in fade-in slide-in-from-top-1">
+                                        {debouncedErrors.current}
+                                    </p>
+                                ) : <div></div>}
+
+                                <button
+                                    onClick={() => navigate('/forgot-password', { state: { from: '/settings/change-password' } })}
+                                    className="text-xs font-semibold text-[#ff5722] hover:text-[#f4511e] hover:underline"
+                                >
+                                    Quên mật khẩu?
                                 </button>
                             </div>
                         </div>
@@ -164,7 +234,10 @@ const DesktopResetPasswordPage = () => {
                                     value={newPassword}
                                     onChange={(e) => setNewPassword(e.target.value)}
                                     placeholder="Nhập mật khẩu mới"
-                                    className="w-full px-4 py-3 pr-12 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#ff5722]/20 focus:border-[#ff5722] transition-all text-gray-900"
+                                    className={`w-full px-4 py-3 pr-12 bg-gray-50 border rounded-lg focus:outline-none transition-all text-gray-900 ${debouncedErrors.new
+                                        ? 'border-red-500 focus:border-red-500 bg-red-50/50'
+                                        : 'border-gray-200 focus:ring-2 focus:ring-[#ff5722]/20 focus:border-[#ff5722]'
+                                        }`}
                                 />
                                 <button
                                     onClick={() => setShowNewPassword(!showNewPassword)}
@@ -173,10 +246,15 @@ const DesktopResetPasswordPage = () => {
                                     {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                                 </button>
                             </div>
+                            {debouncedErrors.new && (
+                                <p className="text-xs text-red-500 font-medium animate-in fade-in slide-in-from-top-1">
+                                    {debouncedErrors.new}
+                                </p>
+                            )}
 
                             {/* PASSWORD STRENGTH INDICATOR */}
-                            {newPassword && (
-                                <div className="space-y-2">
+                            {newPassword && !debouncedErrors.new && (
+                                <div className="space-y-2 pt-1">
                                     <div className="flex items-center justify-between text-xs">
                                         <span className="text-gray-600">Độ mạnh mật khẩu:</span>
                                         <span className={`font-semibold ${passwordStrength.level === 1 ? 'text-red-500' :
@@ -207,7 +285,10 @@ const DesktopResetPasswordPage = () => {
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
                                     placeholder="Nhập lại mật khẩu mới"
-                                    className="w-full px-4 py-3 pr-12 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#ff5722]/20 focus:border-[#ff5722] transition-all text-gray-900"
+                                    className={`w-full px-4 py-3 pr-12 bg-gray-50 border rounded-lg focus:outline-none transition-all text-gray-900 ${debouncedErrors.confirm
+                                        ? 'border-red-500 focus:border-red-500 bg-red-50/50'
+                                        : 'border-gray-200 focus:ring-2 focus:ring-[#ff5722]/20 focus:border-[#ff5722]'
+                                        }`}
                                 />
                                 <button
                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
@@ -217,8 +298,14 @@ const DesktopResetPasswordPage = () => {
                                 </button>
                             </div>
 
+                            {debouncedErrors.confirm && (
+                                <p className="text-xs text-red-500 font-medium animate-in fade-in slide-in-from-top-1">
+                                    {debouncedErrors.confirm}
+                                </p>
+                            )}
+
                             {/* MATCH INDICATOR */}
-                            {confirmPassword && (
+                            {!debouncedErrors.confirm && confirmPassword && (
                                 <div className="flex items-center gap-2">
                                     {confirmPassword === newPassword ? (
                                         <>

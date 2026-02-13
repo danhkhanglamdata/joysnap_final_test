@@ -10,24 +10,30 @@ const DesktopCreateComment = ({ eventData, currentUser, onCommentAdded, isHost =
     const [isExpanded, setIsExpanded] = useState(false);
 
     // Mock Navigate to handle flow locally without page reload/redirect
+    // useShareComment navigates to /event/{eventId}/comments (host) or /event/{eventId}/thanks/reveal (guest)
     const mockNavigate = (path, options) => {
-        if (path === '/event/comments' || path.includes('/comments')) {
-            // Success case
+        if (path.includes('/comments')) {
+            // Host/edit success case — comment posted, navigate to comments
             if (options?.state?.newComment) {
                 onCommentAdded && onCommentAdded(options.state.newComment);
             }
+            if (options?.state?.updatedComment) {
+                onCommentAdded && onCommentAdded(options.state.updatedComment);
+            }
             // Reset form
             setIsExpanded(false);
-            // Show toast?
-        } else if (path === '/event/thanks/reveal') {
-            // Handle Thanks Reveal flow for Guest
-            // For now, let's just complete the flow and add the comment
-            // In a full impl, we would show the Thanks Modal here.
-            // We'll short-circuit to "success" for the desktop inline experience for now.
+            setMessage('');
+            handleRemoveMedia();
+        } else if (path.includes('/thanks/reveal')) {
+            // Guest success case — comment posted, thanks reveal flow
+            const isGuestReveal = true;
             if (options?.state?.nextState?.newComment) {
-                onCommentAdded && onCommentAdded(options.state.nextState.newComment);
+                onCommentAdded && onCommentAdded(options.state.nextState.newComment, isGuestReveal);
             }
+            // Reset form
             setIsExpanded(false);
+            setMessage('');
+            handleRemoveMedia();
         }
     };
 
