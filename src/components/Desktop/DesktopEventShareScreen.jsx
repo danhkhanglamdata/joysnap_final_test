@@ -1,0 +1,222 @@
+import React, { useState, useRef } from 'react';
+import { ChevronLeft, Copy, Download, Check, HelpCircle, X } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
+
+/**
+ * DesktopEventShareScreen - Desktop version of Event Share screen
+ * Shows QR code, link, and access code (for private events) after event creation
+ * Adapted from mobile EventShareScreen.jsx for desktop modal
+ */
+const DesktopEventShareScreen = ({ eventData, onClose, isOpen }) => {
+    const [copied, setCopied] = useState(false);
+    const [codeCopied, setCodeCopied] = useState(false);
+    const [showInstructions, setShowInstructions] = useState(false);
+    const qrRef = useRef(null);
+
+    // Check if event is private
+    const isPrivate = eventData?.privacy === 'private';
+    const accessCode = eventData?.accessCode;
+
+    // Generate join URL
+    const getJoinUrl = () => {
+        if (eventData?.qrUrl) return eventData.qrUrl;
+        const shortCode = eventData?.shortCode || 'NEW_EVENT';
+        const baseUrl = window.location.origin;
+        return `${baseUrl}/join/${shortCode}`;
+    };
+
+    const joinUrl = getJoinUrl();
+    const displayLink = joinUrl.replace('https://', '').replace('http://', '');
+
+    // Copy link to clipboard
+    const handleCopyLink = async () => {
+        try {
+            await navigator.clipboard.writeText(joinUrl);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch (err) {
+            console.error('Failed to copy:', err);
+            const textArea = document.createElement('textarea');
+            textArea.value = joinUrl;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+            } catch (err) {
+                console.error('Fallback copy failed:', err);
+            }
+            document.body.removeChild(textArea);
+        }
+    };
+
+    // Download QR code as PNG
+    const handleDownloadQR = () => {
+        try {
+            const svg = qrRef.current.querySelector('svg');
+            if (!svg) return;
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const svgData = new XMLSerializer().serializeToString(svg);
+            const img = new Image();
+
+            img.onload = () => {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+
+                canvas.toBlob((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `Joysnap-${eventData?.shortCode || 'event'}.png`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                });
+            };
+
+            img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+        } catch (error) {
+            console.error('Error downloading QR code:', error);
+        }
+    };
+
+    // Copy access code to clipboard
+    const handleCopyCode = async () => {
+        if (!accessCode) return;
+
+        try {
+            await navigator.clipboard.writeText(accessCode);
+            setCodeCopied(true);
+            setTimeout(() => setCodeCopied(false), 2000);
+        } catch (err) {
+            console.error('Failed to copy code:', err);
+            const textArea = document.createElement('textarea');
+            textArea.value = accessCode;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                setCodeCopied(true);
+                setTimeout(() => setCodeCopied(false), 2000);
+            } catch (err) {
+                console.error('Fallback copy failed:', err);
+            }
+            document.body.removeChild(textArea);
+        }
+    };
+
+    return (
+        <>
+            {/* Modal Overlay */}
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-6">
+                {/* Modal Content */}
+                <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 relative animate-in fade-in zoom-in duration-200">
+
+                    {/* Close Button (X) */}
+                    <button
+                        onClick={onClose}
+                        className="absolute top-6 right-6 w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-all active:scale-95"
+                    >
+                        <X className="w-5 h-5 text-gray-600" />
+                    </button>
+
+                    {/* Title */}
+                    <h2 className="text-2xl font-bold text-gray-900 text-center mb-6">
+                        Chia Sẻ Sự Kiện
+                    </h2>
+
+                    {/* QR CODE */}
+                    <div
+                        ref={qrRef}
+                        className="mb-6 p-6 bg-white rounded-2xl shadow-sm border border-gray-100 flex justify-center"
+                    >
+                        <QRCodeSVG
+                            value={joinUrl}
+                            size={200}
+                            level="H"
+                            includeMargin={false}
+                            bgColor="#ffffff"
+                            fgColor="#000000"
+                        />
+                    </div>
+
+                    {/* Link Display */}
+                    <div className="w-full mb-4 px-4 py-3 border border-gray-200 rounded-xl bg-gray-50">
+                        <p className="text-[#ff5722] text-sm font-medium text-center break-all">
+                            {displayLink}
+                        </p>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex gap-3 w-full mb-4">
+                        <button
+                            onClick={handleCopyLink}
+                            className="flex-1 flex items-center justify-center gap-2 py-3 bg-gray-100 hover:bg-gray-200 active:bg-gray-200 rounded-xl transition-all active:scale-95"
+                        >
+                            {copied ? (
+                                <>
+                                    <Check className="w-5 h-5 text-green-600" />
+                                    <span className="text-sm font-semibold text-green-600">Đã sao chép</span>
+                                </>
+                            ) : (
+                                <>
+                                    <Copy className="w-4 h-4 text-gray-600" />
+                                    <span className="text-sm font-semibold text-gray-600">Sao chép link</span>
+                                </>
+                            )}
+                        </button>
+
+                        <button
+                            onClick={handleDownloadQR}
+                            className="flex-1 flex items-center justify-center gap-2 py-3 bg-gray-100 hover:bg-gray-200 active:bg-gray-200 rounded-xl transition-all active:scale-95"
+                        >
+                            <Download className="w-4 h-4 text-gray-600" />
+                            <span className="text-sm font-semibold text-gray-600">Tải mã QR</span>
+                        </button>
+                    </div>
+
+                    {/* ACCESS CODE SECTION (if private) */}
+                    {isPrivate && accessCode && (
+                        <div className="w-full mt-4">
+                            <div className="border-2 border-orange-200 bg-orange-50 rounded-2xl p-4">
+                                <p className="text-[#ff5722] text-xs font-bold mb-2 text-center uppercase tracking-wide">
+                                    Mã Sự Kiện Riêng Tư
+                                </p>
+                                <div className="flex items-center justify-center gap-3 mb-1">
+                                    <span className="text-2xl font-black text-gray-900 tracking-[0.3em] font-mono">
+                                        {accessCode}
+                                    </span>
+                                    <button
+                                        onClick={handleCopyCode}
+                                        className="w-8 h-8 flex items-center justify-center bg-white rounded-full shadow-sm border border-gray-200 hover:bg-gray-50 active:scale-95 transition-all"
+                                    >
+                                        {codeCopied ? (
+                                            <Check className="w-4 h-4 text-green-600" />
+                                        ) : (
+                                            <Copy className="w-4 h-4 text-gray-600" />
+                                        )}
+                                    </button>
+                                </div>
+                                <p className="text-gray-600 text-xs text-center">
+                                    Nhập mã này sau khi quét QR
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                </div>
+            </div>
+        </>
+    );
+};
+
+export default DesktopEventShareScreen;

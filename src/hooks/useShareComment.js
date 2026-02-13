@@ -7,6 +7,7 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
     const [mode, setMode] = useState(editComment?.user?.name === 'Người ẩn danh' ? 'anonymous' : 'profile');
     const [visibility, setVisibility] = useState(editComment?.visibility || 'public');
     const [message, setMessage] = useState(editComment?.content || '');
+    const [guestName, setGuestName] = useState(''); // Used by Desktop guest comment form
     const [error, setError] = useState('');
 
     // Updated Media State: mirrors CreateEvent file object structure
@@ -265,6 +266,7 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
         mode, setMode,
         visibility, setVisibility,
         message, setMessage,
+        guestName, setGuestName,
         error, setError,
         mediaFile,
         isFlipped, setIsFlipped,
