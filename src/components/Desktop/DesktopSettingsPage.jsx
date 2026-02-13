@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, ChevronLeft, User, Lock, Globe, FileText, MessageCircle, LogOut, Shield } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../hooks/useAuth';
 import { useUI } from '../../hooks/useUI';
+import { getUserInfo } from '../../services/authService';
 import DesktopNavbar from './DesktopNavbar';
 
 /**
@@ -16,9 +17,38 @@ import DesktopNavbar from './DesktopNavbar';
  */
 const DesktopSettingsPage = () => {
     const navigate = useNavigate();
-    const { user, logout } = useAuth();
+    const { user, logout, updateUserProfile } = useAuth(); // Destructure updateUserProfile
     const [showLogoutModal, setShowLogoutModal] = useState(false);
     const { showToast } = useUI();
+
+    // Local state to ensure we display fetched data immediately
+    const [displayUser, setDisplayUser] = useState(user);
+
+    // Fetch latest user info on mount
+    useEffect(() => {
+        const fetchUserInfo = async () => {
+            try {
+                // Call API to get real user name
+                const userData = await getUserInfo();
+                if (userData) {
+                    setDisplayUser(userData);
+                    // Update global context too
+                    updateUserProfile(userData);
+                }
+            } catch (error) {
+                console.error("Failed to fetch user info in settings:", error);
+            }
+        };
+
+        fetchUserInfo();
+    }, []);
+
+    // Sync with context if it changes elsewhere
+    useEffect(() => {
+        if (user) {
+            setDisplayUser(user);
+        }
+    }, [user]);
 
     const handleLogout = () => {
         setShowLogoutModal(true);
@@ -60,13 +90,14 @@ const DesktopSettingsPage = () => {
                             onClick={() => navigate('/profile')}
                             icon={
                                 <img
-                                    src={user?.avatar || '/logo/default-avatar.png'}
+                                    src={displayUser?.avatar || '/logo/default-avatar.png'}
                                     alt="Profile"
                                     className="w-12 h-12 rounded-full object-cover"
                                 />
                             }
-                            title={user?.name || 'Danh Khang'}
-                            subtitle={`@${user?.username || 'khanghehe'}`}
+                            // Use exact logic from DesktopProfilePage.jsx
+                            title={`${displayUser?.firstName || displayUser?.name || 'User'} ${displayUser?.lastName || ''}`}
+                            subtitle={`@${displayUser?.username || ''}`}
                         />
 
                         <div className="h-px bg-gray-100 my-4"></div>

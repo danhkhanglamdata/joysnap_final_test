@@ -2,28 +2,25 @@ import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import DesktopAuthLayout from './DesktopAuthLayout';
 import { DesktopStepName, DesktopStepDOB, DesktopStepUsername, DesktopStepEmail } from './DesktopRegisterSteps';
-import { useAuth } from '../../../hooks/useAuth';
 
 const DesktopRegisterWrapper = ({ formData, setFormData }) => {
     const navigate = useNavigate();
     const { step } = useParams();
     const currentStep = parseInt(step) || 1;
-    const { register } = useAuth();
 
-    const handleNextStep = async (data) => {
+    const handleNextStep = (data) => {
         const updatedData = { ...formData, ...data };
         setFormData(updatedData);
 
         if (currentStep < 4) {
             navigate(`/register/${currentStep + 1}`);
         } else {
-            // Final Step - Complete Registration
-            const success = await register(updatedData);
-            if (success) {
-                navigate('/'); // Redirect to home (user logic handles auth redirect)
-            } else {
-                console.error("Registration failed");
-            }
+            // Final Step - Complete Registration logic is now in DesktopStepEmail
+            // We shouldn't actually get here via onNext from StepElement if it handles navigation,
+            // but if it passes data up, we might want to just ensure we are done.
+            // However, DesktopStepEmail in the previous edit handles navigation to '/' itself on success.
+            // So we can arguably leave this empty or redirect to home just in case.
+            navigate('/');
         }
     };
 
@@ -36,6 +33,9 @@ const DesktopRegisterWrapper = ({ formData, setFormData }) => {
 
     const currentStepInfo = steps.find(s => s.id === currentStep) || steps[0];
 
+    // Mobile uses 'birthDate' for the registration payload.
+    // DesktopStepDOB uses 'dob' (YYYY-MM-DD from date input).
+    // so we pass formData.dob as birthDate.
     const renderStep = () => {
         switch (currentStep) {
             case 1:
@@ -43,9 +43,14 @@ const DesktopRegisterWrapper = ({ formData, setFormData }) => {
             case 2:
                 return <DesktopStepDOB onNext={handleNextStep} initialData={formData} />;
             case 3:
-                return <DesktopStepUsername onNext={handleNextStep} firstName={formData.firstName} lastName={formData.lastName} />;
+                return <DesktopStepUsername
+                    onNext={handleNextStep}
+                    firstName={formData.firstName}
+                    lastName={formData.lastName}
+                    birthDate={formData.dob}
+                />;
             case 4:
-                return <DesktopStepEmail onNext={handleNextStep} />;
+                return <DesktopStepEmail onNext={handleNextStep} registrationData={formData} />;
             default:
                 return <DesktopStepName onNext={handleNextStep} initialData={formData} />;
         }

@@ -152,8 +152,8 @@ const StepDOB = ({ onNext, initialData }) => {
                 {/* Selection Highlight Bar */}
                 <div className="absolute top-1/2 left-0 right-0 h-[40px] -mt-[20px] bg-gray-100/50 rounded-lg pointer-events-none z-0 mx-4" />
 
-                <div className="flex w-full z-10 px-4">
-                    <WheelColumn items={days} selected={day} onSelect={handleDaySelect} loop={true} />
+                <div className="flex flex-row w-full z-10 px-4">
+                    <WheelColumn items={days} selected={day} onSelect={handleDaySelect} label="ngày" loop={true} />
                     <div className="w-2"></div>
                     <WheelColumn items={months} selected={month} onSelect={handleMonthSelect} label="tháng" loop={true} />
                     <div className="w-2"></div>

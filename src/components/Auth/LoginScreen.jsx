@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { ChevronLeft, Eye, EyeOff, Mail, Lock, CheckCircle2, User, ArrowRight, Check, AlertCircle } from 'lucide-react';
+import { ChevronLeft, Eye, EyeOff, Lock, CheckCircle2, User, ArrowRight, AlertCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../contexts/AuthContext';
 import { useUI } from '../../hooks/useUI';
@@ -88,7 +88,8 @@ const LoginScreen = () => {
         setIsLoading(true);
         setError('');
         try {
-            const response = await authService.sendOtp(resetEmail);
+            const cleanEmail = resetEmail.trim();
+            const response = await authService.sendOtp(cleanEmail);
             if (response.success) {
                 setResetStep(2);
                 setTimer(30);
@@ -111,7 +112,8 @@ const LoginScreen = () => {
         setIsLoading(true);
         setError('');
         try {
-            const response = await authService.verifyOtp(resetEmail, otpString);
+            const cleanEmail = resetEmail.trim();
+            const response = await authService.verifyOtp(cleanEmail, otpString);
 
             // Expected response.data.data is the verifyCode string
             if (response.success && response.data?.data) {
@@ -178,7 +180,8 @@ const LoginScreen = () => {
         setIsLoading(true);
         setError('');
         try {
-            const response = await authService.changeForgotPassword(verifyCode, newResetPassword, resetEmail);
+            const cleanEmail = resetEmail.trim();
+            const response = await authService.changeForgotPassword(verifyCode, newResetPassword, cleanEmail);
 
             if (response.success) {
                 showToast('Đổi mật khẩu thành công! Vui lòng đăng nhập lại.', 'success');
@@ -255,7 +258,7 @@ const LoginScreen = () => {
                                 type="email"
                                 value={resetEmail}
                                 onChange={(e) => {
-                                    setResetEmail(e.target.value.replace(/[^\x00-\x7F]/g, ""));
+                                    setResetEmail(e.target.value.trim()); // Trim email
                                     setError('');
                                 }}
                                 className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 px-4 py-3 rounded-xl border border-transparent focus:border-[#ff5722] focus:bg-white outline-none transition-all font-medium"

@@ -1,6 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { User, Calendar, Mail, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
-import { validateEmailAvailability, checkUsernameAvailability } from '../../../services/mockAuthService';
+import React, { useState, useEffect, useContext } from 'react';
+import { User, Calendar, Mail, CheckCircle2, AlertCircle, Loader2, Lock, Eye, EyeOff } from 'lucide-react';
+import { getUsernameSuggestion, register, activateAccount } from '../../../services/authService';
+import { checkUsernameAvailability } from '../../../services/mockAuthService'; // Keep for checkUsernameAvailability if implementation is still mock-based or move to real service if available
+// Actually Mobile StepUsername uses mockAuthService for checkUsernameAvailability, so we keep it or change if we want real check.
+// Checking Mobile StepUsername: line 4: import { checkUsernameAvailability } from '../../services/mockAuthService';
+// So we keep using mock for availability check as per Mobile implementation for now, OR better, check if authService has it?
+// Mobile StepUsername uses import { getUsernameSuggestion, register } from '../../services/authService';
+// and import { checkUsernameAvailability } from '../../services/mockAuthService';
+// Wait, I should check if authService has checkUsernameAvailability?
+// I viewed authService.js and it DOES NOT have checkUsernameAvailability. It has getUsernameSuggestion.
+// So availability check is indeed mock or missing in real service. I will stick to what Mobile does.
+
+import { AuthContext } from '../../../contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 // ============ STEP 1: NAME ============
 export const DesktopStepName = ({ onNext, initialData }) => {
@@ -85,29 +97,35 @@ export const DesktopStepDOB = ({ onNext, initialData }) => {
     );
 };
 
-// ============ STEP 3: USERNAME ============
-export const DesktopStepUsername = ({ onNext, firstName, lastName }) => {
+// ============ STEP 3: USERNAME & REGISTER ============
+export const DesktopStepUsername = ({ onNext, firstName, lastName, birthDate }) => {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
+
+    // Validation
     const [isChecking, setIsChecking] = useState(false);
     const [isValidUser, setIsValidUser] = useState(null);
     const [userMessage, setUserMessage] = useState('');
 
+    // Registration
+    const [isRegistering, setIsRegistering] = useState(false);
+    const [registrationError, setRegistrationError] = useState('');
+
     // Generate suggestion
     useEffect(() => {
         if ((firstName || lastName) && !username) {
-            const cleanName = (str) => {
-                if (!str) return '';
-                return str.normalize("NFD")
-                    .replace(/[\u0300-\u036f]/g, "")
-                    .replace(/[^a-zA-Z0-9]/g, "")
-                    .toLowerCase();
+            const fetchSuggestion = async () => {
+                try {
+                    const fullName = `${firstName.trim()}${lastName.trim().toLowerCase()}`;
+                    const suggestion = await getUsernameSuggestion(fullName);
+                    setUsername(suggestion);
+                    checkUsername(suggestion);
+                } catch (error) {
+                    console.error('Failed to get username suggestion:', error);
+                }
             };
-            const f = cleanName(firstName);
-            const l = cleanName(lastName);
-            // Mobile pattern: Last + First + Random (10-99)
-            const suggestion = `${l}${f}${Math.floor(Math.random() * 90) + 10}`;
-            setUsername(suggestion);
+            fetchSuggestion();
         }
     }, [firstName, lastName]);
 
@@ -129,6 +147,38 @@ export const DesktopStepUsername = ({ onNext, firstName, lastName }) => {
         setUserMessage(result.message);
     };
 
+    const handleRegister = async () => {
+        setIsRegistering(true);
+        setRegistrationError('');
+
+        try {
+            // Call register API
+            const registerResult = await register({
+                firstName,
+                lastName,
+                username,
+                password,
+                birthDate // Ensure this is YYYY-MM-DD
+            });
+
+            if (registerResult.success) {
+                // Pass username, password, and userId to next step
+                onNext({
+                    username,
+                    password,
+                    userId: registerResult.userId
+                });
+            } else {
+                setRegistrationError('Đăng ký thất bại. Vui lòng thử lại.');
+            }
+        } catch (error) {
+            console.error('Registration error:', error);
+            setRegistrationError(error.message || 'Đăng ký thất bại. Vui lòng thử lại.');
+        } finally {
+            setIsRegistering(false);
+        }
+    };
+
     const isValid = isValidUser === true && password.length >= 8;
 
     return (
@@ -144,6 +194,7 @@ export const DesktopStepUsername = ({ onNext, firstName, lastName }) => {
                         onChange={(e) => setUsername(e.target.value.replace(/[^\x00-\x7F]/g, "").toLowerCase().replace(/\s/g, ''))}
                         className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 pl-12 pr-4 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white"
                         placeholder="username"
+                        disabled={isRegistering}
                     />
                     <div className="absolute right-4 top-1/2 -translate-y-1/2">
                         {isChecking && <Loader2 className="w-5 h-5 text-gray-400 animate-spin" />}
@@ -159,50 +210,100 @@ export const DesktopStepUsername = ({ onNext, firstName, lastName }) => {
             {/* Password */}
             <div>
                 <label className="block text-[11px] sm:text-xs font-bold text-gray-400 mb-1.5 sm:mb-2 ml-1 uppercase tracking-wider">Mật khẩu</label>
-                <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
-                    placeholder="Mật khẩu (tối thiểu 8 ký tự)"
-                    className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 px-4 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white"
-                />
+                <div className="relative">
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <input
+                        type={showPassword ? "text" : "password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value.replace(/[^\x00-\x7F]/g, ""))}
+                        placeholder="Mật khẩu (tối thiểu 8 ký tự)"
+                        className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 pl-12 pr-12 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white"
+                        disabled={isRegistering}
+                    />
+                    <button
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                        tabIndex="-1"
+                        type="button"
+                    >
+                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                </div>
             </div>
 
+            {/* Registration Error */}
+            {registrationError && (
+                <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl">
+                    <p className="text-sm text-red-500 font-medium text-center">{registrationError}</p>
+                </div>
+            )}
+
             <button
-                onClick={() => onNext({ username, password })}
-                disabled={!isValid}
-                className={`w-full py-4 rounded-xl font-bold text-lg transition-all mt-4 ${isValid
+                onClick={handleRegister}
+                disabled={!isValid || isRegistering}
+                className={`w-full py-4 rounded-xl font-bold text-lg transition-all mt-4 flex items-center justify-center gap-2 ${isValid && !isRegistering
                     ? 'bg-[#ff5722] text-white hover:bg-[#f4511e] shadow-lg shadow-orange-500/20 active:scale-[0.98]'
                     : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                     }`}
             >
-                Tiếp tục
+                {isRegistering ? (
+                    <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span>Đang đăng ký...</span>
+                    </>
+                ) : (
+                    'Tiếp tục'
+                )}
             </button>
         </div>
     );
 };
 
-// ============ STEP 4: EMAIL ============
-export const DesktopStepEmail = ({ onNext }) => {
+// ============ STEP 4: EMAIL & ACTIVATE ============
+export const DesktopStepEmail = ({ onNext, registrationData }) => {
+    const navigate = useNavigate();
+    const { login } = useContext(AuthContext);
+
     const [email, setEmail] = useState('');
-    const [isChecking, setIsChecking] = useState(false);
-    const [isValid, setIsValid] = useState(null);
-    const [message, setMessage] = useState('');
+    const [isProcessing, setIsProcessing] = useState(false);
+    const [error, setError] = useState('');
+    const [isValidEmail, setIsValidEmail] = useState(false);
 
     useEffect(() => {
-        setIsValid(null);
-        const timer = setTimeout(() => {
-            if (email.length > 5 && email.includes('@')) checkEmail(email);
-        }, 800);
-        return () => clearTimeout(timer);
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        setIsValidEmail(emailRegex.test(email));
+        setError('');
     }, [email]);
 
-    const checkEmail = async (val) => {
-        setIsChecking(true);
-        const result = await validateEmailAvailability(val);
-        setIsChecking(false);
-        setIsValid(result.isValid);
-        setMessage(result.message);
+    const handleComplete = async () => {
+        if (!isValidEmail) return;
+
+        if (!registrationData || !registrationData.userId) {
+            setError('Thiếu thông tin đăng ký. Vui lòng thử lại.');
+            return;
+        }
+
+        setIsProcessing(true);
+        setError('');
+
+        try {
+            // Step 1: Activate account
+            await activateAccount(registrationData.userId, email);
+
+            // Step 2: Auto-login
+            const loginResult = await login(registrationData.username, registrationData.password);
+
+            if (loginResult.success) {
+                navigate('/');
+            } else {
+                setError('Kích hoạt thành công! Vui lòng đăng nhập.');
+                setTimeout(() => navigate('/login'), 2000);
+            }
+        } catch (err) {
+            console.error('Activation flow error:', err);
+            setError(err.message || 'Đã có lỗi xảy ra. Vui lòng thử lại.');
+            setIsProcessing(false);
+        }
     };
 
     return (
@@ -217,27 +318,33 @@ export const DesktopStepEmail = ({ onNext }) => {
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@example.com"
                         className="w-full bg-gray-100 text-gray-900 placeholder-gray-400 pl-12 pr-4 py-3 rounded-xl text-sm outline-none transition-all font-medium border border-transparent focus:border-[#ff5722] focus:bg-white"
+                        disabled={isProcessing}
                     />
                     <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                        {isChecking && <Loader2 className="w-5 h-5 text-gray-400 animate-spin" />}
-                        {!isChecking && isValid === true && <CheckCircle2 className="w-5 h-5 text-green-500" />}
-                        {!isChecking && isValid === false && <AlertCircle className="w-5 h-5 text-red-500" />}
+                        {isProcessing && <Loader2 className="w-5 h-5 text-gray-400 animate-spin" />}
+                        {!isProcessing && isValidEmail && <CheckCircle2 className="w-5 h-5 text-green-500" />}
                     </div>
                 </div>
-                <p className={`text-xs mt-1.5 ml-1 font-medium ${isValid === false ? 'text-red-500' : 'text-gray-500'}`}>
-                    {message || "Email dùng để lấy lại mật khẩu và nhận thông báo."}
+                <p className="text-xs text-gray-500 mt-2 ml-1">
+                    Email dùng để lấy lại mật khẩu và nhận thông báo.
                 </p>
+                {/* Error Message */}
+                {error && (
+                    <div className="mt-3 p-3 bg-red-500/10 border border-red-500/20 rounded-xl">
+                        <p className="text-sm text-red-500 font-medium text-center">{error}</p>
+                    </div>
+                )}
             </div>
 
             <button
-                onClick={() => onNext({ email })}
-                disabled={!isValid}
-                className={`w-full py-4 rounded-xl font-bold text-lg transition-all ${isValid
+                onClick={handleComplete}
+                disabled={!isValidEmail || isProcessing}
+                className={`w-full py-4 rounded-xl font-bold text-lg transition-all flex items-center justify-center gap-2 ${isValidEmail && !isProcessing
                     ? 'bg-[#ff5722] text-white hover:bg-[#f4511e] shadow-lg shadow-orange-500/20 active:scale-[0.98]'
                     : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                     }`}
             >
-                Hoàn tất đăng ký
+                {isProcessing ? 'Đang xử lý...' : 'Hoàn tất đăng ký'}
             </button>
         </div>
     );

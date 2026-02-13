@@ -24,16 +24,19 @@ const DesktopLogin = () => {
         }
 
         setIsLoading(true);
-        // Simulate API delay
-        setTimeout(async () => {
-            const success = await login(identifier, password);
-            setIsLoading(false);
-            if (success) {
+
+        try {
+            const result = await login(identifier, password);
+            if (result.success) {
                 navigate('/');
             } else {
-                showToast('Tên đăng nhập hoặc mật khẩu không đúng', 'error');
+                showToast(result.error || 'Đăng nhập thất bại', 'error');
             }
-        }, 1000);
+        } catch (err) {
+            showToast('Đã có lỗi xảy ra', 'error');
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
