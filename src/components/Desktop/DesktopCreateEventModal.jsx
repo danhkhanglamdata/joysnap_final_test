@@ -92,12 +92,17 @@ const DesktopCreateEventModal = ({ isOpen, onClose }) => {
         handleSubmit,
         isSubmitting
     } = useCreateEvent(
-        (eventDataFromHook) => {
-            setCreatedEventId(eventDataFromHook.eventId);
-            setEventData(eventDataFromHook);
-            navigate(`/event/${eventDataFromHook.eventId}/thanks`);
+        (data) => {
+            setCreatedEventId(data.eventId);
+            setEventData(data);
+            if (data.isEdit) {
+                navigate(`/event/my/${data.eventId}`);
+            } else {
+                navigate(`/event/${data.eventId}/thanks`);
+            }
         },
-        onClose
+        onClose,
+        location.state?.editEvent
     );
 
     const fileInputRef = useRef(null);
@@ -231,8 +236,8 @@ const DesktopCreateEventModal = ({ isOpen, onClose }) => {
             <div className="w-full flex flex-col h-full bg-white">
                 {/* Header */}
                 <div className="p-8 border-b border-gray-100">
-                    <h2 className="font-bold text-3xl text-gray-900 mb-2">Tạo bài viết mới</h2>
-                    <p className="text-gray-500">Chia sẻ khoảnh khắc đáng nhớ của bạn</p>
+                    <h2 className="font-bold text-3xl text-gray-900 mb-2">{location.state?.editEvent ? 'Sửa bài viết' : 'Tạo bài viết mới'}</h2>
+                    <p className="text-gray-500">{location.state?.editEvent ? 'Cập nhật nội dung cho khoảnh khắc của bạn' : 'Chia sẻ khoảnh khắc đáng nhớ của bạn'}</p>
                 </div>
 
                 {/* User Profile + Selectors */}
@@ -431,7 +436,7 @@ const DesktopCreateEventModal = ({ isOpen, onClose }) => {
                             : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                             }`}
                     >
-                        {isSubmitting ? 'Đang đăng...' : 'Đăng bài'}
+                        {isSubmitting ? (location.state?.editEvent ? 'Đang cập nhật...' : 'Đang đăng...') : (location.state?.editEvent ? 'Lưu thay đổi' : 'Đăng bài')}
                     </button>
                 </div>
             </div>

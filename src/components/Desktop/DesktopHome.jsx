@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DesktopEventCard from './DesktopEventCard';
 import { getEvents, EVENT_TYPES, EVENT_TYPE_LABELS } from '../../services/eventService';
+import { useNotifications } from '../../hooks/useNotifications';
+import { subscribeToNotifications, stopSubscription } from '../../services/sseService';
 import { Loader2, Heart, Users, Plane, Sparkles, Briefcase, PartyPopper, LayoutGrid } from 'lucide-react';
 
 /**
@@ -11,6 +13,7 @@ import { Loader2, Heart, Users, Plane, Sparkles, Briefcase, PartyPopper, LayoutG
  */
 const DesktopHome = ({ onEventClick }) => {
     const navigate = useNavigate();
+    const { setUnreadCount, refreshUnreadCount } = useNotifications();
 
     // State declarations
     const [events, setEvents] = useState([]);
@@ -30,6 +33,25 @@ const DesktopHome = ({ onEventClick }) => {
         const cleanUrl = url.startsWith('/') ? url : `/${url}`;
         return `${API_BASE_URL}${cleanUrl}`;
     };
+
+    // SSE Subscription for real-time updates (Only on Home)
+    useEffect(() => {
+        const accessToken = localStorage.getItem('Joysnap_access_token');
+        if (accessToken) {
+            // console.log('DesktopHome - Starting SSE subscription...');
+            subscribeToNotifications((newCount) => {
+                // Update directly using the count returned by SSE
+                setUnreadCount(newCount);
+            });
+        }
+
+        return () => {
+            // console.log('DesktopHome - Stopping SSE subscription...');
+            stopSubscription();
+        };
+    }, [setUnreadCount]);
+
+    // Initial fetch of unread count is now handled centrally in NotificationProvider
 
     // Fetch events from API (same logic as mobile HomeScreen)
     useEffect(() => {

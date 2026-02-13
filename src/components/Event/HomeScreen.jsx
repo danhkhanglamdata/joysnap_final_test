@@ -4,6 +4,7 @@ import TabBar from '../Common/TabBar';
 import EventCard from './EventCard';
 import { Bell, Image as ImageIcon, FileVideo, Loader2 } from 'lucide-react';
 import { useNotifications } from '../../hooks/useNotifications';
+import { subscribeToNotifications, stopSubscription } from '../../services/sseService';
 import { useAuth } from '../../hooks/useAuth';
 import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 import { getUserInfo } from '../../services/authService';
@@ -12,7 +13,7 @@ import LogoHeaderFinal from '../../assets/logo_header_final.png';
 
 const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
     const navigate = useNavigate();
-    const { unreadCount } = useNotifications();
+    const { unreadCount, setUnreadCount, refreshUnreadCount } = useNotifications();
     const { user } = useAuth();
     const [userInfo, setUserInfo] = useState(null);
     const [events, setEvents] = useState([]);
@@ -36,7 +37,24 @@ const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
         };
 
         fetchUserInfo();
-    }, []);
+    }, []); // Only run once on mount
+
+    // SSE Subscription for real-time updates (Only on Home)
+    useEffect(() => {
+        const accessToken = localStorage.getItem('Joysnap_access_token');
+        if (accessToken) {
+            // console.log('HomeScreen - Starting SSE subscription...');
+            subscribeToNotifications((newCount) => {
+                // Update directly using the count returned by SSE
+                setUnreadCount(newCount);
+            });
+        }
+
+        return () => {
+            // console.log('HomeScreen - Stopping SSE subscription...');
+            stopSubscription();
+        };
+    }, [setUnreadCount]);
 
     // Fetch events when selectedType changes
     useEffect(() => {
@@ -124,9 +142,9 @@ const HomeScreen = ({ onEventClick, onCreateEvent, onScanClick }) => {
                             <Bell className="w-5 h-5 sm:w-6 sm:h-6 text-gray-600" />
                             {/* Unread Badge */}
                             {unreadCount > 0 && (
-                                <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#ff5722] rounded-full flex items-center justify-center">
+                                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-[#ff5722] rounded-full flex items-center justify-center">
                                     <span className="text-[9px] font-bold text-white">
-                                        {unreadCount > 9 ? '9+' : unreadCount}
+                                        {unreadCount}
                                     </span>
                                 </span>
                             )}

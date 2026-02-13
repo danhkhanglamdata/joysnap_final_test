@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { generateShortCode } from '../utils/generateShortCode';
 import { generateAccessCode } from '../utils/generateAccessCode';
 import { generateVideoThumbnail, processImageFile } from '../utils/fileUtils';
-import { uploadMedia, createEvent, EVENT_TYPES } from '../services/eventService';
+import { uploadMedia, createEvent, updateEvent, EVENT_TYPES } from '../services/eventService';
 
 /**
  * useCreateEvent Hook
@@ -10,27 +10,21 @@ import { uploadMedia, createEvent, EVENT_TYPES } from '../services/eventService'
  */
 export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
     // ============ STATE ============
-    const [privacy, setPrivacy] = useState(initialData?.privacy || 'public');
-    const [category, setCategory] = useState(initialData?.category || '');
-    const [title, setTitle] = useState(initialData?.title || '');
+    const [privacy, setPrivacy] = useState(initialData ? (initialData.isPrivate ? 'private' : 'public') : 'public');
+    const [category, setCategory] = useState(initialData ? (initialData.eventType?.toLowerCase() || '') : '');
+    const [title, setTitle] = useState(initialData?.name || '');
     const [description, setDescription] = useState(initialData?.description || '');
     const [selectedFiles, setSelectedFiles] = useState(() => {
         if (!initialData) return [];
         // Flatten images/videos from initialData into selectedFiles format
-        const images = (initialData.images || []).map(url => ({
-            id: Math.random(),
-            type: 'image',
-            preview: url,
-            isExisting: true
+        const images = (initialData.medias || []).map(m => ({
+            id: m.id,
+            type: m.contentType?.includes('video') ? 'video' : 'image',
+            preview: m.url,
+            isExisting: true,
+            mediaId: m.id
         }));
-        const videos = (initialData.videos || []).map(url => ({
-            id: Math.random(),
-            type: 'video',
-            preview: initialData.videoPreview || url, // Simplification
-            videoUrl: url,
-            isExisting: true
-        }));
-        return [...images, ...videos];
+        return images;
     });
 
     // UI States
@@ -200,21 +194,39 @@ export const useCreateEvent = (onEventCreated, onBack, initialData = null) => {
                 .filter(f => !f.isExisting && f.mediaId)
                 .map(f => f.mediaId);
 
-            // Step 2: Create event
+            // Step 2: Create or Update event
+            const isEdit = !!initialData;
             const eventData = {
                 name: title,
                 description: description || '',
                 isPrivate: privacy === 'private',
                 eventType: categoryToEventType[category] || EVENT_TYPES.OTHER,
-                mediaIds: mediaIds
             };
 
-            const result = await createEvent(eventData);
+            let result;
+            if (isEdit) {
+                // For edit, we need newMediaIds and removeMediaIds
+                // initialData.medias contains the original ones
+                const originalMediaIds = initialData.medias.map(m => m.id);
+                const currentExistingIds = selectedFiles.filter(f => f.isExisting).map(f => f.mediaId);
+                const removeMediaIds = originalMediaIds.filter(id => !currentExistingIds.includes(id));
+
+                eventData.newMediaIds = mediaIds;
+                eventData.removeMediaIds = removeMediaIds;
+
+                result = await updateEvent(initialData.eventId || initialData.id, eventData);
+            } else {
+                eventData.mediaIds = mediaIds;
+                result = await createEvent(eventData);
+            }
 
             if (result.success) {
-                console.log('Event created successfully, ID:', result.eventId);
+                console.log(isEdit ? 'Event updated successfully' : 'Event created successfully, ID:', result.eventId);
                 if (onEventCreated) {
-                    onEventCreated({ eventId: result.eventId });
+                    onEventCreated({
+                        eventId: isEdit ? (initialData.eventId || initialData.id) : result.eventId,
+                        isEdit
+                    });
                 } else if (onBack) {
                     onBack();
                 }

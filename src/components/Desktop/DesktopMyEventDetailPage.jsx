@@ -1,8 +1,8 @@
 import React, { useMemo, useContext, useState, useEffect } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
-import { Calendar, Users, MessageCircle, Share2, ChevronLeft, ChevronRight, Loader2, Tag, Lock, Globe, User } from 'lucide-react';
+import { Calendar, Users, MessageCircle, Share2, ChevronLeft, ChevronRight, Loader2, Tag, Lock, Globe, User, MoreVertical, Edit2, Trash2 } from 'lucide-react';
 import { AuthContext, DEFAULT_AVATAR } from '../../contexts/AuthContext';
-import { getEventDetails, getCommentsByEventId, EVENT_TYPE_LABELS } from '../../services/eventService';
+import { getEventDetails, getCommentsByEventId, EVENT_TYPE_LABELS, deleteEvent } from '../../services/eventService';
 import MasonryCard from '../Common/MasonryCard';
 import DesktopNavbar from './DesktopNavbar';
 import DesktopCommentTrigger from './DesktopCommentTrigger';
@@ -40,6 +40,8 @@ const DesktopMyEventDetailPage = () => {
     const [comments, setComments] = useState([]);
     const [isLoadingComments, setIsLoadingComments] = useState(true);
     const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
+    const [showOptionsMenu, setShowOptionsMenu] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     const columnCount = 3;
 
@@ -164,6 +166,26 @@ const DesktopMyEventDetailPage = () => {
         setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
     };
 
+    const handleDeleteEvent = async () => {
+        if (!eventId) return;
+
+        const confirmed = window.confirm('Bạn có chắc chắn muốn xóa event này không? Hành động này không thể hoàn tác.');
+        if (!confirmed) return;
+
+        try {
+            setIsDeleting(true);
+            const result = await deleteEvent(eventId);
+            if (result.success) {
+                navigate('/home', { replace: true });
+            }
+        } catch (err) {
+            console.error('Failed to delete event:', err);
+            alert('Có lỗi xảy ra khi xóa event. Vui lòng thử lại.');
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
     return (
         <div className="min-h-screen bg-[#faf9f9] flex flex-col font-sans text-gray-900">
             <DesktopNavbar onCreateClick={() => navigate('/event/create')} />
@@ -185,6 +207,47 @@ const DesktopMyEventDetailPage = () => {
                     >
                         Về trang chủ
                     </button>
+
+                    {/* MORE OPTIONS BUTTON */}
+                    <div className="relative ml-auto">
+                        <button
+                            onClick={() => setShowOptionsMenu(!showOptionsMenu)}
+                            className="w-10 h-10 rounded-xl bg-white border border-gray-100 flex items-center justify-center text-gray-400 hover:text-[#ff5722] hover:border-[#ff5722] transition-all shadow-sm active:scale-95"
+                        >
+                            <MoreVertical className="w-5 h-5" />
+                        </button>
+
+                        {/* Dropdown Menu */}
+                        {showOptionsMenu && (
+                            <>
+                                <div className="fixed inset-0 z-40" onClick={() => setShowOptionsMenu(false)} />
+                                <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden py-1">
+                                    <button
+                                        onClick={() => {
+                                            setShowOptionsMenu(false);
+                                            // PC edit screen doesn't exist separately yet, use CREATE but shared state
+                                            navigate('/event/create', { state: { editEvent: eventData } });
+                                        }}
+                                        className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-gray-50 text-gray-700 transition-colors"
+                                    >
+                                        <Edit2 className="w-4 h-4 text-gray-400" />
+                                        <span className="text-sm font-bold">Chỉnh sửa</span>
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            setShowOptionsMenu(false);
+                                            handleDeleteEvent();
+                                        }}
+                                        disabled={isDeleting}
+                                        className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-red-50 text-red-500 transition-colors"
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                        <span className="text-sm font-bold">Xóa sự kiện</span>
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </div>
                 </div>
 
                 {/* EVENT HEADER */}

@@ -153,6 +153,61 @@ export const uploadMedia = async (files) => {
 };
 
 /**
+ * Update existing event
+ * @param {string} eventId - Event ID
+ * @param {Object} eventData - Updated event data
+ * @returns {Promise<Object>} Result data
+ */
+export const updateEvent = async (eventId, eventData) => {
+    try {
+        const response = await apiClient.put(`/api/v1/events/${eventId}`, {
+            name: eventData.name,
+            description: eventData.description,
+            isPrivate: eventData.isPrivate,
+            eventType: eventData.eventType,
+            password: eventData.password || null,
+            newMediaIds: eventData.newMediaIds || [],
+            removeMediaIds: eventData.removeMediaIds || []
+        });
+
+        if (response.success) {
+            return {
+                success: true,
+                message: response.data?.message || 'Cập nhật thành công'
+            };
+        } else {
+            throw new Error('Failed to update event');
+        }
+    } catch (error) {
+        console.error('Update event error:', error);
+        throw error;
+    }
+};
+
+/**
+ * Delete event
+ * @param {string} eventId - Event ID
+ * @returns {Promise<Object>} Result data
+ */
+export const deleteEvent = async (eventId) => {
+    try {
+        const response = await apiClient.delete(`/api/v1/events/${eventId}`);
+
+        if (response.success) {
+            return {
+                success: true,
+                message: response.data?.message || 'Xóa thành công'
+            };
+        } else {
+            throw new Error('Failed to delete event');
+        }
+    } catch (error) {
+        console.error('Delete event error:', error);
+        throw error;
+    }
+};
+
+/**
  * Create new event
  * @param {Object} eventData - Event data
  * @param {string} eventData.name - Event name/title

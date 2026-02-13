@@ -19,6 +19,7 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
     const cameraInputRef = useRef(null);
     const videoInputRef = useRef(null);
     const titleTextareaRef = useRef(null);
+    const descriptionTextareaRef = useRef(null);
 
     // Get Edit Data
     const location = useLocation();
@@ -80,11 +81,18 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
     }, [setShowPrivacyDropdown, setShowCategoryDropdown]);
 
     useEffect(() => {
-        if (titleTextareaRef.current && title) {
+        if (titleTextareaRef.current) {
             titleTextareaRef.current.style.height = 'auto';
             titleTextareaRef.current.style.height = titleTextareaRef.current.scrollHeight + 'px';
         }
-    }, [title, showDescriptionEditor]);
+    }, [title]);
+
+    useEffect(() => {
+        if (descriptionTextareaRef.current) {
+            descriptionTextareaRef.current.style.height = 'auto';
+            descriptionTextareaRef.current.style.height = descriptionTextareaRef.current.scrollHeight + 'px';
+        }
+    }, [description]);
 
     // Data Options
     const privacyOptions = [
@@ -289,14 +297,20 @@ const CreateEvent = ({ onBack, onHomeClick, onEventCreated, onScanClick }) => {
                 {/* Description */}
                 <div className="mb-6">
                     <label className="block text-sm font-semibold text-gray-900 mb-2">Mô tả</label>
-                    <button
-                        onClick={() => setShowDescriptionEditor(true)}
-                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-left min-h-[44px]"
-                    >
-                        <span className={description ? 'text-gray-900' : 'text-gray-400'}>
-                            {description || 'Bạn đang nghĩ gì?'}
-                        </span>
-                    </button>
+                    <textarea
+                        ref={descriptionTextareaRef}
+                        value={description}
+                        onChange={(e) => {
+                            setDescription(e.target.value);
+                            e.target.style.height = 'auto';
+                            e.target.style.height = e.target.scrollHeight + 'px';
+                        }}
+                        placeholder="Bạn đang nghĩ gì?"
+                        rows={1}
+                        onFocus={() => setIsFocused(true)}
+                        onBlur={() => setTimeout(() => setIsFocused(false), 200)}
+                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-base text-gray-900 outline-none focus:border-[#ff5722] resize-none overflow-hidden"
+                    />
                 </div>
 
                 {/* Fixed Bottom Action Bar (Only shows when focused) */}

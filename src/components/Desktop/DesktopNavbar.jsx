@@ -3,11 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Home, Compass, Bell, User, Plus, MessageCircle } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useUI } from '../../hooks/useUI';
+import { useNotifications } from '../../hooks/useNotifications';
 import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 
 const DesktopNavbar = ({ onCreateClick }) => {
     const { user, loginAsGuest } = useAuth();
     const { showToast } = useUI();
+    const { unreadCount } = useNotifications();
     const navigate = useNavigate();
 
     // API Base URL for resolving relative image paths
@@ -59,7 +61,11 @@ const DesktopNavbar = ({ onCreateClick }) => {
                         className="relative group cursor-pointer px-4 py-2 sm:px-8 sm:py-3 border-b-2 border-transparent hover:bg-gray-50 hover:border-gray-200 rounded-t-lg transition-colors"
                     >
                         <Bell className="w-6 h-6 text-gray-500 group-hover:text-gray-900" />
-                        <div className="absolute top-2 right-6 sm:right-8 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></div>
+                        {unreadCount > 0 && (
+                            <div className="absolute top-1.5 right-5 sm:right-7 min-w-[16px] h-4 px-1 bg-red-500 rounded-full border-2 border-white flex items-center justify-center">
+                                <span className="text-[8px] font-bold text-white">{unreadCount}</span>
+                            </div>
+                        )}
                     </div>
                 </nav>
             </div>

@@ -1,4 +1,6 @@
-import React, { createContext, useState, useEffect } from 'react';
+import React, { createContext, useState, useEffect, useCallback, useRef } from 'react';
+import { subscribeToNotifications, stopSubscription } from '../services/sseService';
+import { getUnreadCount } from '../services/notificationService';
 
 /**
  * NotificationContext - Quản lý thông báo
@@ -6,6 +8,8 @@ import React, { createContext, useState, useEffect } from 'react';
  * Provides:
  * - notifications: Array of notification objects
  * - unreadCount: Number of unread notifications
+ * - setUnreadCount: Function to update unread count
+ * - refreshUnreadCount: Function to fetch latest count from API
  * - markAsRead: Function to mark notification as read
  * - markAllAsRead: Function to mark all as read
  * - addNotification: Function to add new notification
@@ -15,6 +19,76 @@ export const NotificationContext = createContext();
 export const NotificationProvider = ({ children }) => {
     const [notifications, setNotifications] = useState([]);
     const [unreadCount, setUnreadCount] = useState(0);
+    const isInitialFetched = useRef(false);
+
+    /**
+     * Refresh unread count from API
+     */
+    const refreshUnreadCount = useCallback(async () => {
+        const accessToken = localStorage.getItem('Joysnap_access_token');
+        if (accessToken) {
+            const count = await getUnreadCount();
+            setUnreadCount(count);
+        }
+    }, []);
+
+    /**
+     * Initialize mock notifications for demo
+     */
+    const initializeMockNotifications = useCallback(() => {
+        const mockNotifications = [
+            {
+                id: 1,
+                type: 'comment',
+                eventId: 1,
+                eventTitle: 'Bảo Tàng Lịch Sử 1945',
+                commentId: 1,
+                user: {
+                    name: 'Minh Đức',
+                    avatar: 'https://i.pravatar.cc/150?img=8'
+                },
+                message: 'đã chia sẻ khoảnh khắc với bạn.',
+                timestamp: new Date().toISOString(),
+                isRead: false,
+                commentPreview: 'Sự kiện thật ý nghĩa! Cảm ơn bạn đã tổ chức.'
+            },
+            {
+                id: 2,
+                type: 'comment',
+                eventId: 2,
+                eventTitle: 'Giải Cứu Thế Giới 2026',
+                commentId: 3,
+                user: {
+                    name: 'Huyền Nê',
+                    avatar: 'https://i.pravatar.cc/150?img=5'
+                },
+                message: 'đã chia sẻ bình luận với bạn.',
+                timestamp: new Date().toISOString(),
+                isRead: false,
+                commentPreview: 'Chương trình quá tuyệt vời! Mọi người nên đi sớm...'
+            },
+            {
+                id: 4,
+                type: 'comment',
+                eventId: 3,
+                eventTitle: 'Kí Sự Họp Lớp',
+                commentId: 7,
+                user: {
+                    name: 'Huyền Nê',
+                    avatar: 'https://i.pravatar.cc/150?img=5'
+                },
+                message: 'đã chia sẻ bình luận với bạn.',
+                timestamp: new Date().toISOString(),
+                isRead: false,
+                commentPreview: 'Check-in cùng thần tượng! Nhớ mãi khoảng thời gian ấy.'
+            }
+        ];
+
+        setNotifications(mockNotifications);
+        const unread = mockNotifications.filter(n => !n.isRead).length;
+        setUnreadCount(unread);
+        localStorage.setItem('Joysnap_notifications', JSON.stringify(mockNotifications));
+    }, []);
 
     // Load notifications from localStorage on mount
     useEffect(() => {
@@ -34,7 +108,7 @@ export const NotificationProvider = ({ children }) => {
                 } else {
                     setNotifications(notificationsData);
 
-                    // Calculate unread count
+                    // Calculate unread count (local only)
                     const unread = notificationsData.filter(n => !n.isRead).length;
                     setUnreadCount(unread);
                 }
@@ -48,163 +122,55 @@ export const NotificationProvider = ({ children }) => {
             // Initialize with mock data on first load
             initializeMockNotifications();
         }
-    }, []);
+    }, [initializeMockNotifications]);
 
-    /**
-     * Initialize mock notifications for demo
-     * 
-     * IMPORTANT: All commentId values MUST exist in MOCK_COMMENTS
-     * Import MOCK_COMMENTS to validate IDs
-     */
-    const initializeMockNotifications = () => {
-        // Import for validation (in real app, this would be dynamic)
-        // For now, we hardcode but ensure IDs match mockComments.js
-
-        const mockNotifications = [
-            {
-                id: 1,
-                type: 'comment',
-                eventId: 1,
-                eventTitle: 'Bảo Tàng Lịch Sử 1945',
-                commentId: 1, // ✅ Matches MOCK_COMMENTS id: 1 (Minh Đức - image_text)
-                user: {
-                    name: 'Minh Đức',
-                    avatar: 'https://i.pravatar.cc/150?img=8'
-                },
-                message: 'đã chia sẻ khoảnh khắc với bạn.',
-                timestamp: new Date().toISOString(),
-                isRead: false,
-                commentPreview: 'Sự kiện thật ý nghĩa! Cảm ơn bạn đã tổ chức.'
-            },
-            {
-                id: 2,
-                type: 'comment',
-                eventId: 2,
-                eventTitle: 'Giải Cứu Thế Giới 2026',
-                commentId: 3, // ✅ Matches MOCK_COMMENTS id: 3 (Huyền Nê - text)
-                user: {
-                    name: 'Huyền Nê',
-                    avatar: 'https://i.pravatar.cc/150?img=5'
-                },
-                message: 'đã chia sẻ bình luận với bạn.',
-                timestamp: new Date().toISOString(),
-                isRead: false,
-                commentPreview: 'Chương trình quá tuyệt vời! Mọi người nên đi sớm...'
-            },
-            {
-                id: 3,
-                type: 'comment',
-                eventId: 1,
-                eventTitle: 'Bảo Tàng Lịch Sử 1945',
-                commentId: 5, // ✅ Matches MOCK_COMMENTS id: 5 (Minh Đức - image_text)
-                user: {
-                    name: 'Minh Đức',
-                    avatar: 'https://i.pravatar.cc/150?img=8'
-                },
-                message: 'đã chia sẻ khoảnh khắc với bạn.',
-                timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), // Yesterday
-                isRead: true,
-                commentPreview: 'Team mình đã sẵn sàng! Kỷ niệm đẹp!'
-            },
-            {
-                id: 4,
-                type: 'comment',
-                eventId: 3,
-                eventTitle: 'Kí Sự Họp Lớp',
-                commentId: 7, // ✅ Matches MOCK_COMMENTS id: 7 (Huyền Nê - image_text)
-                user: {
-                    name: 'Huyền Nê',
-                    avatar: 'https://i.pravatar.cc/150?img=5'
-                },
-                message: 'đã chia sẻ bình luận với bạn.',
-                timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), // Yesterday
-                isRead: false,
-                commentPreview: 'Check-in cùng thần tượng! Nhớ mãi khoảng thời gian ấy.'
-            },
-            {
-                id: 5,
-                type: 'comment',
-                eventId: 2,
-                eventTitle: 'Giải Cứu Thế Giới 2026',
-                commentId: 2, // ✅ Matches MOCK_COMMENTS id: 2 (John Doe - image)
-                user: {
-                    name: 'John Doe',
-                    avatar: 'https://i.pravatar.cc/150?img=2'
-                },
-                message: 'đã chia sẻ ảnh với bạn.',
-                timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
-                isRead: true,
-                commentPreview: '[Ảnh]'
-            },
-            {
-                id: 6,
-                type: 'comment',
-                eventId: 3,
-                eventTitle: 'Kí Sự Họp Lớp',
-                commentId: 11, // ✅ Matches MOCK_COMMENTS id: 11 (Minh Đức - image_text)
-                user: {
-                    name: 'Minh Đức',
-                    avatar: 'https://i.pravatar.cc/150?img=8'
-                },
-                message: 'đã chia sẻ khoảnh khắc với bạn.',
-                timestamp: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days ago
-                isRead: true,
-                commentPreview: 'Hoàng hôn hôm nay đẹp quá. Thật tuyệt vời!'
-            }
-        ];
-
-        console.log('NotificationContext - Initialized notifications with commentIds:',
-            mockNotifications.map(n => n.commentId));
-
-        setNotifications(mockNotifications);
-        const unread = mockNotifications.filter(n => !n.isRead).length;
-        setUnreadCount(unread);
-        localStorage.setItem('Joysnap_notifications', JSON.stringify(mockNotifications));
-    };
+    // FETCH UNREAD COUNT EXACTLY ONCE ON APP START
+    useEffect(() => {
+        if (!isInitialFetched.current) {
+            // console.log('NotificationContext - Fetching initial unread count...');
+            refreshUnreadCount();
+            isInitialFetched.current = true;
+        }
+    }, [refreshUnreadCount]);
 
     /**
      * Mark notification as read
-     * @param {number} notificationId - ID of notification to mark as read
      */
-    const markAsRead = (notificationId) => {
-        const updatedNotifications = notifications.map(notification => {
-            if (notification.id === notificationId && !notification.isRead) {
-                return { ...notification, isRead: true };
-            }
-            return notification;
+    const markAsRead = useCallback((notificationId) => {
+        setNotifications(prev => {
+            const updated = prev.map(notification => {
+                if (notification.id === notificationId && !notification.isRead) {
+                    return { ...notification, isRead: true };
+                }
+                return notification;
+            });
+
+            const unread = updated.filter(n => !n.isRead).length;
+            setUnreadCount(unread);
+            localStorage.setItem('Joysnap_notifications', JSON.stringify(updated));
+            return updated;
         });
-
-        setNotifications(updatedNotifications);
-
-        // Recalculate unread count
-        const unread = updatedNotifications.filter(n => !n.isRead).length;
-        setUnreadCount(unread);
-
-        // Save to localStorage
-        localStorage.setItem('Joysnap_notifications', JSON.stringify(updatedNotifications));
-    };
+    }, []);
 
     /**
      * Mark all notifications as read
      */
-    const markAllAsRead = () => {
-        const updatedNotifications = notifications.map(notification => ({
-            ...notification,
-            isRead: true
-        }));
-
-        setNotifications(updatedNotifications);
-        setUnreadCount(0);
-
-        // Save to localStorage
-        localStorage.setItem('Joysnap_notifications', JSON.stringify(updatedNotifications));
-    };
+    const markAllAsRead = useCallback(() => {
+        setNotifications(prev => {
+            const updated = prev.map(notification => ({
+                ...notification,
+                isRead: true
+            }));
+            setUnreadCount(0);
+            localStorage.setItem('Joysnap_notifications', JSON.stringify(updated));
+            return updated;
+        });
+    }, []);
 
     /**
      * Add new notification
-     * @param {Object} notification - Notification object
      */
-    const addNotification = (notification) => {
+    const addNotification = useCallback((notification) => {
         const newNotification = {
             ...notification,
             id: Date.now(),
@@ -212,17 +178,19 @@ export const NotificationProvider = ({ children }) => {
             isRead: false
         };
 
-        const updatedNotifications = [newNotification, ...notifications];
-        setNotifications(updatedNotifications);
-        setUnreadCount(unreadCount + 1);
-
-        // Save to localStorage
-        localStorage.setItem('Joysnap_notifications', JSON.stringify(updatedNotifications));
-    };
+        setNotifications(prev => {
+            const updated = [newNotification, ...prev];
+            setUnreadCount(updated.filter(n => !n.isRead).length);
+            localStorage.setItem('Joysnap_notifications', JSON.stringify(updated));
+            return updated;
+        });
+    }, []);
 
     const value = {
         notifications,
         unreadCount,
+        setUnreadCount,
+        refreshUnreadCount,
         markAsRead,
         markAllAsRead,
         addNotification

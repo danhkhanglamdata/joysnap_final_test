@@ -170,7 +170,11 @@ function MobileApp() {
                                             onBack={() => navigate(-1)}
                                             onHomeClick={() => navigate('/home')}
                                             onEventCreated={(data) => {
-                                                navigate(`/event/${data.eventId}/thanks`);
+                                                if (data.isEdit) {
+                                                    navigate(`/event/${data.eventId}/completed`);
+                                                } else {
+                                                    navigate(`/event/${data.eventId}/thanks`);
+                                                }
                                             }}
                                             onScanClick={() => navigate('/scan')}
                                         />

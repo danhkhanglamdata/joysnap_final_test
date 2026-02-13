@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Image as ImageIcon, FileVideo, QrCode } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MessageCircle, Calendar, Users, Globe, MapPin, Image as ImageIcon, FileVideo, QrCode, MoreVertical, Edit2, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TabBar from '../Common/TabBar';
 import EventComments from './EventComments';
-import { getEventDetails } from '../../services/eventService';
+import { getEventDetails, deleteEvent } from '../../services/eventService';
 import { useAuth } from '../../hooks/useAuth';
 import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
 
@@ -22,6 +22,8 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
     const [isExpanded, setIsExpanded] = useState(false);
     const [isTitleExpanded, setIsTitleExpanded] = useState(false);
     const [showComments, setShowComments] = useState(false);
+    const [showOptionsMenu, setShowOptionsMenu] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     // API state
     const [eventData, setEventData] = useState(null);
@@ -110,6 +112,30 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
         }
     };
 
+    /**
+     * Handle delete event
+     */
+    const handleDeleteEvent = async () => {
+        if (!eventId) return;
+
+        const confirmed = window.confirm('Bạn có chắc chắn muốn xóa event này không? Hành động này không thể hoàn tác.');
+        if (!confirmed) return;
+
+        try {
+            setIsDeleting(true);
+            const result = await deleteEvent(eventId);
+            if (result.success) {
+                // console.log('Event deleted successfully');
+                navigate('/home', { replace: true });
+            }
+        } catch (err) {
+            console.error('Failed to delete event:', err);
+            alert('Có lỗi xảy ra khi xóa event. Vui lòng thử lại.');
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
     return (
         <div className="min-h-screen bg-white text-gray-900 pb-20 sm:pb-24">
             {/* Loading State */}
@@ -144,7 +170,56 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                             <ChevronLeft className={`w-6 h-6 sm:w-7 sm:h-7 ${hasImages ? 'text-gray-600' : 'text-gray-900'}`} />
                         </button>
                         <h1 className={`text-base sm:text-lg font-bold ${hasImages ? 'text-white drop-shadow-lg' : 'text-gray-900'}`}>Event Details</h1>
-                        <div className="w-10 h-10 sm:w-11 sm:h-11"></div>
+                        <div className="relative">
+                            {eventData?.owner && (
+                                <button
+                                    onClick={() => setShowOptionsMenu(!showOptionsMenu)}
+                                    className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
+                                >
+                                    <MoreVertical className={`w-6 h-6 sm:w-7 sm:h-7 ${hasImages ? 'text-gray-600' : 'text-gray-900'}`} />
+                                </button>
+                            )}
+
+                            {/* Options Menu Dropdown */}
+                            <AnimatePresence>
+                                {showOptionsMenu && (
+                                    <>
+                                        {/* Overlay to close menu */}
+                                        <div
+                                            className="fixed inset-0 z-40"
+                                            onClick={() => setShowOptionsMenu(false)}
+                                        />
+                                        <motion.div
+                                            initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                                            exit={{ opacity: 0, scale: 0.95, y: -10 }}
+                                            className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden"
+                                        >
+                                            <button
+                                                onClick={() => {
+                                                    setShowOptionsMenu(false);
+                                                    navigate('/event/create', { state: { editEvent: eventData } });
+                                                }}
+                                                className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 transition-colors"
+                                            >
+                                                <Edit2 className="w-4 h-4 text-gray-600" />
+                                                <span className="text-sm font-semibold text-gray-900">Chỉnh sửa</span>
+                                            </button>
+                                            <button
+                                                onClick={() => {
+                                                    setShowOptionsMenu(false);
+                                                    handleDeleteEvent();
+                                                }}
+                                                className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-red-50 transition-colors border-t border-gray-50"
+                                            >
+                                                <Trash2 className="w-4 h-4 text-red-500" />
+                                                <span className="text-sm font-semibold text-red-500">Xóa Event</span>
+                                            </button>
+                                        </motion.div>
+                                    </>
+                                )}
+                            </AnimatePresence>
+                        </div>
                     </div>
 
                     {/* Image Carousel with Swipe Support */}
