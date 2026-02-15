@@ -4,6 +4,7 @@ import { Calendar, Users, MessageCircle, Share2, ChevronLeft, ChevronRight, Load
 import { AuthContext, DEFAULT_AVATAR } from '../../contexts/AuthContext';
 import { getEventDetails, getCommentsByEventId, EVENT_TYPE_LABELS, deleteEvent } from '../../services/eventService';
 import MasonryCard from '../Common/MasonryCard';
+import { normalizeComment, isVideoUrl } from '../../utils/mediaHelpers';
 import DesktopNavbar from './DesktopNavbar';
 import DesktopCommentTrigger from './DesktopCommentTrigger';
 import DesktopCreateCommentModal from './DesktopCreateCommentModal';
@@ -83,31 +84,10 @@ const DesktopMyEventDetailPage = () => {
                 const response = await getCommentsByEventId(eventId);
                 if (controller.signal.aborted) return;
 
-                // Transform API data to match UI format (identical to mobile EventComments)
-                const transformedComments = (response.items || []).map((item, index) => {
-                    let type = 'text';
-                    if (item.media && item.message) {
-                        type = 'image_text';
-                    } else if (item.media && !item.message) {
-                        type = 'image';
-                    }
-
-                    return {
-                        id: `${item.userId}-${index}`,
-                        type: type,
-                        content: item.message,
-                        mediaUrl: item.media,
-                        user: {
-                            name: item.ownerName,
-                            avatar: item.avatar ? `https://pub-b027114f0fc04e6b93296e7f9917da86.r2.dev/shamo-files/${item.avatar}` : DEFAULT_AVATAR
-                        },
-                        userId: item.userId,
-                        visibility: item.private ? 'host-only' : 'public',
-                        isMine: item.owner,
-                        createdDate: item.createdDate,
-                        anonymous: item.anonymous
-                    };
-                });
+                // Transform API data to match UI format using helper function
+                const transformedComments = (response.items || []).map((item, index) =>
+                    normalizeComment(item, index, DEFAULT_AVATAR)
+                );
 
                 setComments(transformedComments);
             } catch (err) {
@@ -252,14 +232,24 @@ const DesktopMyEventDetailPage = () => {
 
                 {/* EVENT HEADER */}
                 <div className="bg-white border border-gray-100 mb-10 shadow-sm rounded-xl overflow-hidden">
-                    {/* IMAGE FRAME - Only render if images exist */}
+                    {/* IMAGE/VIDEO FRAME - Only render if images exist */}
                     {images.length > 0 && (
                         <div className="relative w-full h-[500px] bg-black group">
-                            <img
-                                src={images[currentImageIndex]}
-                                alt={eventData.name}
-                                className="w-full h-full object-contain"
-                            />
+                            {isVideoUrl(images[currentImageIndex]) ? (
+                                <video
+                                    key={currentImageIndex}
+                                    src={images[currentImageIndex]}
+                                    className="w-full h-full object-contain"
+                                    controls
+                                    autoPlay
+                                />
+                            ) : (
+                                <img
+                                    src={images[currentImageIndex]}
+                                    alt={eventData.name}
+                                    className="w-full h-full object-contain"
+                                />
+                            )}
 
                             {/* Navigation Buttons */}
                             {images.length > 1 && (

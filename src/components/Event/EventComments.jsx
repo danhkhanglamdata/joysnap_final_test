@@ -498,32 +498,10 @@ const EventComments = ({ onBack, eventData: eventDataProp, isGuest: isGuestProp 
                 const response = await getCommentsByEventId(eventId);
                 if (controller.signal.aborted) return;
 
-                // Transform API data to match UI format
-                const transformedComments = (response.items || []).map((item, index) => {
-                    // Determine type based on media and message
-                    let type = 'text';
-                    if (item.media && item.message) {
-                        type = 'image_text';
-                    } else if (item.media && !item.message) {
-                        type = 'image';
-                    }
-
-                    return {
-                        id: `${item.userId}-${index}`, // Generate unique ID
-                        type: type,
-                        content: item.message,
-                        mediaUrl: item.media,
-                        user: {
-                            name: item.ownerName,
-                            avatar: item.avatar ? `https://pub-b027114f0fc04e6b93296e7f9917da86.r2.dev/shamo-files/${item.avatar}` : DEFAULT_AVATAR
-                        },
-                        userId: item.userId,
-                        visibility: item.private ? 'host-only' : 'public',
-                        isMine: item.owner,
-                        createdDate: item.createdDate,
-                        anonymous: item.anonymous
-                    };
-                });
+                // Transform API data to match UI format using helper function
+                const transformedComments = (response.items || []).map((item, index) =>
+                    normalizeComment(item, index, DEFAULT_AVATAR)
+                );
 
                 setComments(transformedComments);
             } catch (err) {

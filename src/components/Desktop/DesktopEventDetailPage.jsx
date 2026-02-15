@@ -4,6 +4,7 @@ import { Calendar, Users, ChevronLeft, ChevronRight, Loader2, MessageCircle, Glo
 import { AuthContext, DEFAULT_AVATAR } from '../../contexts/AuthContext';
 import { getEventDetails, getCommentsByEventId, getThanksCardByEventId, EVENT_TYPE_LABELS } from '../../services/eventService';
 import MasonryCard from '../Common/MasonryCard';
+import { normalizeComment } from '../../utils/mediaHelpers';
 import DesktopNavbar from './DesktopNavbar';
 import DesktopCommentTrigger from './DesktopCommentTrigger';
 import DesktopCreateCommentModal from './DesktopCreateCommentModal';
@@ -93,35 +94,10 @@ const DesktopEventDetailPage = ({ showNavbar = true }) => {
                 const response = await getCommentsByEventId(eventId);
                 if (controller.signal.aborted) return;
 
-                // Transform API data to match UI format (identical to mobile EventComments)
-                const transformedComments = (response.items || []).map((item, index) => {
-                    // Detect video via contentType (server returns 'video/mp4' etc.)
-                    const isVideoMedia = item.contentType?.startsWith('video/') || item.mediaType?.startsWith('video/');
-
-                    let type = 'text';
-                    if (item.media && item.message) {
-                        type = isVideoMedia ? 'video_text' : 'image_text';
-                    } else if (item.media && !item.message) {
-                        type = isVideoMedia ? 'video' : 'image';
-                    }
-
-                    return {
-                        id: `${item.userId}-${index}`,
-                        type: type,
-                        content: item.message,
-                        mediaUrl: item.media,
-                        thumbnailUrl: null, // server chưa trả thumbnail riêng; video tự render qua <video>
-                        user: {
-                            name: item.ownerName,
-                            avatar: item.avatar ? `https://pub-b027114f0fc04e6b93296e7f9917da86.r2.dev/shamo-files/${item.avatar}` : DEFAULT_AVATAR
-                        },
-                        userId: item.userId,
-                        visibility: item.private ? 'host-only' : 'public',
-                        isMine: item.owner,
-                        createdDate: item.createdDate,
-                        anonymous: item.anonymous
-                    };
-                });
+                // Transform API data to match UI format using helper function
+                const transformedComments = (response.items || []).map((item, index) =>
+                    normalizeComment(item, index, DEFAULT_AVATAR)
+                );
 
                 setComments(transformedComments);
             } catch (err) {

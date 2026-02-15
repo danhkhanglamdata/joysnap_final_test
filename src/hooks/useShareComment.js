@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { generateVideoThumbnail, flipImageFile, processImageFile } from '../utils/fileUtils';
 import { uploadMedia, createComment } from '../services/eventService';
+import { isVideoUrl } from '../utils/mediaHelpers';
 
 export const useShareComment = (eventData, navigate, isHost = false, editComment = null) => {
     // ============ STATE ============
@@ -246,14 +247,25 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
 
             if (result.success) {
                 // Build comment data for UI (mock format aligned with backend response)
+                // Detect video from URL using helper function
+                const mediaUrl = mediaFile ? (mediaFile.serverUrl || mediaFile.preview) : null;
+                const isVideo = mediaUrl && isVideoUrl(mediaUrl);
+                const isGif = mediaFile?.type === 'gif';
+
+                // Determine type based on media and message
+                let commentType = 'text';
+                if (mediaFile && message) {
+                    commentType = isVideo ? 'video_text' : (isGif ? 'gif_text' : 'image_text');
+                } else if (mediaFile && !message) {
+                    commentType = isVideo ? 'video' : (isGif ? 'gif' : 'image');
+                }
+
                 const commentData = {
                     id: result.comment ? result.comment.id : (editComment ? editComment.id : Date.now()),
                     content: message,
-                    type: mediaFile ? (mediaFile.type === 'video' ? 'video_text' : (mediaFile.type === 'gif' ? 'gif_text' : 'image_text')) : 'text',
-                    // Dùng serverUrl (bền vững) thay vì blob preview (tạm thời)
-                    mediaUrl: mediaFile ? (mediaFile.serverUrl || mediaFile.preview) : null,
-                    // Với video: preview là thumbnail blob – dùng làm poster
-                    thumbnailUrl: (mediaFile?.type === 'video') ? mediaFile.preview : null,
+                    type: commentType,
+                    mediaUrl: mediaUrl,
+                    thumbnailUrl: isVideo ? mediaFile.preview : null,
                     user: {
                         name: mode === 'anonymous' ? 'Người ẩn danh' : 'Tôi',
                         avatar: mode === 'anonymous' ? 'https://i.pravatar.cc/150?img=0' : 'https://i.pravatar.cc/150?img=99'
@@ -262,11 +274,6 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
                     isMine: true,
                     timestamp: editComment ? editComment.timestamp : new Date().toISOString()
                 };
-
-                // Refine type if no text
-                if (!message && mediaFile) {
-                    commentData.type = mediaFile.type === 'video' ? 'video' : (mediaFile.type === 'gif' ? 'gif' : 'image');
-                }
 
                 // IF HOST OR EDITING -> SKIP THANKS REVEAL
                 if (isHost || editComment) {

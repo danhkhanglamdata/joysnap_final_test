@@ -7,6 +7,7 @@ import EventComments from './EventComments';
 import { getEventDetails, deleteEvent } from '../../services/eventService';
 import { useAuth } from '../../hooks/useAuth';
 import { DEFAULT_AVATAR } from '../../contexts/AuthContext';
+import { isVideoUrl } from '../../utils/mediaHelpers';
 
 /**
  * EventDetailCompleted - Màn hình detail event sau khi hoàn tất tạo event
@@ -222,40 +223,59 @@ const EventDetailCompleted = ({ event, onBack, onCreateEvent, onHomeClick, onSho
                         </div>
                     </div>
 
-                    {/* Image Carousel with Swipe Support */}
+                    {/* Image/Video Carousel with Swipe Support */}
                     {hasImages && (
                         <div className="relative w-full h-[35vh] sm:h-[40vh] overflow-hidden bg-black">
                             <AnimatePresence initial={false} custom={direction}>
-                                <motion.img
-                                    key={page}
-                                    src={eventImages[currentImageIndex].url}
-                                    alt={eventData.name}
-                                    custom={direction}
-                                    variants={variants}
-                                    initial="enter"
-                                    animate="center"
-                                    exit="exit"
-                                    transition={{
-                                        x: { type: "tween", duration: 0.2, ease: "easeOut" },
-                                        opacity: { duration: 0.15, ease: "easeOut" }
-                                    }}
-                                    drag="x"
-                                    dragConstraints={{ left: 0, right: 0 }}
-                                    dragElastic={0.1}
-                                    dragMomentum={false}
-                                    dragTransition={{ power: 0.2, timeConstant: 200 }}
-                                    onDragEnd={(e, { offset, velocity }) => {
-                                        const swipe = swipePower(offset.x, velocity.x);
+                                {isVideoUrl(eventImages[currentImageIndex].url) ? (
+                                    <motion.video
+                                        key={page}
+                                        src={eventImages[currentImageIndex].url}
+                                        custom={direction}
+                                        variants={variants}
+                                        initial="enter"
+                                        animate="center"
+                                        exit="exit"
+                                        transition={{
+                                            x: { type: "tween", duration: 0.2, ease: "easeOut" },
+                                            opacity: { duration: 0.15, ease: "easeOut" }
+                                        }}
+                                        className="absolute w-full h-full object-contain"
+                                        controls
+                                        autoPlay
+                                    />
+                                ) : (
+                                    <motion.img
+                                        key={page}
+                                        src={eventImages[currentImageIndex].url}
+                                        alt={eventData.name}
+                                        custom={direction}
+                                        variants={variants}
+                                        initial="enter"
+                                        animate="center"
+                                        exit="exit"
+                                        transition={{
+                                            x: { type: "tween", duration: 0.2, ease: "easeOut" },
+                                            opacity: { duration: 0.15, ease: "easeOut" }
+                                        }}
+                                        drag="x"
+                                        dragConstraints={{ left: 0, right: 0 }}
+                                        dragElastic={0.1}
+                                        dragMomentum={false}
+                                        dragTransition={{ power: 0.2, timeConstant: 200 }}
+                                        onDragEnd={(e, { offset, velocity }) => {
+                                            const swipe = swipePower(offset.x, velocity.x);
 
-                                        if (swipe < -swipeConfidenceThreshold) {
-                                            paginate(1);
-                                        } else if (swipe > swipeConfidenceThreshold) {
-                                            paginate(-1);
-                                        }
-                                    }}
-                                    className="absolute w-full h-full object-contain cursor-grab active:cursor-grabbing"
-                                    style={{ touchAction: 'pan-y' }}
-                                />
+                                            if (swipe < -swipeConfidenceThreshold) {
+                                                paginate(1);
+                                            } else if (swipe > swipeConfidenceThreshold) {
+                                                paginate(-1);
+                                            }
+                                        }}
+                                        className="absolute w-full h-full object-contain cursor-grab active:cursor-grabbing"
+                                        style={{ touchAction: 'pan-y' }}
+                                    />
+                                )}
                             </AnimatePresence>
 
                             {/* Arrow Navigation Buttons */}

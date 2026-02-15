@@ -171,7 +171,23 @@ const GuestSharePage = () => {
                 mediaId = uploadRes.media[0].id;
             }
 
-            // 2. Prepare Comment Data
+            // 2. Validate UPLOAD_TOKEN if media is present
+            if (mediaId) {
+                // Check if UPLOAD_TOKEN exists (needed for backend to associate media with comment)
+                const uploadToken = localStorage.getItem('UPLOAD_TOKEN') ||
+                    (document.cookie.match(/UPLOAD_TOKEN=([^;]+)/) || [])[1];
+
+                if (!uploadToken) {
+                    console.error('[Guest Submit] No UPLOAD_TOKEN found but media ID exists!');
+                    setError('Lỗi: Không tìm thấy phiên upload. Vui lòng thử upload lại.');
+                    setIsSubmitting(false);
+                    return;
+                }
+
+                console.log('[Guest Submit] UPLOAD_TOKEN verified:', uploadToken);
+            }
+
+            // 3. Prepare Comment Data
             // Prefix guest name to message if provided
             const displayedName = guestName.trim() || 'Người ẩn danh';
             const finalContent = message.trim();
@@ -185,7 +201,7 @@ const GuestSharePage = () => {
                 isPrivate: visibility === 'host-only'
             };
 
-            // 3. Create Comment via API
+            // 4. Create Comment via API
             const response = await createComment(commentPayload);
 
             if (response.success) {
@@ -204,7 +220,7 @@ const GuestSharePage = () => {
                     timestamp: new Date().toISOString()
                 };
 
-                // 4. Navigate to Thanks Reveal Flow
+                // 5. Navigate to Thanks Reveal Flow
                 const mockThanksCard = event?.thanksCard || {
                     template: {
                         id: 'hoamai',

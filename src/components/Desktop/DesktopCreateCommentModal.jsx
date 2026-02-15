@@ -63,6 +63,18 @@ const DesktopCreateCommentModal = ({ isOpen, onClose, eventData, currentUser, on
         }
     }, [isHost, currentUser, isOpen]);
 
+    // Reset form when modal opens
+    useEffect(() => {
+        if (isOpen) {
+            // Clear all form state for fresh start
+            setMessage('');
+            handleRemoveMedia();
+            setError('');
+            setGuestName('');
+            setShowGifPicker(false);
+        }
+    }, [isOpen]);
+
     if (!isOpen) return null;
 
     const currentAvatar = (mode === 'anonymous' || !currentUser)
