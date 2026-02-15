@@ -1,0 +1,77 @@
+﻿
+> newapp@0.0.0 build
+> vite build
+
+[36mvite v7.3.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32mΓ£ô[39m 439 modules transformed.
+node.exe : [31mΓ£ù[39m Build 
+failed in 1.66s
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~
+    + CategoryInfo          : N 
+   otSpecified: ([31mΓ£ù[39m  
+   Build failed in 1.66s:Stri   
+ ng) [], RemoteException
+    + FullyQualifiedErrorId : N 
+   ativeCommandError
+ 
+[31merror during build:
+[31m[vite-plugin-pwa:build] 
+[plugin vite-plugin-pwa:build] s
+rc/components/Desktop/Guest/Desk
+topGuestHome.jsx: There was an 
+error during the build:
+  Could not resolve 
+"../../contexts/AuthContext" 
+from "src/components/Desktop/Gue
+st/DesktopGuestHome.jsx"
+Additionally, handling the 
+error in the 'buildEnd' hook 
+caused the following error:
+  Could not resolve 
+"../../contexts/AuthContext" 
+from "src/components/Desktop/Gue
+st/DesktopGuestHome.jsx"[31m
+file: [36mC:/Users/Admin/joysna
+p-ui/src/components/Desktop/Gues
+t/DesktopGuestHome.jsx[31m
+    at getRollupError (file:///C
+:/Users/Admin/joysnap-ui/node_mo
+dules/rollup/dist/es/shared/pars
+eAst.js:402:41)
+    at file:///C:/Users/Admin/jo
+ysnap-ui/node_modules/rollup/dis
+t/es/shared/node-entry.js:23444:
+39
+    at async 
+catchUnfinishedHookActions (file
+:///C:/Users/Admin/joysnap-ui/no
+de_modules/rollup/dist/es/shared
+/node-entry.js:22902:16)
+    at async rollupInternal (fil
+e:///C:/Users/Admin/joysnap-ui/n
+ode_modules/rollup/dist/es/share
+d/node-entry.js:23427:5)
+    at async buildEnvironment (f
+ile:///C:/Users/Admin/joysnap-ui
+/node_modules/vite/dist/node/chu
+nks/config.js:33541:12)
+    at async Object.build (file:
+///C:/Users/Admin/joysnap-ui/nod
+e_modules/vite/dist/node/chunks/
+config.js:33900:19)
+    at async Object.buildApp (fi
+le:///C:/Users/Admin/joysnap-ui/
+node_modules/vite/dist/node/chun
+ks/config.js:33897:153)
+    at async CAC.<anonymous> (fi
+le:///C:/Users/Admin/joysnap-ui/
+node_modules/vite/dist/node/cli.
+js:629:3)[39m

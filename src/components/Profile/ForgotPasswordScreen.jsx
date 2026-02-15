@@ -107,6 +107,10 @@ const ForgotPasswordScreen = () => {
             setError('Mật khẩu phải có ít nhất 8 ký tự');
             return;
         }
+        if (!/[a-zA-Z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+            setError('Mật khẩu phải bao gồm cả chữ và số');
+            return;
+        }
         if (newPassword !== confirmPassword) {
             setError('Mật khẩu không khớp');
             return;

@@ -25,9 +25,14 @@ const StepUsername = ({ onNext, firstName = '', lastName = '', birthDate = '' })
     const initialSuggestionRef = useRef('');
 
     // Generate suggestion on mount
+    const suggestionAttemptedRef = useRef(false);
+
+    // Generate suggestion on mount (ONCE only)
     useEffect(() => {
-        // Only generate if username is empty and we have at least a first name
-        if (!username && (firstName || lastName)) {
+        // Only generate if we haven't tried yet, AND we have name data
+        if (!suggestionAttemptedRef.current && (firstName || lastName)) {
+            suggestionAttemptedRef.current = true; // Mark as attempted
+
             const fetchSuggestion = async () => {
                 try {
                     const fullName = `${firstName.trim()}${lastName.trim().toLowerCase()}`;
@@ -39,13 +44,12 @@ const StepUsername = ({ onNext, firstName = '', lastName = '', birthDate = '' })
                     checkAvailability(suggestion, true);
                 } catch (error) {
                     console.error('Failed to get username suggestion:', error);
-                    // Fallback to empty, user can type manually
                 }
             };
 
             fetchSuggestion();
         }
-    }, [firstName, lastName, username]); // Added username to deps to ensure it doesn't loop (guarded by !username)
+    }, [firstName, lastName]); // Removed username from deps to prevent re-suggest on clear
 
     // Debounced Check Username
     useEffect(() => {
@@ -63,12 +67,20 @@ const StepUsername = ({ onNext, firstName = '', lastName = '', birthDate = '' })
 
     // Check Password on change
     useEffect(() => {
-        // Simplified Validation: Only check length >= 8
-        const isValid = password.length >= 8;
+        // Enhanced Validation: Length >= 8 AND chars + numbers
+        const hasLetter = /[a-zA-Z]/.test(password);
+        const hasNumber = /[0-9]/.test(password);
+        const isLengthValid = password.length >= 8;
+
+        const isValid = isLengthValid && hasLetter && hasNumber;
         setIsPasswordValid(isValid);
 
         if (password.length > 0 && !isValid) {
-            setPasswordError('Mật khẩu phải có ít nhất 8 ký tự');
+            if (!isLengthValid) {
+                setPasswordError('Mật khẩu phải có ít nhất 8 ký tự');
+            } else if (!hasLetter || !hasNumber) {
+                setPasswordError('Mật khẩu phải bao gồm cả chữ và số');
+            }
         } else {
             setPasswordError('');
         }
@@ -200,9 +212,9 @@ const StepUsername = ({ onNext, firstName = '', lastName = '', birthDate = '' })
 
                     {/* Password Rules Feedback */}
                     <div className="mt-3 space-y-1">
-                        <div className={`text-[11px] flex items-center gap-1.5 font-medium transition-colors ${password.length >= 8 ? 'text-green-600' : 'text-gray-400'}`}>
-                            {password.length >= 8 ? <CheckCircle2 className="w-3 h-3" /> : <div className="w-3 h-3 rounded-full border border-gray-200" />}
-                            <span>Tối thiểu 8 ký tự</span>
+                        <div className={`text-[11px] flex items-center gap-1.5 font-medium transition-colors ${password.length >= 8 && /[a-zA-Z]/.test(password) && /[0-9]/.test(password) ? 'text-green-600' : 'text-gray-400'}`}>
+                            {isPasswordValid ? <CheckCircle2 className="w-3 h-3" /> : <div className={`w-3 h-3 rounded-full border ${password.length > 0 ? 'border-red-400 bg-red-100' : 'border-gray-200'}`} />}
+                            <span className={password.length > 0 && !isPasswordValid ? 'text-red-500' : ''}>Tối thiểu 8 ký tự, bao gồm chữ và số</span>
                         </div>
                     </div>
                 </div>

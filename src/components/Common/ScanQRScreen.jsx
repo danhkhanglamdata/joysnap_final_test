@@ -1,9 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, Image as ImageIcon, AlertCircle, Zap, ZapOff, CheckCircle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Html5Qrcode } from 'html5-qrcode';
 import { motion, AnimatePresence } from 'framer-motion';
 import heic2any from 'heic2any';
 import TabBar from './TabBar';
+import { useAuth } from '../../hooks/useAuth';
+import AuthRequiredModal from '../Auth/AuthRequiredModal';
 
 /**
  * ScanQRScreen - Màn hình quét mã QR chuyên nghiệp (MoMo-style)
@@ -18,7 +21,11 @@ import TabBar from './TabBar';
  * ✅ Upload from gallery - Chọn ảnh từ thư viện
  */
 const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => {
+    const navigate = useNavigate();
+    const { isAuthenticated } = useAuth();
+
     // ============ STATE MANAGEMENT ============
+    const [showAuthModal, setShowAuthModal] = useState(false);
     const [error, setError] = useState('');
     const [cameraError, setCameraError] = useState('');
     const [isScanning, setIsScanning] = useState(false);
@@ -479,10 +486,34 @@ const ScanQRScreen = ({ onBack, onScanSuccess, onHomeClick, onCreateEvent }) => 
             {/* ============ TAB BAR ============ */}
             <TabBar
                 activeTab="scan"
-                onHomeClick={onHomeClick}
-                onCreateEvent={onCreateEvent}
+                onHomeClick={() => {
+                    if (!isAuthenticated) {
+                        navigate('/guest/home');
+                    } else {
+                        onHomeClick();
+                    }
+                }}
+                onCreateEvent={() => {
+                    if (!isAuthenticated) {
+                        setShowAuthModal(true);
+                    } else {
+                        onCreateEvent();
+                    }
+                }}
                 onScanClick={() => { }}
-                onProfileClick={() => window.location.href = '/profile'}
+                onProfileClick={() => {
+                    if (!isAuthenticated) {
+                        setShowAuthModal(true);
+                    } else {
+                        navigate('/profile');
+                    }
+                }}
+            />
+
+            {/* Auth Modal for Guests */}
+            <AuthRequiredModal
+                isOpen={showAuthModal}
+                onClose={() => setShowAuthModal(false)}
             />
         </div>
     );

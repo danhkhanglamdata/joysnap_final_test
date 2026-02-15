@@ -1,0 +1,105 @@
+﻿
+> newapp@0.0.0 build
+> vite build
+
+[36mvite v7.3.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32mΓ£ô[39m 2365 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mmanifest.webmanifest                        [39m[1m[2m    0.89 kB[22m[1m[22m
+[2mdist/[22m[32mindex.html                                  [39m[1m[2m    4.46 kB[22m[1m[22m[2m Γöé gzip:   1.57 kB[22m
+[2mdist/[22m[32massets/logo_header_final-Bo2588RG.png       [39m[1m[2m    8.05 kB[22m[1m[22m
+[2mdist/[22m[35massets/index-VmLGpXlb.css                   [39m[1m[2m   60.92 kB[22m[1m[22m[2m Γöé gzip:  10.07 kB[22m
+[2mdist/[22m[36massets/logo_header_final-8U4EZuCB.js        [39m[1m[2m    0.07 kB[22m[1m[22m[2m Γöé gzip:   0.09 kB[22m
+[2mdist/[22m[36massets/useAuth-DigK_seR.js                  [39m[1m[2m    0.21 kB[22m[1m[22m[2m Γöé gzip:   0.18 kB[22m
+[2mdist/[22m[36massets/useUI-D-zx_CEo.js                    [39m[1m[2m    0.21 kB[22m[1m[22m[2m Γöé gzip:   0.18 kB[22m
+[2mdist/[22m[36massets/useNotifications-aJ1KBTBw.js         [39m[1m[2m    0.24 kB[22m[1m[22m[2m Γöé gzip:   0.19 kB[22m
+[2mdist/[22m[36massets/mockAuthService-C8Q-WVyg.js          [39m[1m[2m    0.26 kB[22m[1m[22m[2m Γöé gzip:   0.23 kB[22m
+[2mdist/[22m[36massets/GifPickerContent-CSdnkoRN.js         [39m[1m[2m    0.81 kB[22m[1m[22m[2m Γöé gzip:   0.51 kB[22m
+[2mdist/[22m[36massets/RegistrationLayout-BAIvRMrC.js       [39m[1m[2m    1.15 kB[22m[1m[22m[2m Γöé gzip:   0.60 kB[22m
+[2mdist/[22m[36massets/sseService-ScTwmEva.js               [39m[1m[2m    1.16 kB[22m[1m[22m[2m Γöé gzip:   0.74 kB[22m
+[2mdist/[22m[36massets/GifPicker-Dst_uYpF.js                [39m[1m[2m    1.56 kB[22m[1m[22m[2m Γöé gzip:   0.75 kB[22m
+[2mdist/[22m[36massets/WelcomeScreen-Bgb5WdSC.js            [39m[1m[2m    1.63 kB[22m[1m[22m[2m Γöé gzip:   0.83 kB[22m
+[2mdist/[22m[36massets/AuthRequiredModal-DCpLLfNU.js        [39m[1m[2m    1.69 kB[22m[1m[22m[2m Γöé gzip:   0.85 kB[22m
+[2mdist/[22m[36massets/StepName-BxUX_vDy.js                 [39m[1m[2m    1.77 kB[22m[1m[22m[2m Γöé gzip:   0.78 kB[22m
+[2mdist/[22m[36massets/fileUtils-CJgRDCKe.js                [39m[1m[2m    1.97 kB[22m[1m[22m[2m Γöé gzip:   0.84 kB[22m
+[2mdist/[22m[36massets/MediaPickerSheet-h7QQ4Up0.js         [39m[1m[2m    2.35 kB[22m[1m[22m[2m Γöé gzip:   0.72 kB[22m
+[2mdist/[22m[36massets/TabBar-D2Nd1CFv.js                   [39m[1m[2m    2.76 kB[22m[1m[22m[2m Γöé gzip:   1.01 kB[22m
+[2mdist/[22m[36massets/StepEmail-BkhSLErK.js                [39m[1m[2m    2.79 kB[22m[1m[22m[2m Γöé gzip:   1.35 kB[22m
+[2mdist/[22m[36massets/CommentDetailView-YvU6spfv.js        [39m[1m[2m    3.32 kB[22m[1m[22m[2m Γöé gzip:   1.60 kB[22m
+[2mdist/[22m[36massets/StepDOB-Dwcn-NVJ.js                  [39m[1m[2m    3.48 kB[22m[1m[22m[2m Γöé gzip:   1.58 kB[22m
+[2mdist/[22m[36massets/FeedbackScreen-B7fRkUZe.js           [39m[1m[2m    3.65 kB[22m[1m[22m[2m Γöé gzip:   1.65 kB[22m
+[2mdist/[22m[36massets/SettingsScreen-COAkzl1X.js           [39m[1m[2m    3.81 kB[22m[1m[22m[2m Γöé gzip:   1.47 kB[22m
+[2mdist/[22m[36massets/ThanksCardReveal-C41p2C3I.js         [39m[1m[2m    3.87 kB[22m[1m[22m[2m Γöé gzip:   1.56 kB[22m
+[2mdist/[22m[36massets/useCreateEvent-DagwVzgJ.js           [39m[1m[2m    4.02 kB[22m[1m[22m[2m Γöé gzip:   1.94 kB[22m
+[2mdist/[22m[36massets/JoinEventScreen-CRCuwZxO.js          [39m[1m[2m    4.08 kB[22m[1m[22m[2m Γöé gzip:   1.68 kB[22m
+[2mdist/[22m[36massets/eventService-gQbDnkOd.js             [39m[1m[2m    4.14 kB[22m[1m[22m[2m Γöé gzip:   1.27 kB[22m
+[2mdist/[22m[36massets/useShareComment-BpneethE.js          [39m[1m[2m    4.22 kB[22m[1m[22m[2m Γöé gzip:   1.96 kB[22m
+[2mdist/[22m[36massets/GuestHomeScreen-DwY0gZtK.js          [39m[1m[2m    4.34 kB[22m[1m[22m[2m Γöé gzip:   1.63 kB[22m
+[2mdist/[22m[36massets/NotificationScreen-BbCO4sc4.js       [39m[1m[2m    4.81 kB[22m[1m[22m[2m Γöé gzip:   1.89 kB[22m
+[2mdist/[22m[36massets/StepUsername-CMkL8Aw_.js             [39m[1m[2m    5.44 kB[22m[1m[22m[2m Γöé gzip:   2.13 kB[22m
+[2mdist/[22m[36massets/CommentDetailScreen-C28Lw1yO.js      [39m[1m[2m    5.45 kB[22m[1m[22m[2m Γöé gzip:   1.94 kB[22m
+[2mdist/[22m[36massets/workbox-window.prod.es5-BIl4cyR9.js  [39m[1m[2m    5.76 kB[22m[1m[22m[2m Γöé gzip:   2.37 kB[22m
+[2mdist/[22m[36massets/ChangePasswordScreen-CFPLBLGN.js     [39m[1m[2m    6.60 kB[22m[1m[22m[2m Γöé gzip:   2.00 kB[22m
+[2mdist/[22m[36massets/UserPolicy-CCbx1UXD.js               [39m[1m[2m    6.82 kB[22m[1m[22m[2m Γöé gzip:   2.24 kB[22m
+[2mdist/[22m[36massets/ForgotPasswordScreen-cXH-eSR8.js     [39m[1m[2m    6.88 kB[22m[1m[22m[2m Γöé gzip:   2.40 kB[22m
+[2mdist/[22m[36massets/GuestEventDetail-OCyNHIfq.js         [39m[1m[2m    7.49 kB[22m[1m[22m[2m Γöé gzip:   2.89 kB[22m
+[2mdist/[22m[36massets/ShareCommentPage-DRny9TqM.js         [39m[1m[2m    7.53 kB[22m[1m[22m[2m Γöé gzip:   2.51 kB[22m
+[2mdist/[22m[36massets/TermsOfService-Ds6ZLe3J.js           [39m[1m[2m    7.67 kB[22m[1m[22m[2m Γöé gzip:   2.62 kB[22m
+[2mdist/[22m[36massets/HomeScreen-BGX1moGT.js               [39m[1m[2m    7.74 kB[22m[1m[22m[2m Γöé gzip:   2.99 kB[22m
+[2mdist/[22m[36massets/ProfileScreen-DxmkCG7y.js            [39m[1m[2m    8.50 kB[22m[1m[22m[2m Γöé gzip:   3.17 kB[22m
+[2mdist/[22m[36massets/EditProfileScreen-Bax8xCg9.js        [39m[1m[2m    8.71 kB[22m[1m[22m[2m Γöé gzip:   3.01 kB[22m
+[2mdist/[22m[36massets/ThanksCard-B2dfJ-5l.js               [39m[1m[2m    8.77 kB[22m[1m[22m[2m Γöé gzip:   3.21 kB[22m
+[2mdist/[22m[36massets/EventShareScreen-C45rqicG.js         [39m[1m[2m    9.14 kB[22m[1m[22m[2m Γöé gzip:   2.88 kB[22m
+[2mdist/[22m[36massets/GuestSharePage-mXrgoRyD.js           [39m[1m[2m    9.55 kB[22m[1m[22m[2m Γöé gzip:   3.61 kB[22m
+[2mdist/[22m[36massets/EventDetailPage-B1HkdThK.js          [39m[1m[2m    9.59 kB[22m[1m[22m[2m Γöé gzip:   3.32 kB[22m
+[2mdist/[22m[36massets/EventComments-BagM2SG7.js            [39m[1m[2m   10.08 kB[22m[1m[22m[2m Γöé gzip:   3.79 kB[22m
+[2mdist/[22m[36massets/CreateEvent-Dej5ER7g.js              [39m[1m[2m   10.35 kB[22m[1m[22m[2m Γöé gzip:   3.13 kB[22m
+[2mdist/[22m[36massets/EventDetailCompleted-BohtkRaq.js     [39m[1m[2m   10.89 kB[22m[1m[22m[2m Γöé gzip:   3.65 kB[22m
+[2mdist/[22m[36massets/LoginScreen-DD7QtOxi.js              [39m[1m[2m   12.17 kB[22m[1m[22m[2m Γöé gzip:   3.26 kB[22m
+[2mdist/[22m[36massets/vendor-icons-VrGSC_JT.js             [39m[1m[2m   16.08 kB[22m[1m[22m[2m Γöé gzip:   5.66 kB[22m
+[2mdist/[22m[36massets/MobileApp-CnkbCVI6.js                [39m[1m[2m   18.35 kB[22m[1m[22m[2m Γöé gzip:   5.40 kB[22m
+[2mdist/[22m[36massets/vendor-react-DgjKxLfH.js             [39m[1m[2m   47.50 kB[22m[1m[22m[2m Γöé gzip:  16.78 kB[22m
+[2mdist/[22m[36massets/index-B5HiApkF.js                    [39m[1m[2m  112.12 kB[22m[1m[22m[2m Γöé gzip:  39.16 kB[22m
+[2mdist/[22m[36massets/vendor-animation-CI5S_8Ad.js         [39m[1m[2m  119.58 kB[22m[1m[22m[2m Γöé gzip:  39.52 kB[22m
+[2mdist/[22m[36massets/DesktopApp-E4qumozC.js               [39m[1m[2m  179.75 kB[22m[1m[22m[2m Γöé gzip:  39.48 kB[22m
+[2mdist/[22m[36massets/index-5mEsg1zy.js                    [39m[1m[2m  235.28 kB[22m[1m[22m[2m Γöé gzip:  77.12 kB[22m
+[2mdist/[22m[36massets/vendor-qr-DhxOTQn-.js                [39m[1m[2m  351.28 kB[22m[1m[22m[2m Γöé gzip: 106.31 kB[22m
+[2mdist/[22m[36massets/ScanQRScreen-B7XBSXGL.js             [39m[1m[33m1,361.82 kB[39m[22m[2m Γöé gzip: 344.53 kB[22m
+node.exe : [33m
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~
+    + CategoryInfo          : N 
+   otSpecified: ([33m:String)  
+   [], RemoteException
+    + FullyQualifiedErrorId : N 
+   ativeCommandError
+ 
+(!) Some chunks are larger than 
+600 kB after minification. 
+Consider:
+- Using dynamic import() to 
+code-split the application
+- Use build.rollupOptions.output
+.manualChunks to improve 
+chunking: https://rollupjs.org/c
+onfiguration-options/#output-man
+ualchunks
+- Adjust chunk size limit for 
+this warning via build.chunkSize
+WarningLimit.[39m
+[32mΓ£ô built in 5.74s[39m
+
+PWA v1.2.0
+mode      generateSW
+precache  105 entries (12399.91 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-4b126c97.js

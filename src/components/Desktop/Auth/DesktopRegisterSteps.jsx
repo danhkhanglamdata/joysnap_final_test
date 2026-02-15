@@ -189,9 +189,12 @@ export const DesktopStepUsername = ({ onNext, firstName, lastName, birthDate }) 
     const [isRegistering, setIsRegistering] = useState(false);
     const [registrationError, setRegistrationError] = useState('');
 
-    // Generate suggestion
+    const suggestionAttemptedRef = React.useRef(false);
+
+    // Generate suggestion (ONCE)
     useEffect(() => {
-        if ((firstName || lastName) && !username) {
+        if (!suggestionAttemptedRef.current && (firstName || lastName)) {
+            suggestionAttemptedRef.current = true;
             const fetchSuggestion = async () => {
                 try {
                     const fullName = `${firstName.trim()}${lastName.trim().toLowerCase()}`;
@@ -256,7 +259,8 @@ export const DesktopStepUsername = ({ onNext, firstName, lastName, birthDate }) 
         }
     };
 
-    const isValid = isValidUser === true && password.length >= 8;
+    const isValidPassword = password.length >= 8 && /[a-zA-Z]/.test(password) && /[0-9]/.test(password);
+    const isValid = isValidUser === true && isValidPassword;
 
     return (
         <div className="space-y-5 animate-fade-in">
@@ -307,13 +311,27 @@ export const DesktopStepUsername = ({ onNext, firstName, lastName, birthDate }) 
                     </button>
                 </div>
             </div>
+            {/* Password Validation Message */}
+            <div className="mt-1.5 ml-1 flex items-center gap-1.5">
+                {isValidPassword ? (
+                    <CheckCircle2 className="w-3 h-3 text-green-500" />
+                ) : (
+                    <div className={`w-3 h-3 rounded-full border ${password.length > 0 ? 'border-red-400 bg-red-50' : 'border-gray-200'}`} />
+                )}
+                <span className={`text-xs font-medium transition-colors ${isValidPassword ? 'text-green-600' : (password.length > 0 ? 'text-red-500' : 'text-gray-400')}`}>
+                    Tối thiểu 8 ký tự, bao gồm chữ và số
+                </span>
+            </div>
+
 
             {/* Registration Error */}
-            {registrationError && (
-                <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl">
-                    <p className="text-sm text-red-500 font-medium text-center">{registrationError}</p>
-                </div>
-            )}
+            {
+                registrationError && (
+                    <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl">
+                        <p className="text-sm text-red-500 font-medium text-center">{registrationError}</p>
+                    </div>
+                )
+            }
 
             <button
                 onClick={handleRegister}
@@ -332,7 +350,7 @@ export const DesktopStepUsername = ({ onNext, firstName, lastName, birthDate }) 
                     'Tiếp tục'
                 )}
             </button>
-        </div>
+        </div >
     );
 };
 

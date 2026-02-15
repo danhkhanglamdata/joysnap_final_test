@@ -88,7 +88,20 @@ function MobileApp() {
         navigate('/guest/home');
     };
 
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, isLoading } = useAuth(); // Get isLoading
+
+    // Prevent Flash of Login: Redirect if already logged in
+    useEffect(() => {
+        if (!isLoading && isAuthenticated) {
+            const publicPaths = ['/', '/login'];
+            // Check if current path is a public auth path
+            const isPublicAuthPath = publicPaths.includes(location.pathname) || location.pathname.startsWith('/register');
+
+            if (isPublicAuthPath) {
+                navigate('/home', { replace: true });
+            }
+        }
+    }, [isLoading, isAuthenticated, location.pathname, navigate]);
 
     // ============ STATE MANAGEMENT ============
     // Scroll position để restore khi quay lại home
@@ -96,6 +109,15 @@ function MobileApp() {
 
     if (!isOnline) {
         return <OfflinePage />;
+    }
+
+    // Show loading spinner while checking auth to prevent flashing Welcome/Login screen
+    if (isLoading) {
+        return (
+            <div className="bg-[#faf9f9] min-h-screen flex items-center justify-center">
+                <div className="w-10 h-10 border-4 border-[#ff5722] border-t-transparent rounded-full animate-spin"></div>
+            </div>
+        );
     }
 
     return (

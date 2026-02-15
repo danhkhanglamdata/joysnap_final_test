@@ -70,6 +70,8 @@ const DesktopResetPasswordPage = () => {
         const timer = setTimeout(() => {
             if (newPassword.length < 8) {
                 setDebouncedErrors(prev => ({ ...prev, new: 'Mật khẩu phải có ít nhất 8 ký tự' }));
+            } else if (!/[a-zA-Z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+                setDebouncedErrors(prev => ({ ...prev, new: 'Mật khẩu phải bao gồm cả chữ và số' }));
             }
         }, 800);
         return () => clearTimeout(timer);
@@ -104,6 +106,9 @@ const DesktopResetPasswordPage = () => {
             isValid = false;
         } else if (newPassword.length < 8) {
             submitErrors.new = 'Mật khẩu phải có ít nhất 8 ký tự';
+            isValid = false;
+        } else if (!/[a-zA-Z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+            submitErrors.new = 'Mật khẩu phải bao gồm cả chữ và số';
             isValid = false;
         }
 

@@ -30,8 +30,8 @@ const ChangePasswordScreen = () => {
 
     // Helpers (Instant state for rendering success tick if needed, or submit check)
     const isLengthValidNow = newPassword.length >= 8;
+    const isComplexityValidNow = /[a-zA-Z]/.test(newPassword) && /[0-9]/.test(newPassword);
     const isMatchNow = newPassword && newPassword === confirmPassword;
-    const isAllNumbersNow = /^\d+$/.test(newPassword);
 
     // --- DEBOUNCED VALIDATION EFFECTS ---
 
@@ -49,6 +49,8 @@ const ChangePasswordScreen = () => {
         const timer = setTimeout(() => {
             if (newPassword.length < 8) {
                 setDebouncedErrors(prev => ({ ...prev, new: 'Mật khẩu phải có ít nhất 8 ký tự' }));
+            } else if (!/[a-zA-Z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+                setDebouncedErrors(prev => ({ ...prev, new: 'Mật khẩu phải bao gồm cả chữ và số' }));
             }
         }, 800);
 
@@ -87,6 +89,9 @@ const ChangePasswordScreen = () => {
             isValid = false;
         } else if (newPassword.length < 8) {
             submitErrors.new = 'Mật khẩu phải có ít nhất 8 ký tự';
+            isValid = false;
+        } else if (!/[a-zA-Z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+            submitErrors.new = 'Mật khẩu phải bao gồm cả chữ và số';
             isValid = false;
         }
 
@@ -204,18 +209,8 @@ const ChangePasswordScreen = () => {
                     <div className="mt-1.5 ml-1">
                         {debouncedErrors.new ? (
                             <p className="text-xs text-red-500 font-medium animate-in fade-in slide-in-from-top-1">{debouncedErrors.new}</p>
-                        ) : (isLengthValidNow && isAllNumbersNow && !debouncedErrors.new) ? (
-                            /* Only show weak warning if no error and check passed (we rely on debounced check implicitly for negative cases, but for derived positive warning we show it when valid. 
-                               actually user wanted debounce on EVERYTHING. 
-                               So let's wrap warning in debounced state too? 
-                               Or simpler: show warning only if no debounced error. 
-                               Since debounced error clears on type, this warning might flash. 
-                               Ideally warning also debounced. 
-                               But for now, let's keep it simple: Show warning if Length >= 8 (instant) and No Error. 
-                               User asked for "scanning" style. 
-                               Let's trust the red error delay is the main annoyance. 
-                            */
-                            <p className="text-xs text-orange-500 font-medium animate-in fade-in slide-in-from-top-1">Mật khẩu chưa mạnh (nên thêm chữ cái)</p>
+                        ) : (isLengthValidNow && isComplexityValidNow && !debouncedErrors.new) ? (
+                            <p className="text-xs text-green-500 font-medium animate-in fade-in slide-in-from-top-1">Mật khẩu hợp lệ</p>
                         ) : null}
                     </div>
                 </div>

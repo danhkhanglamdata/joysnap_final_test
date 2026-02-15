@@ -45,10 +45,11 @@ const DesktopNavbar = ({ onCreateClick }) => {
                 onClick={() => navigate('/home')}
                 className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
             >
-                <div className="w-8 h-8 bg-gradient-to-tr from-[#ff5722] to-[#ff8a50] rounded-xl flex items-center justify-center text-white font-bold shadow-lg shadow-orange-500/20">
-                    J
-                </div>
-                <h1 className="text-lg font-bold tracking-tight text-gray-900 hidden sm:block">Joysnap</h1>
+                <img
+                    src="/Chu logo.png"
+                    alt="Joysnap Logo"
+                    className="h-14 w-auto object-contain" // Increased size for balance
+                />
             </div>
 
             {/* CENTER: TAB BAR */}
