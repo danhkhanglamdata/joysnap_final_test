@@ -110,21 +110,30 @@ const MasonryCard = ({ item, onClick, isHost, currentUserId, onLongPress }) => {
 
                 {/* MEDIA (Ảnh/Video/Gif) - Nếu có */}
                 {hasMedia && (
-                    <div className="relative w-full overflow-hidden">
-                        <img
-                            src={isVideo ? item.thumbnailUrl : item.mediaUrl}
-                            alt="Media content"
-                            className="w-full h-auto object-cover block"
-                            loading="lazy"
-                            decoding="async"
-                            onError={(e) => { e.target.style.display = 'none'; }}
-                        />
-
-                        {/* Video Label - Chỉ nhãn, không nút play */}
-                        {isVideo && (
-                            <div className="absolute top-2 right-2 px-1.5 py-0.5 bg-black/50 rounded text-[10px] text-white font-medium">
-                                VIDEO
-                            </div>
+                    <div className="relative w-full overflow-hidden bg-black">
+                        {isVideo ? (
+                            /* ── VIDEO: dùng <video> tag, thumbnail làm poster nếu có ── */
+                            <video
+                                src={item.mediaUrl}
+                                poster={item.thumbnailUrl || undefined}
+                                className="w-full block"
+                                style={{ maxHeight: '300px', objectFit: 'contain' }}
+                                controls
+                                playsInline
+                                preload="metadata"
+                                onClick={(e) => e.stopPropagation()}
+                                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                            />
+                        ) : (
+                            /* ── ẢNH / GIF ── */
+                            <img
+                                src={item.mediaUrl}
+                                alt="Media content"
+                                className="w-full h-auto object-cover block"
+                                loading="lazy"
+                                decoding="async"
+                                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                            />
                         )}
 
                         {/* GIF Label */}

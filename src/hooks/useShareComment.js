@@ -99,15 +99,16 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
             const uploadResult = await uploadMedia([processedFile]);
 
             if (uploadResult.success && uploadResult.media.length > 0) {
-                const mediaId = uploadResult.media[0].id;
-                // Update state with success
+                const mediaItem = uploadResult.media[0];
+                // Update state with success – lưu cả serverUrl để dùng khi build commentData
                 setMediaFile(prev => {
                     // Safety check: ensure we're updating the same file context
                     if (!prev || prev.preview !== preview) return prev;
                     return {
                         ...prev,
                         isUploading: false,
-                        mediaId: mediaId,
+                        mediaId: mediaItem.id,
+                        serverUrl: mediaItem.url,   // URL thật từ server
                         error: null
                     };
                 });
@@ -249,7 +250,10 @@ export const useShareComment = (eventData, navigate, isHost = false, editComment
                     id: result.comment ? result.comment.id : (editComment ? editComment.id : Date.now()),
                     content: message,
                     type: mediaFile ? (mediaFile.type === 'video' ? 'video_text' : (mediaFile.type === 'gif' ? 'gif_text' : 'image_text')) : 'text',
-                    mediaUrl: mediaFile ? mediaFile.preview : null,
+                    // Dùng serverUrl (bền vững) thay vì blob preview (tạm thời)
+                    mediaUrl: mediaFile ? (mediaFile.serverUrl || mediaFile.preview) : null,
+                    // Với video: preview là thumbnail blob – dùng làm poster
+                    thumbnailUrl: (mediaFile?.type === 'video') ? mediaFile.preview : null,
                     user: {
                         name: mode === 'anonymous' ? 'Người ẩn danh' : 'Tôi',
                         avatar: mode === 'anonymous' ? 'https://i.pravatar.cc/150?img=0' : 'https://i.pravatar.cc/150?img=99'

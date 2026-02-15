@@ -1,7 +1,6 @@
 import React from 'react';
 import { X, LogIn, UserPlus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 
 const LoginRequestModal = ({ isOpen, onClose }) => {
     const navigate = useNavigate();
@@ -15,12 +14,7 @@ const LoginRequestModal = ({ isOpen, onClose }) => {
                 onClick={onClose}
             ></div>
 
-            <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white rounded-3xl p-8 max-w-md w-full relative shadow-2xl z-10 text-center"
-            >
+            <div className="bg-white rounded-3xl p-8 max-w-md w-full relative shadow-2xl z-10 text-center animate-[fadeInScale_0.15s_ease-out]">
                 <button
                     onClick={onClose}
                     className="absolute top-4 right-4 w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
@@ -53,7 +47,7 @@ const LoginRequestModal = ({ isOpen, onClose }) => {
                         Tạo tài khoản mới
                     </button>
                 </div>
-            </motion.div>
+            </div>
         </div>
     );
 };

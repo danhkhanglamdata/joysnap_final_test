@@ -31,8 +31,6 @@ export default defineConfig({
         theme_color: '#ff5722',
         background_color: '#faf9f9',
         display: 'standalone',
-        id: 'com.joysnap.app',
-        prefer_related_applications: false,
         orientation: 'portrait-primary',
         start_url: '/',
         scope: '/',
@@ -74,7 +72,31 @@ export default defineConfig({
             type: 'image/png',
             purpose: 'any maskable'
           }
-        ]
+        ],
+        shortcuts: [
+          {
+            name: 'Tạo sự kiện',
+            short_name: 'Tạo',
+            description: 'Tạo sự kiện mới để chia sẻ khoảnh khắc',
+            url: '/event/create',
+            icons: [{ src: '/icons/icon-96x96.png', sizes: '96x96' }]
+          },
+          {
+            name: 'Quét mã QR',
+            short_name: 'Quét',
+            description: 'Quét mã QR để tham gia sự kiện',
+            url: '/scan',
+            icons: [{ src: '/icons/icon-96x96.png', sizes: '96x96' }]
+          },
+          {
+            name: 'Trang chủ',
+            short_name: 'Home',
+            description: 'Quay lại trang chủ Joysnap',
+            url: '/',
+            icons: [{ src: '/icons/icon-96x96.png', sizes: '96x96' }]
+          }
+        ],
+        id: '/'
       },
 
       workbox: {
@@ -82,9 +104,9 @@ export default defineConfig({
 
         runtimeCaching: [
           {
-            // Cache API responses - match cả IP backend và domain nếu đổi sau
+            // Cache API responses - hardcoded URL vì import.meta không hoạt động trong Service Worker
             urlPattern: ({ url }) => {
-              const apiBase = import.meta?.env?.VITE_API_BASE_URL || 'http://84.247.147.193:8080';
+              const apiBase = 'http://84.247.147.193:8080';
               try {
                 const base = new URL(apiBase);
                 return url.origin === base.origin && url.pathname.startsWith('/api');
@@ -148,7 +170,8 @@ export default defineConfig({
 
       devOptions: {
         enabled: true,
-        type: 'module'
+        type: 'module',
+        navigateFallback: 'index.html'
       }
     })
   ],

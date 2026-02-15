@@ -14,22 +14,31 @@
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
 
-  <!-- PWA Meta Tags -->
+  <!-- PWA & Mobile Meta Tags -->
   <meta name="theme-color" content="#ff5722" />
   <meta name="description"
     content="Joysnap - Chia sẻ khoảnh khắc đáng nhớ với bạn bè và gia đình. Lưu giữ kỷ niệm một cách trọn vẹn nhất." />
-
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Joysnap" />
 
-  <!-- Apple Splash Screens -->
-  <link rel="apple-touch-startup-image" href="/icons/icon-512x512.png" />
+  <!-- Apple Startup Images (Splash Screens) -->
+  <link rel="apple-touch-startup-image" href="/tet-splash-mobile.png"
+    media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)">
+  <link rel="apple-touch-startup-image" href="/tet-splash-mobile.png"
+    media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)">
+  <link rel="apple-touch-startup-image" href="/tet-splash-mobile.png"
+    media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3)">
+  <link rel="apple-touch-startup-image" href="/tet-splash-mobile.png"
+    media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)">
+  <link rel="apple-touch-startup-image" href="/tet-splash-mobile.png"
+    media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)">
+  <link rel="apple-touch-startup-image" href="/tet-splash-mobile.png"
+    media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)">
+
 
   <!-- SEO Meta Tags -->
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="keywords" content="Joysnap, chia sẻ ảnh, kỷ niệm, sự kiện, photo sharing, memories, event" />
   <meta name="author" content="Joysnap Team" />
   <meta name="robots" content="index, follow" />
@@ -50,9 +59,8 @@
     content="Chia sẻ khoảnh khắc đáng nhớ với bạn bè và gia đình. Lưu giữ kỷ niệm một cách trọn vẹn nhất." />
   <meta property="twitter:image" content="https://joysnap.vn/icons/icon-512x512.png" />
 
-  <!-- Icons -->
+  <!-- Apple Touch Icons -->
   <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
-  <link rel="icon" type="image/png" href="/icons/icon-512x512.png" />
 
   <!-- Manifest -->
   <link rel="manifest" href="/manifest.json" />
@@ -103,19 +111,7 @@
       <div class="app-loading-spinner"></div>
     </div>
   </div>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js')
-          .then(registration => {
-            console.log('SW registered: ', registration);
-          })
-          .catch(registrationError => {
-            console.log('SW registration failed: ', registrationError);
-          });
-      });
-    }
-  </script>
+
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

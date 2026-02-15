@@ -95,11 +95,14 @@ const DesktopEventDetailPage = ({ showNavbar = true }) => {
 
                 // Transform API data to match UI format (identical to mobile EventComments)
                 const transformedComments = (response.items || []).map((item, index) => {
+                    // Detect video via contentType (server returns 'video/mp4' etc.)
+                    const isVideoMedia = item.contentType?.startsWith('video/') || item.mediaType?.startsWith('video/');
+
                     let type = 'text';
                     if (item.media && item.message) {
-                        type = 'image_text';
+                        type = isVideoMedia ? 'video_text' : 'image_text';
                     } else if (item.media && !item.message) {
-                        type = 'image';
+                        type = isVideoMedia ? 'video' : 'image';
                     }
 
                     return {
@@ -107,6 +110,7 @@ const DesktopEventDetailPage = ({ showNavbar = true }) => {
                         type: type,
                         content: item.message,
                         mediaUrl: item.media,
+                        thumbnailUrl: null, // server chưa trả thumbnail riêng; video tự render qua <video>
                         user: {
                             name: item.ownerName,
                             avatar: item.avatar ? `https://pub-b027114f0fc04e6b93296e7f9917da86.r2.dev/shamo-files/${item.avatar}` : DEFAULT_AVATAR
