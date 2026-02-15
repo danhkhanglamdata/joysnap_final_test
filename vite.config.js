@@ -31,6 +31,8 @@ export default defineConfig({
         theme_color: '#ff5722',
         background_color: '#faf9f9',
         display: 'standalone',
+        id: 'com.joysnap.app',
+        prefer_related_applications: false,
         orientation: 'portrait-primary',
         start_url: '/',
         scope: '/',
@@ -145,7 +147,7 @@ export default defineConfig({
       },
 
       devOptions: {
-        enabled: false,
+        enabled: true,
         type: 'module'
       }
     })

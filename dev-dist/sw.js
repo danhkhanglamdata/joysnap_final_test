@@ -67,7 +67,7 @@ if (!self.define) {
     });
   };
 }
-define(['./workbox-137dedbd'], (function (workbox) { 'use strict';
+define(['module', './workbox-137dedbd'], (function (module, workbox) { 'use strict';
 
   self.skipWaiting();
   workbox.clientsClaim();
@@ -82,18 +82,29 @@ define(['./workbox-137dedbd'], (function (workbox) { 'use strict';
     "revision": "3ca0b8505b4bec776b69afdba2768812"
   }, {
     "url": "/index.html",
-    "revision": "0.4jdfu9mn2f8"
+    "revision": "0.df914jqlc5o"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("/index.html"), {
     allowlist: [/^\/$/],
     denylist: [/^\/api/]
   }));
-  workbox.registerRoute(/^https:\/\/api\.Joysnap\.com\/.*$/, new workbox.NetworkFirst({
+  workbox.registerRoute(({
+    url
+  }) => {
+    var _import$meta;
+    const apiBase = ((_import$meta = ({ url: new URL(module.uri, document.baseURI).href })) == null || (_import$meta = _import$meta.env) == null ? void 0 : _import$meta.VITE_API_BASE_URL) || "http://84.247.147.193:8080";
+    try {
+      const base = new URL(apiBase);
+      return url.origin === base.origin && url.pathname.startsWith("/api");
+    } catch (_unused) {
+      return false;
+    }
+  }, new workbox.NetworkFirst({
     "cacheName": "api-cache",
     plugins: [new workbox.ExpirationPlugin({
       maxEntries: 50,
-      maxAgeSeconds: 86400
+      maxAgeSeconds: 7200
     }), new workbox.CacheableResponsePlugin({
       statuses: [0, 200]
     })]

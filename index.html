@@ -18,11 +18,18 @@
   <meta name="theme-color" content="#ff5722" />
   <meta name="description"
     content="Joysnap - Chia sẻ khoảnh khắc đáng nhớ với bạn bè và gia đình. Lưu giữ kỷ niệm một cách trọn vẹn nhất." />
+
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Joysnap" />
 
+  <!-- Apple Splash Screens -->
+  <link rel="apple-touch-startup-image" href="/icons/icon-512x512.png" />
+
   <!-- SEO Meta Tags -->
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="keywords" content="Joysnap, chia sẻ ảnh, kỷ niệm, sự kiện, photo sharing, memories, event" />
   <meta name="author" content="Joysnap Team" />
   <meta name="robots" content="index, follow" />
@@ -43,8 +50,9 @@
     content="Chia sẻ khoảnh khắc đáng nhớ với bạn bè và gia đình. Lưu giữ kỷ niệm một cách trọn vẹn nhất." />
   <meta property="twitter:image" content="https://joysnap.vn/icons/icon-512x512.png" />
 
-  <!-- Apple Touch Icons -->
+  <!-- Icons -->
   <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
+  <link rel="icon" type="image/png" href="/icons/icon-512x512.png" />
 
   <!-- Manifest -->
   <link rel="manifest" href="/manifest.json" />
@@ -98,12 +106,13 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.getRegistrations().then((registrations) => {
-          for (let registration of registrations) {
-            console.log('Unregistering SW:', registration);
-            registration.unregister();
-          }
-        });
+        navigator.serviceWorker.register('/sw.js')
+          .then(registration => {
+            console.log('SW registered: ', registration);
+          })
+          .catch(registrationError => {
+            console.log('SW registration failed: ', registrationError);
+          });
       });
     }
   </script>
