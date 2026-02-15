@@ -42,6 +42,7 @@ const DesktopCreateEventModal = ({ isOpen, onClose }) => {
      */
     const resolveUrl = (url) => {
         if (!url) return DEFAULT_AVATAR;
+        if (url === DEFAULT_AVATAR) return DEFAULT_AVATAR; // Use local asset if it's default
         if (url.startsWith('http') || url.startsWith('data:')) return url;
         const cleanUrl = url.startsWith('/') ? url : `/${url}`;
         return `${API_BASE_URL}${cleanUrl}`;
@@ -245,7 +246,12 @@ const DesktopCreateEventModal = ({ isOpen, onClose }) => {
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
                             <div className="w-12 h-12 rounded-full bg-gray-200 overflow-hidden shadow-sm">
-                                <img src={userAvatar} alt="user" className="w-full h-full object-cover" />
+                                <img
+                                    src={userAvatar}
+                                    alt="user"
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => { e.target.src = DEFAULT_AVATAR; }}
+                                />
                             </div>
                             <div>
                                 <h4 className="font-bold text-gray-900">{userName}</h4>

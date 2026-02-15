@@ -58,10 +58,7 @@ const SettingsScreen = () => {
         navigate('/settings/change-password');
     };
 
-    const handleLanguage = () => {
-        // TODO: Navigate to language selection screen
-        alert('Tính năng chọn ngôn ngữ đang được phát triển');
-    };
+
 
     const handleTerms = () => {
         navigate('/settings/terms');
@@ -121,13 +118,7 @@ const SettingsScreen = () => {
                     hasChevron
                 />
 
-                {/* Language */}
-                <SettingButton
-                    onClick={handleLanguage}
-                    icon={<Globe className="w-5 h-5 text-gray-600" />}
-                    title="Ngôn Ngữ"
-                    hasChevron
-                />
+
 
                 {/* Terms of Service */}
                 <SettingButton

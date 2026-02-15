@@ -109,19 +109,7 @@ const DesktopSettingsPage = () => {
                         />
                     </div>
 
-                    {/* PREFERENCES */}
-                    <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                        <h2 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4">
-                            Tùy chọn
-                        </h2>
 
-                        <SettingButton
-                            onClick={() => showToast('Tính năng đang phát triển', 'info')}
-                            icon={<Globe className="w-6 h-6 text-gray-600" />}
-                            title="Ngôn ngữ"
-                            subtitle="Tiếng Việt"
-                        />
-                    </div>
 
                     {/* LEGAL & SUPPORT */}
                     <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">

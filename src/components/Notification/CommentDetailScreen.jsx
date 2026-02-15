@@ -29,7 +29,14 @@ const CommentDetailScreen = () => {
         // First, try to get comment from navigation state (from EventComments)
         if (location.state?.comment) {
             setCurrentComment(location.state.comment);
-            setCurrentIndex(0); // Single comment view
+
+            // If allComments is passed, use it to find index
+            if (location.state.allComments) {
+                const index = location.state.allComments.findIndex(c => c.id === location.state.comment.id);
+                setCurrentIndex(index >= 0 ? index : 0);
+            } else {
+                setCurrentIndex(0); // Single comment view fallback
+            }
             return;
         }
 
@@ -72,18 +79,27 @@ const CommentDetailScreen = () => {
      * Only works when viewing from MOCK_COMMENTS (notifications)
      */
     const handleNavigate = (newIndex) => {
-        // If viewing single comment from EventComments, disable navigation
-        if (location.state?.comment) {
+        // If viewing single comment from EventComments AND no allComments passed, disable navigation
+        if (location.state?.comment && !location.state?.allComments) {
             return;
         }
 
-        if (newIndex >= 0 && newIndex < MOCK_COMMENTS.length) {
-            const newComment = MOCK_COMMENTS[newIndex];
+        const commentsList = location.state?.allComments || MOCK_COMMENTS;
+
+        if (newIndex >= 0 && newIndex < commentsList.length) {
+            const newComment = commentsList[newIndex];
             setCurrentComment(newComment);
             setCurrentIndex(newIndex);
 
             // Update URL without adding to history
-            navigate(`/comment/${newComment.id}`, { replace: true });
+            // Keep state to preserve navigation context
+            navigate(`/comment/${newComment.id}`, {
+                replace: true,
+                state: {
+                    ...location.state,
+                    comment: newComment
+                }
+            });
         }
     };
 
@@ -95,7 +111,7 @@ const CommentDetailScreen = () => {
     return (
         <CommentDetailView
             item={currentComment}
-            allComments={location.state?.comment ? [] : MOCK_COMMENTS}
+            allComments={location.state?.allComments || (location.state?.comment ? [] : MOCK_COMMENTS)}
             currentIndex={currentIndex}
             onClose={handleClose}
             onNavigate={handleNavigate}

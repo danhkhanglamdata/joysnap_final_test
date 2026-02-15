@@ -400,7 +400,7 @@ const MasonryCard = ({ item, onClick, isHost, currentUserId, onLongPress }) => {
     return (
         <div className="mb-0 break-inside-avoid select-none">
             <div
-                className={`bg-white rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer ${isMine ? 'border-2 border-[#ff5722]' : 'border border-gray-100'}`}
+                className={`bg-white rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] transition-shadow duration-300 cursor-pointer border border-gray-100`}
                 onClick={() => {
                     if (!isLongPress.current) {
                         onClick && onClick(item);
@@ -652,7 +652,7 @@ const EventComments = ({ onBack, eventData: eventDataProp, isGuest: isGuestProp 
             setMenuData(null);
             return;
         }
-        navigate(`/comment/${item.id}`, { state: { comment: item } });
+        navigate(`/comment/${item.id}`, { state: { comment: item, allComments: comments } });
     };
 
     // Handle Share Input Click

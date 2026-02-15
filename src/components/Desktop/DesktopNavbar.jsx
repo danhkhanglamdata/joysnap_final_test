@@ -1,6 +1,6 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Search, Home, Compass, Bell, User, Plus, MessageCircle } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Search, Home, Compass, Bell, User, Plus, PlusCircle, MessageCircle } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useUI } from '../../hooks/useUI';
 import { useNotifications } from '../../hooks/useNotifications';
@@ -11,6 +11,13 @@ const DesktopNavbar = ({ onCreateClick }) => {
     const { showToast } = useUI();
     const { unreadCount } = useNotifications();
     const navigate = useNavigate();
+    const location = useLocation();
+
+    // Determine active tab based on current path
+    const isActive = (path) => {
+        if (path === '/home' && (location.pathname === '/home' || location.pathname === '/')) return true;
+        return location.pathname.startsWith(path);
+    };
 
     // API Base URL for resolving relative image paths
     const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://84.247.147.193:8080';
@@ -46,54 +53,47 @@ const DesktopNavbar = ({ onCreateClick }) => {
 
             {/* CENTER: TAB BAR */}
             <div className="flex-1 flex justify-center px-4">
-                <nav className="flex items-center gap-1 sm:gap-2">
+                <nav className="flex items-center gap-4 sm:gap-8">
                     {/* Home Tab */}
                     <div
                         onClick={() => navigate('/home')}
-                        className="relative group cursor-pointer px-4 py-2 sm:px-8 sm:py-3 border-b-2 border-[#ff5722] hover:bg-gray-50 rounded-t-lg transition-colors"
+                        className={`relative group cursor-pointer px-2 py-4 sm:px-6 border-b-2 transition-colors flex items-center justify-center ${isActive('/home') ? 'border-[#ff5722]' : 'border-transparent hover:border-gray-200'
+                            }`}
                     >
-                        <Home className="w-6 h-6 text-[#ff5722]" />
+                        <Home
+                            className={`w-7 h-7 ${isActive('/home') ? 'text-[#ff5722]' : 'text-gray-400 group-hover:text-gray-600'}`}
+                            strokeWidth={isActive('/home') ? 2.5 : 2}
+                        />
                     </div>
 
-                    {/* Notifications Tab */}
+                    {/* Create Tab */}
                     <div
-                        onClick={handleComingSoon}
-                        className="relative group cursor-pointer px-4 py-2 sm:px-8 sm:py-3 border-b-2 border-transparent hover:bg-gray-50 hover:border-gray-200 rounded-t-lg transition-colors"
+                        onClick={onCreateClick}
+                        className={`relative group cursor-pointer px-2 py-4 sm:px-6 border-b-2 transition-colors flex items-center justify-center ${isActive('/event/create') ? 'border-[#ff5722]' : 'border-transparent hover:border-gray-200'
+                            }`}
                     >
-                        <Bell className="w-6 h-6 text-gray-500 group-hover:text-gray-900" />
-                        {unreadCount > 0 && (
-                            <div className="absolute top-1.5 right-5 sm:right-7 min-w-[16px] h-4 px-1 bg-red-500 rounded-full border-2 border-white flex items-center justify-center">
-                                <span className="text-[8px] font-bold text-white">{unreadCount}</span>
-                            </div>
-                        )}
+                        <PlusCircle
+                            className={`w-7 h-7 ${isActive('/event/create') ? 'text-[#ff5722]' : 'text-gray-400 group-hover:text-gray-600'}`}
+                            strokeWidth={isActive('/event/create') ? 2.5 : 2}
+                        />
+                    </div>
+
+                    {/* Profile Tab */}
+                    <div
+                        onClick={() => navigate('/profile')}
+                        className={`relative group cursor-pointer px-2 py-4 sm:px-6 border-b-2 transition-colors flex items-center justify-center ${isActive('/profile') ? 'border-[#ff5722]' : 'border-transparent hover:border-gray-200'
+                            }`}
+                    >
+                        <User
+                            className={`w-7 h-7 ${isActive('/profile') ? 'text-[#ff5722]' : 'text-gray-400 group-hover:text-gray-600'}`}
+                            strokeWidth={isActive('/profile') ? 2.5 : 2}
+                        />
                     </div>
                 </nav>
             </div>
 
-            {/* RIGHT: ACTIONS */}
-            <div className="flex items-center gap-2 sm:gap-4">
-                {/* Create Button */}
-                <button
-                    onClick={onCreateClick}
-                    className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-900 px-3 py-2 rounded-full font-bold text-sm transition-all active:scale-95 duration-200"
-                >
-                    <Plus className="w-5 h-5 bg-black text-white rounded-full p-1" />
-                    <span className="hidden lg:inline">Tạo</span>
-                </button>
-
-                {/* User Avatar */}
-                <div
-                    onClick={() => navigate('/profile')}
-                    className="w-9 h-9 rounded-full bg-gray-200 overflow-hidden cursor-pointer border border-gray-100 hover:ring-2 hover:ring-[#ff5722] hover:ring-offset-2 transition-all duration-200"
-                >
-                    <img
-                        src={userAvatar}
-                        alt="Avatar"
-                        className="w-full h-full object-cover"
-                        onError={(e) => { e.target.src = DEFAULT_AVATAR; }}
-                    />
-                </div>
-            </div>
+            {/* RIGHT: PLACEHOLDER (To balance layout) */}
+            <div className="w-[140px] hidden sm:block"></div>
         </header>
     );
 };

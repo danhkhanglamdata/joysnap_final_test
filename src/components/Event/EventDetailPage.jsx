@@ -23,7 +23,7 @@ const EventDetailPage = ({ onBack, onCreateEvent, onHomeClick, onScanClick }) =>
     const [[page, direction], setPage] = useState([0, 0]);
     const [isExpanded, setIsExpanded] = useState(false);
     const [isTitleExpanded, setIsTitleExpanded] = useState(false);
-    const [showMenu, setShowMenu] = useState(false);
+
 
     // Fetch event details on mount
     const fetchEventDetails = async (password = null) => {
@@ -95,25 +95,7 @@ const EventDetailPage = ({ onBack, onCreateEvent, onHomeClick, onScanClick }) =>
         })
     };
 
-    const handleDeleteEvent = () => {
-        setShowMenu(false);
-        // Simulate API Delete
-        const toast = document.createElement('div');
-        toast.className = 'fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-black/80 text-white px-4 py-2 rounded-full text-sm z-[100] animate-fade-in-up';
-        toast.innerText = 'Đã xóa sự kiện';
-        document.body.appendChild(toast);
-        const toastTimer = setTimeout(() => toast.remove(), 2000);
-        const navTimer = setTimeout(() => {
-            onHomeClick ? onHomeClick() : navigate('/home');
-        }, 500);
-        // Cleanup timers nếu component unmount trước khi timeout hoàn thành
-        return () => { clearTimeout(toastTimer); clearTimeout(navTimer); };
-    };
 
-    const handleEditEvent = () => {
-        setShowMenu(false);
-        navigate('/event/create', { state: { editEvent: eventData } });
-    };
 
 
     // Scroll to top when component mounts
@@ -171,48 +153,6 @@ const EventDetailPage = ({ onBack, onCreateEvent, onHomeClick, onScanClick }) =>
                 </button>
                 <h1 className={`text-base sm:text-lg font-bold ${hasImages ? 'text-white drop-shadow-lg' : 'text-gray-900'}`}>Chi Tiết Sự Kiện</h1>
 
-                {/* 3-DOT MENU BUTTON */}
-                <div className="relative z-50">
-                    <button
-                        onClick={() => setShowMenu(!showMenu)}
-                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full ${hasImages ? 'bg-white/90 backdrop-blur-md' : 'bg-gray-100'} flex items-center justify-center hover:${hasImages ? 'bg-white' : 'bg-gray-200'} transition-all shadow-lg`}
-                    >
-                        <MoreHorizontal className={`w-5 h-5 sm:w-6 sm:h-6 ${hasImages ? 'text-gray-600' : 'text-gray-900'}`} />
-                    </button>
-
-                    {/* DROPDOWN MENU */}
-                    <AnimatePresence>
-                        {showMenu && (
-                            <>
-                                <div
-                                    className="fixed inset-0 z-40 bg-transparent"
-                                    onClick={() => setShowMenu(false)}
-                                />
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.9, y: 10 }}
-                                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                                    exit={{ opacity: 0, scale: 0.9, y: 10 }}
-                                    className="absolute right-0 top-full mt-2 w-40 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50 flex flex-col"
-                                >
-                                    <button
-                                        onClick={handleEditEvent}
-                                        className="px-4 py-3 text-left text-sm font-medium text-gray-600 hover:bg-gray-50 flex items-center gap-2 border-b border-gray-50"
-                                    >
-                                        <Edit className="w-4 h-4" />
-                                        Chỉnh sửa
-                                    </button>
-                                    <button
-                                        onClick={handleDeleteEvent}
-                                        className="px-4 py-3 text-left text-sm font-medium text-red-600 hover:bg-red-50 flex items-center gap-2"
-                                    >
-                                        <Trash2 className="w-4 h-4" />
-                                        Xóa Sự Kiện
-                                    </button>
-                                </motion.div>
-                            </>
-                        )}
-                    </AnimatePresence>
-                </div>
             </div>
 
             {/* Optimized CSS Scroll Snap Carousel */}

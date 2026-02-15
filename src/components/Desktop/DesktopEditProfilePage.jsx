@@ -20,7 +20,7 @@ import DesktopNavbar from './DesktopNavbar';
  */
 const DesktopEditProfilePage = () => {
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { user, updateUserProfile } = useAuth();
     const { showToast } = useUI();
 
     // Form State
@@ -171,17 +171,17 @@ const DesktopEditProfilePage = () => {
 
         setTimeout(() => {
             const formattedDob = `${dobDay.padStart(2, '0')}/${dobMonth.padStart(2, '0')}/${dobYear}`;
-            const updatedUser = {
-                ...(user || JSON.parse(localStorage.getItem('Joysnap_user'))),
+
+            // Update via Context (which updates localStorage and all subscribers)
+            updateUserProfile({
                 firstName,
                 lastName,
                 username,
                 bio,
                 dob: formattedDob,
                 avatar
-            };
+            });
 
-            localStorage.setItem('Joysnap_user', JSON.stringify(updatedUser));
             setIsLoading(false);
             showToast('Cập nhật thành công! 🎉', 'success');
             navigate(-1);

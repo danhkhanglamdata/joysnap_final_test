@@ -129,9 +129,9 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
                     {/* MAIN CONTENT - Flexible layout based on media presence */}
                     <div className="flex-1 overflow-y-auto flex flex-col">
 
-                        {/* MEDIA SECTION - Centered, pushed down (only if media exists) */}
+                        {/* MEDIA SECTION - Primary visual, takes more space (60% height to avoid header) */}
                         {hasMedia && (
-                            <div className="flex-shrink-0 flex items-center justify-center min-h-[40vh] max-h-[60vh] w-full pt-32">
+                            <div className="flex-shrink-0 flex items-center justify-center h-[60vh] w-full bg-black/20 mt-20">
                                 {isVideo ? (
                                     <video
                                         src={item.mediaUrl}
@@ -152,39 +152,40 @@ const CommentDetailView = ({ item, allComments = [], currentIndex = 0, onClose, 
                         )}
 
                         {/* SPACER - Push content down when no media */}
+                        {/* SPACER - Push content down when no media to keep layout consistent or center text */}
                         {!hasMedia && (
-                            <div className="flex-shrink-0 h-[40vh]"></div>
+                            <div className="flex-shrink-0 h-[30vh]"></div>
                         )}
 
-                        {/* INFO SECTION - Below media or below spacer */}
-                        <div className={`px-5 ${hasMedia ? 'pt-6' : 'pt-8'} pb-8`}>
+                        {/* INFO SECTION - Below media */}
+                        <div className={`px-5 py-6`}>
 
-                            {/* Sender Name - Bỏ chữ "From" */}
-                            <h2 className="text-white text-lg font-semibold mb-1">
-                                {item.user?.name || 'Unknown'}
-                            </h2>
-
-                            {/* Timestamp */}
-                            <div className="flex items-center gap-1.5 text-gray-400 text-sm mb-4">
-                                <Clock size={14} />
-                                <span>{timestamp}</span>
-                            </div>
-
-                            {/* Message Content */}
+                            {/* Message Content - Priority 2 */}
                             {item.content && (
-                                <div className="text-gray-200 text-base leading-relaxed">
+                                <div className="text-gray-200 text-lg leading-relaxed mb-3">
                                     <p>{displayText}</p>
 
                                     {isLongText && (
                                         <button
                                             onClick={() => setIsTextExpanded(!isTextExpanded)}
-                                            className="text-[#ff5722] font-medium mt-2 hover:underline"
+                                            className="text-[#ff5722] font-medium mt-1 hover:underline text-sm"
                                         >
                                             {isTextExpanded ? 'Thu gọn' : 'Xem thêm'}
                                         </button>
                                     )}
                                 </div>
                             )}
+
+                            {/* Sender Name - Priority 3 */}
+                            <h2 className="text-white text-base font-bold mb-1">
+                                {item.user?.name || 'Unknown'}
+                            </h2>
+
+                            {/* Timestamp - Priority 4 */}
+                            <div className="flex items-center gap-1.5 text-gray-500 text-xs">
+                                <Clock size={12} />
+                                <span>{timestamp}</span>
+                            </div>
 
                             <div className="h-8"></div>
                         </div>
