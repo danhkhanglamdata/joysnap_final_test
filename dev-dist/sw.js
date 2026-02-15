@@ -67,7 +67,7 @@ if (!self.define) {
     });
   };
 }
-define(['module', './workbox-137dedbd'], (function (module, workbox) { 'use strict';
+define(['./workbox-137dedbd'], (function (workbox) { 'use strict';
 
   self.skipWaiting();
   workbox.clientsClaim();
@@ -82,7 +82,7 @@ define(['module', './workbox-137dedbd'], (function (module, workbox) { 'use stri
     "revision": "3ca0b8505b4bec776b69afdba2768812"
   }, {
     "url": "/index.html",
-    "revision": "0.df914jqlc5o"
+    "revision": "0.4drr61ormdk"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("/index.html"), {
@@ -92,8 +92,7 @@ define(['module', './workbox-137dedbd'], (function (module, workbox) { 'use stri
   workbox.registerRoute(({
     url
   }) => {
-    var _import$meta;
-    const apiBase = ((_import$meta = ({ url: new URL(module.uri, document.baseURI).href })) == null || (_import$meta = _import$meta.env) == null ? void 0 : _import$meta.VITE_API_BASE_URL) || "http://84.247.147.193:8080";
+    const apiBase = "http://84.247.147.193:8080";
     try {
       const base = new URL(apiBase);
       return url.origin === base.origin && url.pathname.startsWith("/api");

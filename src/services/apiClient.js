@@ -10,7 +10,9 @@ import axios from 'axios';
  */
 
 const apiClient = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL || 'http://84.247.147.193:8080',
+    // Use relative URLs when VITE_API_BASE_URL is empty (proxy mode)
+    // Otherwise use absolute URL (direct mode)
+    baseURL: import.meta.env.VITE_API_BASE_URL || '',
     timeout: 60000,
     headers: {
         'Content-Type': 'application/json',
@@ -19,8 +21,20 @@ const apiClient = axios.create({
 });
 
 /**
+ * Utility function to extract a specific cookie value
+ * Needed for cross-origin cookie handling
+ */
+const getCookie = (name) => {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return null;
+};
+
+/**
  * Request Interceptor
  * Automatically adds Authorization header if access token exists
+ * Manually adds UPLOAD_TOKEN cookie as header for guest users
  */
 apiClient.interceptors.request.use(
     (config) => {
@@ -28,7 +42,34 @@ apiClient.interceptors.request.use(
 
         if (accessToken) {
             config.headers.Authorization = `Bearer ${accessToken}`;
+        } else {
+            // For guest users: Get UPLOAD_TOKEN from localStorage (stored after upload)
+            // We use localStorage because cross-origin cookies are not accessible via document.cookie
+            const uploadToken = localStorage.getItem('UPLOAD_TOKEN') || getCookie('UPLOAD_TOKEN');
+
+            if (uploadToken) {
+                // CRITICAL: Manually set Cookie header because cross-origin cookies may not auto-send
+                // Backend expects: Cookie: UPLOAD_TOKEN=value
+                if (!config.headers.Cookie) {
+                    config.headers.Cookie = `UPLOAD_TOKEN=${uploadToken}`;
+                } else {
+                    config.headers.Cookie += `; UPLOAD_TOKEN=${uploadToken}`;
+                }
+                console.log('[API Client] Manually injecting Cookie header:', config.headers.Cookie);
+            }
         }
+
+        // Debug: Log cookie information for guest uploads
+        if (!accessToken && (config.url?.includes('/upload') || config.url?.includes('/comments/create'))) {
+            console.log('[API Client] Guest request to:', config.url);
+            console.log('[API Client] All cookies in document:', document.cookie);
+            console.log('[API Client] UPLOAD_TOKEN from localStorage:', localStorage.getItem('UPLOAD_TOKEN'));
+            console.log('[API Client] UPLOAD_TOKEN from cookie:', getCookie('UPLOAD_TOKEN'));
+            console.log('[API Client] Cookie header being sent:', config.headers.Cookie);
+        }
+
+        // Ensure withCredentials is always true (for receiving cookies)
+        config.withCredentials = true;
 
         return config;
     },
@@ -59,6 +100,34 @@ const processQueue = (error, token = null) => {
  */
 apiClient.interceptors.response.use(
     (response) => {
+        // CRITICAL: Extract uploadToken from upload response and store in localStorage
+        // This is needed because cross-origin cookies may not be accessible
+        if (response.config?.url?.includes('/upload')) {
+            console.log('[API Client] Upload response received');
+            console.log('[API Client] Response data:', response.data);
+
+            // Method 1: Check if backend returns uploadToken in response body
+            // Expected format: { success: true, data: [...], uploadToken: "xxx" }
+            if (response.data?.uploadToken) {
+                const uploadToken = response.data.uploadToken;
+                localStorage.setItem('UPLOAD_TOKEN', uploadToken);
+                console.log('[API Client] ✅ UPLOAD_TOKEN saved from response body:', uploadToken);
+            }
+
+            // Method 2: Fallback - check document.cookie (works if same-origin or CORS configured properly)
+            const cookieToken = getCookie('UPLOAD_TOKEN');
+            if (cookieToken) {
+                localStorage.setItem('UPLOAD_TOKEN', cookieToken);
+                console.log('[API Client] ✅ UPLOAD_TOKEN found in cookie:', cookieToken);
+            }
+
+            // Debug info
+            if (!response.data?.uploadToken && !cookieToken) {
+                console.log('[API Client] ⚠️ No UPLOAD_TOKEN found!');
+                console.log('[API Client] Backend should return uploadToken in response body OR set cookie properly');
+            }
+        }
+
         // Return the data directly for successful responses
         return response.data;
     },

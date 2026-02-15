@@ -134,7 +134,8 @@ export const uploadMedia = async (files) => {
         const response = await apiClient.post('/api/v1/medias/upload', formData, {
             headers: {
                 'Content-Type': 'multipart/form-data'
-            }
+            },
+            withCredentials: true // Explicitly ensure cookies (UPLOAD_TOKEN) are handled
         });
 
         if (response.success && response.data) {
@@ -343,6 +344,14 @@ export const getCommentsByEventId = async (eventId, pageNum = 0, pageSize = 50) 
  */
 export const createComment = async (commentData) => {
     try {
+        // Debug: Log for guest comment creation
+        const isGuest = !localStorage.getItem('Joysnap_access_token');
+        if (isGuest) {
+            console.log('[Create Comment] Guest user creating comment');
+            console.log('[Create Comment] Cookies available:', document.cookie);
+            console.log('[Create Comment] Media ID:', commentData.media);
+        }
+
         const response = await apiClient.post('/api/v1/comments/create', {
             owner: commentData.owner,
             content: commentData.content,
@@ -350,6 +359,8 @@ export const createComment = async (commentData) => {
             isAnonymous: commentData.isAnonymous || false,
             media: commentData.media || null,
             isPrivate: commentData.isPrivate || false
+        }, {
+            withCredentials: true // Explicitly ensure UPLOAD_TOKEN cookie is sent
         });
 
         if (response.success && response.data) {

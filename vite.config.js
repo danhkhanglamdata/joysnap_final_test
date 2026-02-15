@@ -9,6 +9,21 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
+    // Proxy API requests to backend - enables same-origin cookie handling
+    proxy: {
+      '/api': {
+        target: 'http://84.247.147.193:8080',
+        changeOrigin: true,
+        secure: false,
+        // Preserve cookies in proxy
+        configure: (proxy, options) => {
+          proxy.on('proxyReq', (proxyReq, req, res) => {
+            // Log proxy requests for debugging
+            console.log('[Vite Proxy] Proxying:', req.method, req.url);
+          });
+        }
+      }
+    }
   },
   css: {
     postcss: {
